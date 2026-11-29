@@ -369,6 +369,43 @@ func test_leader_ability_costs_energy_targets_a_unit_and_is_once_per_turn() -> v
 	assert_bool(engine.is_legal(UseLeaderAbilityAction.new(0, target.uid))).is_false()
 
 
+func test_start_of_turn_healing_emits_the_actual_life_restored() -> void:
+	var engine := Match.new(CardDatabase.get_deck(&"valkyries_starter"), _deck(&"gods"), 315)
+	var state: GameState = engine.get_state()
+	state.phase = GameState.Phase.MAIN
+	state.active_player = 1
+	state.player(0).life = 19
+	var rock: CardInstance = CardInstance.new(CardDatabase.get_card(&"valkyrie_rock"), 0, 651)
+	state.player(0).artifacts.add(rock)
+	var events: Array[GameEvent] = []
+	engine.event_emitted.connect(func(event: GameEvent) -> void: events.append(event))
+
+	assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
+
+	var healing_events: Array[GameEvent] = events.filter(func(event: GameEvent) -> bool: return event.type == &"health_restored")
+	assert_int(state.player(0).life).is_equal(20)
+	assert_int(healing_events.size()).is_equal(1)
+	assert_int(healing_events[0].player).is_equal(0)
+	assert_int(healing_events[0].card_uid).is_equal(rock.uid)
+	assert_int(healing_events[0].target_uid).is_equal(-1)
+	assert_int(healing_events[0].amount).is_equal(1)
+
+
+func test_start_of_turn_healing_at_max_life_emits_no_event() -> void:
+	var engine := Match.new(CardDatabase.get_deck(&"valkyries_starter"), _deck(&"gods"), 316)
+	var state: GameState = engine.get_state()
+	state.phase = GameState.Phase.MAIN
+	state.active_player = 1
+	state.player(0).life = state.player(0).leader.life
+	state.player(0).artifacts.add(CardInstance.new(CardDatabase.get_card(&"valkyrie_rock"), 0, 652))
+	var events: Array[GameEvent] = []
+	engine.event_emitted.connect(func(event: GameEvent) -> void: events.append(event))
+
+	assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
+
+	assert_int(events.filter(func(event: GameEvent) -> bool: return event.type == &"health_restored").size()).is_equal(0)
+
+
 func test_ring_bonus_and_stealing_reset_its_curse_counter() -> void:
 	var engine := Match.new(_deck(&"gods"), _deck(&"nibelungs"), 52)
 	_prepare_main_phase(engine)

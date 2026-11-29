@@ -794,6 +794,30 @@ func test_gotterdammerung_countdown_follows_each_players_turns_and_triggers_the_
 	await get_tree().process_frame
 
 
+func test_start_of_turn_healing_is_shown_in_the_battle_log() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([], 2)
+	var current_match: Match = duel.get("_match") as Match
+	var state: GameState = current_match.get_state()
+	var player: PlayerState = state.player(0)
+	player.life = 15
+	player.artifacts.add(CardInstance.new(CardDatabase.get_card(&"valkyrie_rock"), 0, 950))
+	state.active_player = 1
+	duel.call("_refresh")
+
+	assert_bool(current_match.apply(EndTurnAction.new(1))).is_true()
+	duel.call("_play_fx", null)
+	await get_tree().process_frame
+
+	var expected_message: String = tr("UI_LOG_HEAL").format({
+		"player": duel.call("_leader_name", 0),
+		"amount": 2,
+	})
+	assert_int(player.life).is_equal(17)
+	assert_str((duel.get("_log_label") as Label).text).contains(expected_message)
+	duel.queue_free()
+	await get_tree().process_frame
+
+
 func test_dragging_targeted_spells_onto_units_plays_them() -> void:
 	var duel: Control = await _main_phase_duel_with_hand([&"freias_golden_apples", &"donners_hammer"], 6)
 	var state: GameState = (duel.get("_match") as Match).get_state()

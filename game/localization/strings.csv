@@ -236,6 +236,7 @@
 "UI_LOG_CARD_PLAYED","{player} played a card.","{player} hat eine Karte gespielt.","{player} ha jugado una carta.","{player} a joué une carte."
 "UI_LOG_CARD_PLAYED_YOU","You played a card.","Du hast eine Karte gespielt.","Has jugado una carta.","Tu as joué une carte."
 "UI_LOG_DAMAGE","{player} dealt {amount} damage.","{player} hat {amount} Schaden zugefügt.","{player} ha infligido {amount} de daño.","{player} a infligé {amount} dégâts."
+"UI_LOG_HEAL","{player} restored {amount} health.","{player} hat {amount} Leben wiederhergestellt.","{player} ha recuperado {amount} de vida.","{player} a récupéré {amount} PV."
 "UI_LOG_RING","{player} claimed the Ring.","{player} hat den Ring an sich genommen.","{player} se ha hecho con el Anillo.","{player} s’est emparé de l’Anneau."
 "UI_LOG_RING_YOU","You claimed the Ring.","Du hast den Ring an dich genommen.","Te has hecho con el Anillo.","Tu t’es emparé de l’Anneau."
 "UI_LOG_MATCH_ENDED","The match is over.","Das Spiel ist vorbei.","La partida ha terminado.","La partie est terminée."

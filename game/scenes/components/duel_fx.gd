@@ -89,35 +89,44 @@ func play_attack(data: CardData, instance: CardInstance, from: Rect2, target: Re
 
 
 ## Floating "-N" over a damaged unit or Leader; not awaited, it fades on its own.
-## "-2" rising from the target; with a `caption` it shows under the number and both stay longer:
-## the name of the artifact or card whose automatic effect dealt it (red, like the number), or Götterdämmerung (`doom`:
-## flame orange, and the target flashes).
 func play_damage(target: Rect2, amount: int, caption: String = "", doom: bool = false) -> void:
+	_play_life_change(target, amount, caption, false, doom)
+
+
+## Floating "+N" over a healed unit or Leader, captioned with the source card when applicable.
+func play_heal(target: Rect2, amount: int, caption: String = "") -> void:
+	_play_life_change(target, amount, caption, true)
+
+
+## A caption identifies the card causing the automatic effect; Götterdämmerung also flashes its target.
+func _play_life_change(target: Rect2, amount: int, caption: String, healing: bool, doom: bool = false) -> void:
 	if amount <= 0 or not target.has_area():
 		return
+	var color: Color = Palette.HEAL if healing else Palette.LIFE
+	var prefix: String = "Heal" if healing else "Damage"
 	var box := VBoxContainer.new()
-	box.name = "DamageText"
+	box.name = "%sText" % prefix
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 0)
 	var label: Label = Label.new()
-	label.name = "DamageAmount"
-	label.text = "-%d" % amount
+	label.name = "%sAmount" % prefix
+	label.text = "%s%d" % ["+" if healing else "-", amount]
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_font_size_override("font_size", roundi(48 * ui_scale))
-	label.add_theme_color_override("font_color", Palette.LIFE)
+	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Palette.BG)
 	label.add_theme_constant_override("outline_size", roundi(10 * ui_scale))
 	box.add_child(label)
 	if not caption.is_empty():
 		var name_label: Label = Label.new()
-		name_label.name = "DamageCaption"
+		name_label.name = "%sCaption" % prefix
 		name_label.text = caption
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_label.add_theme_font_size_override("font_size", roundi(24 * ui_scale))
-		name_label.add_theme_color_override("font_color", DOOM_COLOR if doom else Palette.LIFE)
+		name_label.add_theme_color_override("font_color", DOOM_COLOR if doom else color)
 		name_label.add_theme_color_override("font_outline_color", Palette.BG)
 		name_label.add_theme_constant_override("outline_size", roundi(8 * ui_scale))
 		box.add_child(name_label)

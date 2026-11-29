@@ -728,10 +728,18 @@ func _resolve_effect(effect: EffectData, source: CardInstance, player_id: int, s
 			for target: Variant in _effect_targets(effect.target, player_id, source, selected):
 				if target is CardInstance:
 					var unit := target as CardInstance
+					var previous_health: int = unit.health
 					unit.health = mini(unit.health + effect.amount, unit.data.health + (unit.relic.data.relic_health_bonus if unit.relic != null else 0))
+					var restored: int = unit.health - previous_health
+					if restored > 0:
+						_emit(&"health_restored", player_id, source.uid if source != null else -1, unit.uid, restored)
 				else:
 					var target_player: PlayerState = _state.player(int(target))
+					var previous_life: int = target_player.life
 					target_player.life = mini(target_player.life + effect.amount, target_player.leader.life)
+					var restored: int = target_player.life - previous_life
+					if restored > 0:
+						_emit(&"health_restored", player_id, source.uid if source != null else -1, -1, restored)
 		EffectData.Kind.BUFF:
 			for target: Variant in _effect_targets(effect.target, player_id, source, selected):
 				if target is CardInstance:

@@ -1418,6 +1418,8 @@ func _play_fx(action: Action) -> void:
 				await _fx_attack(event)
 			&"damage_dealt":
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
+			&"health_restored":
+				_fx.play_heal(_unit_or_leader_rect(event.target_uid, event.player), event.amount, _automatic_source_name(event, action))
 			&"gotterdammerung_damage":
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
 			&"unit_destroyed":
@@ -1912,6 +1914,11 @@ func _event_message(event: GameEvent) -> String:
 			return _player_message("UI_LOG_CARD_PLAYED", event.player)
 		&"damage_dealt":
 			return tr("UI_LOG_DAMAGE").format({
+				"player": _leader_name(event.player),
+				"amount": event.amount,
+			})
+		&"health_restored":
+			return tr("UI_LOG_HEAL").format({
 				"player": _leader_name(event.player),
 				"amount": event.amount,
 			})
