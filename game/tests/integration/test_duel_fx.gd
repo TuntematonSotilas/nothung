@@ -158,10 +158,12 @@ func test_a_start_of_turn_heal_shows_its_amount_and_source_over_the_leader() -> 
 	var end_turn := EndTurnAction.new(1)
 	var fx: DuelFx = duel.get("_fx") as DuelFx
 
+	assert_str((duel.get("_own_life_label") as Label).text).is_equal("15")
 	assert_bool(current_match.apply(end_turn)).is_true()
 	duel.call("_play_fx", end_turn)
 
 	assert_int(player.life).is_equal(17)
+	assert_str((duel.get("_own_life_label") as Label).text).is_equal("17")
 	assert_str((fx.find_child("HealAmount", true, false) as Label).text).is_equal("+2")
 	assert_str((fx.find_child("HealCaption", true, false) as Label).text).is_equal(tr("CARD_VALKYRIE_ROCK_NAME"))
 	duel.queue_free()

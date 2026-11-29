@@ -1400,7 +1400,7 @@ func _think() -> Dictionary:
 
 
 ## Animates the events of the action just applied over the old board, then shows the new state.
-## Draws come last: they fly to the new hand slots, which only exist after the refresh.
+## Turn-start heals and draws come after refresh so they appear on the new turn and board.
 func _play_fx(action: Action) -> void:
 	var events: Array[GameEvent] = _pending_events.duplicate()
 	_pending_events.clear()
@@ -1418,8 +1418,6 @@ func _play_fx(action: Action) -> void:
 				await _fx_attack(event)
 			&"damage_dealt":
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
-			&"health_restored":
-				_fx.play_heal(_unit_or_leader_rect(event.target_uid, event.player), event.amount, _automatic_source_name(event, action))
 			&"gotterdammerung_damage":
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
 			&"unit_destroyed":
@@ -1428,6 +1426,9 @@ func _play_fx(action: Action) -> void:
 					dead.modulate.a = 0.0
 					await _fx.play_death(dead.card_data, dead.shown_instance(), dead.get_global_rect())
 	_refresh()
+	for event: GameEvent in events:
+		if event.type == &"health_restored":
+			_fx.play_heal(_unit_or_leader_rect(event.target_uid, event.player), event.amount, _automatic_source_name(event, action))
 	var drawn: Array[GameEvent] = []
 	for event: GameEvent in events:
 		if event.type == &"card_drawn":
