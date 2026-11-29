@@ -10,6 +10,10 @@ extends RefCounted
 
 const HOME: String = "home"
 const BOARD: String = "board"
+const ART_FILES: Dictionary = {
+	"board_valhalla": "board_gibichung_hall",
+	"board_valkyrie_rock": "board_fafnir_forest",
+}
 ## id, kind, player level from which it can be bought, Rhinegold. Order = order in Nibelheim.
 const LIST: Array[Dictionary] = [
 	{"id": "home_rhine_depths", "kind": HOME, "level": 5, "price": 150},
@@ -34,7 +38,8 @@ static func texture(cosmetic_id: String) -> Texture2D:
 	if cosmetic.is_empty():
 		return null
 	var folder: String = "backgrounds" if cosmetic["kind"] == HOME else "boards"
-	var path: String = "res://assets/art/%s/%s.png" % [folder, cosmetic_id]
+	var art_name: String = str(ART_FILES.get(cosmetic_id, cosmetic_id))
+	var path: String = "res://assets/art/%s/%s.png" % [folder, art_name]
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 

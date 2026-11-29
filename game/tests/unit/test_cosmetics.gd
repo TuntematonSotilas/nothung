@@ -32,6 +32,8 @@ func test_three_home_backgrounds_and_three_boards_each_with_its_picture_and_name
 	assert_array(levels).contains_exactly([5, 10, 15, 20, 25, 30])
 	assert_str(tr(Cosmetics.name_key("board_valhalla"))).is_equal("The Gibichung Hall")
 	assert_str(tr(Cosmetics.name_key("board_valkyrie_rock"))).is_equal("Fafnir's Forest")
+	assert_str(Cosmetics.texture("board_valhalla").resource_path).ends_with("board_gibichung_hall.png")
+	assert_str(Cosmetics.texture("board_valkyrie_rock").resource_path).ends_with("board_fafnir_forest.png")
 	assert_object(Cosmetics.texture("")).is_null()
 	TranslationServer.set_locale(previous_locale)
 

@@ -160,8 +160,8 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
   - [ ] Home background *The Rhine Depths* — `backgrounds/home_rhine_depths.png`, 1080 × 1920
   - [ ] Home background *Nibelheim* — `backgrounds/home_nibelheim.png`, 1080 × 1920
   - [ ] Home background *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`, 1080 × 1920
-  - [ ] Board *The Gibichung Hall* — `boards/board_valhalla.png`, 1080 × 640
-  - [ ] Board *Fafnir's Forest* — `boards/board_valkyrie_rock.png`, 1080 × 640
+  - [ ] Board *The Gibichung Hall* — `boards/board_gibichung_hall.png`, 1080 × 640
+  - [ ] Board *Fafnir's Forest* — `boards/board_fafnir_forest.png`, 1080 × 640
   - [ ] Board *The Ring* — `boards/board_ring.png`, 1080 × 640
 - [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn

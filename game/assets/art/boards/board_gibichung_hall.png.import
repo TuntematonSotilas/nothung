@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cd3ml4k4n25e"
-path="res://.godot/imported/board_valhalla.png-d8030c5a63ac550cbe28fa57dec5d10a.ctex"
+path="res://.godot/imported/board_gibichung_hall.png-d1378fb257b1f5961b7477d52319f1b6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/boards/board_valhalla.png"
-dest_files=["res://.godot/imported/board_valhalla.png-d8030c5a63ac550cbe28fa57dec5d10a.ctex"]
+source_file="res://assets/art/boards/board_gibichung_hall.png"
+dest_files=["res://.godot/imported/board_gibichung_hall.png-d1378fb257b1f5961b7477d52319f1b6.ctex"]
 
 [params]
 
