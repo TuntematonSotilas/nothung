@@ -387,7 +387,17 @@ func test_achievements_screen_lists_progress_and_the_main_menu_opens_it() -> voi
 	SaveManager.profile["achievements"] = ["first_victory"]
 	SaveManager.profile["claimed_achievements"] = []
 	var screen: Control = await _open("res://scenes/screens/achievements.tscn")
-	assert_int(screen.find_child("AchievementList", true, false).get_child_count()).is_equal(Achievements.LIST.size())
+	var achievement_list: VBoxContainer = screen.find_child("AchievementList", true, false) as VBoxContainer
+	assert_int(achievement_list.get_child_count()).is_equal(Achievements.LIST.size())
+	var earliest_ids: Array[String] = [
+		"first_victory",
+		"normal_victory",
+		"mimes_apprentice",
+		"power_unlock_1",
+		"background_unlock_1",
+	]
+	for index: int in earliest_ids.size():
+		assert_str(achievement_list.get_child(index).name).is_equal("Achievement_%s" % earliest_ids[index])
 	var scroll: ScrollContainer = screen.find_child("AchievementScroll", true, false) as ScrollContainer
 	assert_bool(scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page).is_true()
 	var pending: Node = screen.find_child("Achievement_first_victory", true, false)
