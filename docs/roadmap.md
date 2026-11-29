@@ -157,11 +157,18 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
 - [x] Faction icons (game-icons.net)
 - [ ] Card-type and trait icons
 - [ ] Backgrounds to draw, replacing the generated placeholders ([cosmetics](functional/06-progression.md#cosmetics), [formats](functional/08-art-and-audio.md#duel-backgrounds)):
-  - [ ] Home background *The Rhine Depths* — `backgrounds/home_rhine_depths.png`, 1080 × 1920
-  - [ ] Home background *Nibelheim* — `backgrounds/home_nibelheim.png`, 1080 × 1920
-  - [ ] Home background *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`, 1080 × 1920
-  - [ ] Board *The Gibichung Hall* — `boards/board_gibichung_hall.png`, 1080 × 640
-  - [ ] Board *Fafnir's Forest* — `boards/board_fafnir_forest.png`, 1080 × 640
-  - [ ] Board *The Ring* — `boards/board_ring.png`, 1080 × 640
+  - Home backgrounds (1080 × 1920):
+    - [ ] *The Rhine Depths* — `backgrounds/home_rhine_depths.png`
+    - [ ] *Nibelheim* — `backgrounds/home_nibelheim.png`
+    - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
+  - Default duel board for each playable faction (used when no cosmetic board is selected; 1080 × 640):
+    - [ ] Gods — `boards/board_gods_default.png`
+    - [ ] Nibelungs — `boards/board_nibelungs_default.png`
+    - [ ] Walsungs — `boards/board_walsungs_default.png`
+    - [ ] Valkyries — `boards/board_valkyries_default.png`
+  - Cosmetic duel boards (1080 × 640):
+    - [ ] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
+    - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
+    - [ ] *The Ring* — `boards/board_ring.png`
 - [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
