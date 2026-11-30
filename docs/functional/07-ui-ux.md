@@ -88,7 +88,7 @@ flowchart TD
 ```
 
 - **Leader panel** (both players): portrait (or the Leader's initial while there is no art), name, Life, Energy, and the ability as a button showing its **name**, cost and effect. The opponent's ability button is read-only. Tapping the panel targets that Leader.
-- The Energy counter shows the current amount only during that Leader's turn; otherwise it shows `- / max`, since unused Energy is reset when that Leader's next turn begins.
+- The Energy counter shows the current amount only during that Leader's turn; otherwise it shows `- / max`, since unused Energy is reset when that Leader's next turn begins. On the second player's first turn, the Energy token shows as "3 / 2 (starting bonus)" while it is still above the maximum.
 - Ability names come from `cards/leaders.md` (`ability_name`): Wotan — *Spear of Treaties*, Alberich — *Lord of the Nibelungs*, Siegfried — *Spear-breaker*, Brünnhilde — *Chooser of the Slain*.
 - A Leader playing with a power shows the power's name and effect instead (`cards/leader_powers.md`: German names, e.g. *Wotans Zorn*).
 - The two play areas share the free height, so the hand stays at the bottom whatever the screen ratio.

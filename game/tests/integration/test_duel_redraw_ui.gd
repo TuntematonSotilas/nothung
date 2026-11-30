@@ -914,3 +914,29 @@ func test_the_ring_shows_in_its_holders_artifact_column_with_its_curse() -> void
 	assert_object(duel.find_child("RingInfo", true, false)).is_not_null()
 	duel.queue_free()
 	await get_tree().process_frame
+
+
+func test_the_second_players_energy_token_shows_as_a_starting_bonus() -> void:
+	var duel: Control = await _create_duel()
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	var me: PlayerState = state.player(0)
+	var opponent: PlayerState = state.player(1)
+	state.phase = GameState.Phase.MAIN
+	state.active_player = 0
+	# Our first turn, the opponent having played theirs: 3 / 2 with the token.
+	me.turns_taken = 1
+	opponent.turns_taken = 1
+	me.max_energy = 2
+	me.energy = 3
+	assert_bool(duel.call("has_starting_bonus", me)).is_true()
+	duel.call("_refresh")
+	var label: Label = duel.get("_energy_label") as Label
+	assert_str(label.text).is_equal("3 / 2 " + tr("UI_STARTING_BONUS"))
+	# Once spent below the maximum, or on a later turn, nothing more.
+	me.energy = 2
+	assert_bool(duel.call("has_starting_bonus", me)).is_false()
+	me.energy = 3
+	me.turns_taken = 2
+	assert_bool(duel.call("has_starting_bonus", me)).is_false()
+	duel.queue_free()
+	await get_tree().process_frame

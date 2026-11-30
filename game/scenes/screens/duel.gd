@@ -2273,12 +2273,21 @@ func _leader_panel(player_id: int) -> Dictionary:
 	}
 
 
+## The second player's first turn, with the Energy token still unspent above the maximum ("3 / 2"):
+## the Energy counter says it is the starting bonus.
+func has_starting_bonus(player: PlayerState) -> bool:
+	var opponent: PlayerState = _match.get_state().player(1 - player.player_id)
+	return player.turns_taken == 1 and opponent.turns_taken == 1 and player.energy > player.max_energy
+
+
 func _update_leader_panel(player: PlayerState, name_label: Label, life_label: Label, energy_label: Label, artwork: TextureRect, initial: Label, ability_button: Button, is_active_player: bool) -> void:
 	var key: String = String(player.leader.id).to_upper()
 	var leader_name: String = tr("LEADER_%s_NAME" % key)
 	name_label.text = leader_name
 	life_label.text = str(player.life)
 	energy_label.text = "%d / %d" % [player.energy, player.max_energy] if is_active_player else "- / %d" % player.max_energy
+	if is_active_player and has_starting_bonus(player):
+		energy_label.text += " " + tr("UI_STARTING_BONUS")
 	artwork.texture = player.leader.art
 	artwork.visible = player.leader.art != null
 	initial.text = leader_name.left(1)
