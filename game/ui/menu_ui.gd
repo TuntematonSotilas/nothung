@@ -4,6 +4,9 @@ extends RefCounted
 ## Builders shared by the menu screens (main menu, Quick match, Settings…), sized for the 1080 × 1920 reference.
 
 const SCREEN_MARGIN: int = 48
+## Height of a screen's top bar (header buttons, the main menu's icons and level), plus a gap: messages
+## (toast()) show under it.
+const TOP_BAR_HEIGHT: int = 140
 ## Faction display order everywhere a deck or faction list is shown.
 const FACTION_ORDER: Array[StringName] = [&"gods", &"nibelungs", &"walsungs", &"valkyries"]
 
@@ -120,7 +123,7 @@ static func screen_column(screen: Control, separation: int = 28) -> VBoxContaine
 	return column
 
 
-## A short message at the top of the screen with an icon (an achievement claimed, a level reward…):
+## A short message under the top bar with an icon (an achievement claimed, a level reward…):
 ## it slides down, stays a few seconds, then fades. `icon` names a file of res://ui/icons.
 static func toast(screen: Control, text: String, icon: String = "achievements") -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -159,7 +162,8 @@ static func toast(screen: Control, text: String, icon: String = "achievements") 
 	screen.add_child(panel)
 	# Full width within the margins, at the top; as tall as its text (offset_bottom = offset_top lets the
 	# container grow to its minimum height).
-	var top: float = SCREEN_MARGIN + float(SafeArea.insets(screen)["top"])
+	# Under the top bar (header with Back, or the main menu's buttons), so they stay visible.
+	var top: float = SCREEN_MARGIN + float(SafeArea.insets(screen)["top"]) + TOP_BAR_HEIGHT
 	panel.anchor_left = 0.0
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.0
