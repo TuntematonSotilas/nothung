@@ -740,6 +740,10 @@ func _rules_text(card: CardData) -> String:
 			lines.append("When its bearer dies, it shatters into %s." % _referenced_card_name(card.shatters_into))
 	for ability: AbilityData in card.abilities:
 		var trigger: String = _trigger_text(ability.trigger)
+		# Energy is only gained during your own turn (it is reset at the start of it): a trigger that can
+		# happen on the opponent's turn says so.
+		if ability.effects[0].kind == EffectData.Kind.GAIN_ENERGY and ability.trigger in [&"on_death", &"on_bearer_death", &"on_damage"]:
+			trigger += " during your turn"
 		if ability.condition != null:
 			# Lower-case only the leading "If": card names keep their capitals.
 			trigger += ", %s" % _condition_text(ability.condition).replace("If ", "if ")

@@ -711,6 +711,10 @@ func _resolve_effect(effect: EffectData, source: CardInstance, player_id: int, s
 			for _index: int in maxi(effect.amount, 0):
 				_draw_card(player_id)
 		EffectData.Kind.GAIN_ENERGY:
+			# Only during that player's own turn: Energy is reset at the start of their next turn, so a
+			# gain on the opponent's turn (a Nibelung Miner dying in their attack) would be lost anyway.
+			if player_id != _state.active_player:
+				return
 			var player := _state.player(player_id)
 			var previous := player.energy
 			player.energy = mini(player.energy + effect.amount, MAX_ENERGY)

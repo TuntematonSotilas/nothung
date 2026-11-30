@@ -51,6 +51,9 @@ Match length is measured with AI vs AI simulations ([technical/09-testing.md](..
 > **Decision (2026-10-21):** Starting max Energy raised from 1 to 2 (playtest: a 1-Energy first turn left nothing to do). Measured effect: [AI soak](../technical/09-testing.md#ai-soak).
 - Cards cost Energy to play.
 - *Theme hook:* some cards (Nibelungs) produce extra Energy or let you store unspent Energy.
+- Energy is **gained only during your own turn**: it refills at the start of each of your turns, so an effect that would give you Energy on the opponent's turn (a *Nibelung Miner* dying in their attack) does nothing. Such cards say "On death during your turn".
+
+> **Decision (2026-11-30, playtest):** a Nibelung Miner killed on the opponent's turn seemed to give Energy that then vanished. The rule is kept (no Energy carried to the next turn) and made explicit: the engine ignores the gain off-turn, and the cards say "during your turn".
 
 ## Turn phases
 

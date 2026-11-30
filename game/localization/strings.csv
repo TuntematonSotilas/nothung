@@ -282,7 +282,7 @@
 "CARD_ALBERICHS_CURSE_FLAVOUR","""Cursed be this ring!"" — Alberich, Das Rheingold","„Verflucht sei dieser Ring!“ — Alberich, Das Rheingold","«¡Maldito sea este anillo!» — Alberich, Das Rheingold","« Maudit soit cet anneau ! » — Alberich, Das Rheingold"
 "CARD_MIMES_BREW_NAME","Mime's Brew","Mimes Trank","Brebaje de Mime","Breuvage de Mime"
 "CARD_GIANT_SERPENT_NAME","The Giant Serpent","Der Riesenwurm","La serpiente gigante","Le Serpent géant"
-"CARD_NIBELUNG_MINER_RULES","On death: Gain 1 Energy.","Beim Tod: Erhalte 1 Energie.","Al morir: Gana 1 de Energía.","À la mort : Gagne 1 Énergie."
+"CARD_NIBELUNG_MINER_RULES","On death during your turn: Gain 1 Energy.","Beim Tod während deines Zuges: Erhalte 1 Energie.","Al morir durante tu turno: Gana 1 de Energía.","À la mort pendant ton tour : Gagne 1 Énergie."
 "CARD_MIME_RULES","On play: Draw 1 card.","Beim Ausspielen: Ziehe 1 Karte.","Al jugarse: Roba 1 carta.","À la pose : Pioche 1 carte."
 "CARD_HOARD_BEARERS_RULES","Guard.","Wache.","Guardia.","Garde."
 "CARD_SMITHS_OF_NIBELHEIM_RULES","On play: Summon Nibelung Miner.","Beim Ausspielen: Beschwöre Nibelungen-Schürfer.","Al jugarse: Invoca Minero nibelungo.","À la pose : Invoque Mineur nibelungen."
@@ -301,10 +301,10 @@ Al jugarse: Roba 1 carta.","À la pose : Inflige 2 dégâts à une unité.
 "CARD_MIMES_BREW_RULES","On play: Deal 3 damage to a unit.","Beim Ausspielen: Füge einer Einheit 3 Schaden zu.","Al jugarse: Inflige 3 de daño a una unidad.","À la pose : Inflige 3 dégâts à une unité."
 "CARD_NIBELUNG_HOST_NAME","Nibelung Host","Nibelungenheer","Hueste nibelunga","Armée nibelungen"
 "CARD_NIBELUNG_HOST_RULES","Guard.
-On death: Gain 1 Energy.","Wache.
-Beim Tod: Erhalte 1 Energie.","Guardia.
-Al morir: Gana 1 de Energía.","Garde.
-À la mort : Gagne 1 Énergie."
+On death during your turn: Gain 1 Energy.","Wache.
+Beim Tod während deines Zuges: Erhalte 1 Energie.","Guardia.
+Al morir durante tu turno: Gana 1 de Energía.","Garde.
+À la mort pendant ton tour : Gagne 1 Énergie."
 "LEADER_WOTAN_ABILITY_NAME","Spear of Treaties","Speer der Verträge","Lanza de los pactos","Lance des traités"
 "LEADER_ALBERICH_ABILITY_NAME","Lord of the Nibelungs","Herr der Nibelungen","Señor de los nibelungos","Seigneur des Nibelungen"
 "LEADER_WOTAN_ABILITY_TEXT","Deal 2 damage to a unit.","Füge einer Einheit 2 Schaden zu.","Inflige 2 de daño a una unidad.","Inflige 2 dégâts à une unité."
@@ -510,7 +510,7 @@ Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
 "LEADER_ALBERICH_POWER2_TEXT","Summon Alberich, the Toad.","Beschwöre Alberich als Kröte.","Invoca Alberich, el sapo.","Invoque Alberich, le crapaud."
 "LEADER_SIEGFRIED_POWER1_TEXT","Deal 2 damage to a unit (double against Gods).","Füge einer Einheit 2 Schaden zu (doppelt gegen Götter).","Inflige 2 de daño a una unidad (el doble contra Dioses).","Inflige 2 dégâts à une unité (double contre les Dieux)."
 "LEADER_SIEGFRIED_POWER2_TEXT","Deal 1 damage to a unit (double against Gods).","Füge einer Einheit 1 Schaden zu (doppelt gegen Götter).","Inflige 1 de daño a una unidad (el doble contra Dioses).","Inflige 1 dégât à une unité (double contre les Dieux)."
-"LEADER_BRUNNHILDE_POWER1_TEXT","Summon a Slain Warrior.","Beschwöre einen erschlagenen Krieger.","Invoca a un Guerrero abatido.","Invoque un Guerrier abattu."
+"LEADER_BRUNNHILDE_POWER1_TEXT","Summon Slain Warrior.","Beschwöre einen erschlagenen Krieger.","Invoca a un Guerrero abatido.","Invoque un Guerrier abattu."
 "LEADER_BRUNNHILDE_POWER2_TEXT","Summon Ortlinde.","Beschwöre Ortlinde.","Invoca a Ortlinde.","Invoque Ortlinde."
 "LEADER_WOTAN_POWER1_NAME","Wotans Zorn","Wotans Zorn","Wotans Zorn","Wotans Zorn"
 "LEADER_SIEGFRIED_POWER1_NAME","Nothungs Schneide","Nothungs Schneide","Nothungs Schneide","Nothungs Schneide"

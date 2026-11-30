@@ -798,3 +798,28 @@ func test_attack_block_reason_explains_why_a_unit_cannot_attack() -> void:
 	assert_str(String(engine.attack_block_reason(active, ready.uid))).is_empty()
 	assert_str(String(engine.attack_block_reason(active, spent.uid))).is_equal("already_attacked")
 	assert_str(String(engine.attack_block_reason(1 - active, ready.uid))).is_equal("not_your_turn")
+
+
+func test_energy_from_a_death_counts_only_during_its_owners_turn() -> void:
+	var engine := Match.new(_deck(&"gods"), _deck(&"nibelungs"), 9)
+	_prepare_main_phase(engine)
+	var state := engine.get_state()
+	# The opponent's turn: their spell kills our Nibelung Miner, no Energy for us.
+	state.active_player = 1
+	var miner := CardInstance.new(CardDatabase.get_card(&"nibelung_miner"), 0, 970)
+	state.players[0].board.add(miner)
+	state.players[0].energy = 0
+	state.players[1].hand.add(CardInstance.new(CardDatabase.get_card(&"mimes_brew"), 1, 971))
+	assert_bool(engine.apply(PlayCardAction.new(1, 971, 970))).is_true()
+	assert_object(state.players[0].board.find(970)).is_null()
+	assert_int(state.players[0].energy).is_equal(0)
+	# Our turn: the Miner dies attacking, its Energy counts.
+	state.active_player = 0
+	state.players[0].energy = 0
+	var attacker := CardInstance.new(CardDatabase.get_card(&"nibelung_miner"), 0, 972)
+	attacker.can_attack = true
+	state.players[0].board.add(attacker)
+	state.players[1].board.add(_unit(&"wall", 1, 973, 5, 5, []))
+	assert_bool(engine.apply(AttackAction.new(0, 972, 973))).is_true()
+	assert_object(state.players[0].board.find(972)).is_null()
+	assert_int(state.players[0].energy).is_equal(1)

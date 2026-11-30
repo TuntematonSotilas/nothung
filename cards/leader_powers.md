@@ -10,5 +10,5 @@ Upgraded versions of each Leader's ability ([06-progression](../docs/functional/
 | alberich | 2 | Verwandlung | 2 | summon(alberich_toad) | 10 | 600 |
 | siegfried | 1 | Nothungs Schneide | 3 | damage(selected_unit, 2, gods) | 5 | 300 |
 | siegfried | 2 | Furchtlos | 1 | damage(selected_unit, 1, gods) | 10 | 600 |
-| brunnhilde | 1 | Walhalls Wahl | 3 | summon(valhalla_hero) | 5 | 300 |
+| brunnhilde | 1 | Walhalls Wahl | 3 | summon(slain_warrior) | 5 | 300 |
 | brunnhilde | 2 | Wunschmaid | 2 | summon(ortlinde) | 10 | 600 |
