@@ -894,3 +894,23 @@ func test_back_from_the_opening_hand_leaves_the_match() -> void:
 	assert_bool(SaveManager.has_match()).is_false()
 	duel.queue_free()
 	await get_tree().process_frame
+
+
+func test_the_ring_shows_in_its_holders_artifact_column_with_its_curse() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([], 0)
+	var current_match: Match = duel.get("_match") as Match
+	var state: GameState = current_match.get_state()
+	assert_object(duel.find_child("RingTile", true, false)).is_null()
+	state.ring_holder = 1
+	state.ring_turns_held = 1
+	duel.call("_refresh")
+	await get_tree().process_frame
+	var enemy_column: Node = duel.get("_enemy_artifacts")
+	var tile: Button = enemy_column.find_child("RingTile", true, false) as Button
+	assert_object(tile).is_not_null()
+	assert_object((duel.get("_own_artifacts") as Node).find_child("RingTile", true, false)).is_null()
+	assert_str((tile.find_child("RingCurse", true, false) as Label).text).is_equal("-2")
+	tile.pressed.emit()
+	assert_object(duel.find_child("RingInfo", true, false)).is_not_null()
+	duel.queue_free()
+	await get_tree().process_frame

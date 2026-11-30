@@ -410,6 +410,8 @@ func _refresh() -> void:
 	_fill_board(_own_board, human.board, true, &"board")
 	_fill_artifacts(_enemy_artifacts, opponent.artifacts, false)
 	_fill_artifacts(_own_artifacts, human.artifacts, true)
+	_show_ring(_enemy_artifacts, AI_PLAYER)
+	_show_ring(_own_artifacts, HUMAN_PLAYER)
 	_fill_hand(human.hand)
 	_update_selection_feedback()
 	_apply_highlights()
@@ -534,7 +536,9 @@ func _fill_artifacts(column: VBoxContainer, zone: Zone, is_human: bool) -> void:
 	for child: Node in column.get_children():
 		if child is Panel:
 			slots.append(child as Panel)
-	var wanted: int = maxi(ARTIFACT_SLOTS, zone.size())
+	# The Ring, held by this side, takes the slot after the artifacts (_show_ring()).
+	var holds_ring: bool = _match.get_state().ring_holder == (HUMAN_PLAYER if is_human else AI_PLAYER)
+	var wanted: int = maxi(ARTIFACT_SLOTS, zone.size() + (1 if holds_ring else 0))
 	while slots.size() < wanted:
 		var slot: Panel = _artifact_slot(slots.size())
 		column.add_child(slot)
@@ -550,6 +554,113 @@ func _fill_artifacts(column: VBoxContainer, zone: Zone, is_human: bool) -> void:
 	for index: int in zone.cards.size():
 		var view: CardView = _board_card(zone.cards[index], is_human, &"artifact", _artifact_card_size())
 		slots[index].add_child(view)
+
+
+## The Ring in its holder's artifact column, in the slot after the artifacts: dark-gold frame, the ring,
+## and the curse its holder will lose at the end of their turn. A tap explains it (bonus and curse).
+func _show_ring(column: VBoxContainer, player_id: int) -> void:
+	var state: GameState = _match.get_state()
+	if state.ring_holder != player_id:
+		return
+	var slots: Array[Panel] = []
+	for child: Node in column.get_children():
+		if child is Panel:
+			slots.append(child as Panel)
+	var slot: Panel = slots[mini(state.player(player_id).artifacts.size(), slots.size() - 1)]
+	var tile := Button.new()
+	tile.name = "RingTile"
+	tile.focus_mode = Control.FOCUS_NONE
+	tile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Palette.SURFACE
+	style.border_color = CardPalette.RING["frame"]
+	style.set_border_width_all(maxi(2, roundi(3 * _ui_scale)))
+	style.set_corner_radius_all(roundi(8 * _ui_scale))
+	for state_name: String in ["normal", "hover", "pressed", "focus"]:
+		tile.add_theme_stylebox_override(state_name, style)
+	slot.add_child(tile)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 0)
+	tile.add_child(box)
+	var icon := TextureRect.new()
+	icon.texture = _icon("ring")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * roundi(42 * _ui_scale)
+	icon.modulate = CardPalette.RING["trim"]
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(icon)
+	var name_label: Label = _label("UI_RING", 13, CardPalette.RING["trim"])
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(name_label)
+	var curse: Label = _label("", 14, Palette.LIFE)
+	curse.name = "RingCurse"
+	curse.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	curse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	curse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	curse.text = "-%d" % next_ring_curse()
+	box.add_child(curse)
+	tile.pressed.connect(show_ring_info)
+
+
+## The Life the holder will lose at the end of their next turn: turns held + 1, at most 3.
+func next_ring_curse() -> int:
+	return mini(_match.get_state().ring_turns_held + 1, Match.RING_MAX_CURSE)
+
+
+## What the Ring does now: its holder, the bonus at the start of their turn (full with Alberich), the
+## curse at the end of it. Closed by a tap.
+func show_ring_info() -> void:
+	var state: GameState = _match.get_state()
+	if state.ring_holder < 0:
+		return
+	var overlay := ColorRect.new()
+	overlay.name = "RingInfo"
+	overlay.color = Color(Palette.BG, 0.9)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_modal_layer.add_child(overlay)
+	overlay.gui_input.connect(func(event: InputEvent) -> void:
+		if (event is InputEventMouseButton or event is InputEventScreenTouch) and not event.is_pressed():
+			overlay.queue_free())
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(center)
+	var panel: PanelContainer = _framed_panel(Palette.SURFACE, CardPalette.RING["trim"])
+	panel.custom_minimum_size.x = roundi(640 * _ui_scale)
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(28 * _ui_scale))
+	center.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", roundi(14 * _ui_scale))
+	panel.add_child(content)
+	var icon := TextureRect.new()
+	icon.texture = _icon("ring")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2.ONE * roundi(90 * _ui_scale)
+	icon.modulate = CardPalette.RING["trim"]
+	content.add_child(icon)
+	var title: Label = _label("UI_RING", 28, CardPalette.RING["trim"])
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(title)
+	var full: bool = Match.controls_alberich(state.player(state.ring_holder))
+	var lines: Array[String] = [
+		tr("UI_RING_HOLDER").format({"player": tr("LEADER_%s_NAME" % String(state.player(state.ring_holder).leader.id).to_upper())}),
+		tr("UI_RING_BONUS_FULL" if full else "UI_RING_BONUS"),
+		tr("UI_RING_CURSE").format({"amount": next_ring_curse()}),
+	]
+	for line: String in lines:
+		var label: Label = _label("", 20, Palette.TEXT)
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.custom_minimum_size.x = roundi(580 * _ui_scale)
+		label.text = line
+		content.add_child(label)
 
 
 ## A board or artifact card: never dragged (attacks are tap-tap only, unit then target); a tap selects it.

@@ -313,7 +313,8 @@ func test_quick_match_win_pays_rhinegold_once() -> void:
 	duel.call("_save_progress")
 	# The win reaches achievements, but their rewards wait for a manual claim.
 	var change: Dictionary = duel.get("_achievements_change")
-	assert_array(change["reached"]).contains(["first_victory", "gotterdammerung"])
+	# A first win, on Hard, without losing a unit (the match ends before any combat).
+	assert_array(change["reached"]).contains_exactly_in_any_order(["first_victory", "gotterdammerung", "invulnerable"])
 	assert_bool(Achievements.is_claimable("first_victory")).is_true()
 	assert_bool(Achievements.is_unlocked("first_victory")).is_false()
 	assert_int(Achievements.stat("wins")).is_equal(1)
@@ -358,10 +359,11 @@ func test_quick_match_win_pays_rhinegold_once() -> void:
 	assert_int(achievements.find_children("FrameIcon", "", true, false).size()).is_equal(1)
 	assert_object(achievements.find_child("Achievement_first_victory", true, false)).is_not_null()
 	assert_object(achievements.find_child("Achievement_gotterdammerung", true, false)).is_not_null()
+	assert_object(achievements.find_child("Achievement_invulnerable", true, false)).is_not_null()
 	assert_str((achievements.find_child("AchievementReadyTitle", true, false) as Label).text).is_equal(
-		tr("UI_ACHIEVEMENT_READY_TITLE").format({"count": 2})
+		tr("UI_ACHIEVEMENT_READY_TITLE").format({"count": 3})
 	)
-	for achievement_id: String in ["first_victory", "gotterdammerung"]:
+	for achievement_id: String in ["first_victory", "gotterdammerung", "invulnerable"]:
 		var achievement_row: HBoxContainer = achievements.find_child("AchievementRow_%s" % achievement_id, true, false) as HBoxContainer
 		assert_object(achievement_row).is_not_null()
 		assert_object(achievement_row.find_child("Bullet", true, false)).is_not_null()

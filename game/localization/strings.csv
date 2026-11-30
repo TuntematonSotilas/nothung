@@ -551,3 +551,8 @@ Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
 "UI_HOME_BACKGROUND_SECTION","HOME BACKGROUND","STARTHINTERGRUND","FONDO DE INICIO","FOND D’ACCUEIL"
 "UI_CHANGE_BOARD","CHANGE THE BOARD","SPIELFELD ÄNDERN","CAMBIAR EL TABLERO","CHANGER LE PLATEAU"
 "UI_DECK_BOARD","Board: {board}","Spielfeld: {board}","Tablero: {board}","Plateau : {board}"
+"UI_RING","The Ring","Der Ring","El Anillo","L’Anneau"
+"UI_RING_HOLDER","Held by {player}.","Im Besitz von {player}.","En poder de {player}.","Porté par {player}."
+"UI_RING_BONUS_FULL","At the start of the holder’s turn: +2 Energy and 1 card (Alberich in play: full power).","Zu Beginn des Zuges des Trägers: +2 Energie und 1 Karte (Alberich im Spiel: volle Macht).","Al inicio del turno de su portador: +2 de Energía y 1 carta (Alberich en juego: poder completo).","Au début du tour de son porteur : +2 Énergie et 1 carte (Alberich en jeu : pleine puissance)."
+"UI_RING_BONUS","At the start of the holder’s turn: +1 Energy (full power only with Alberich).","Zu Beginn des Zuges des Trägers: +1 Energie (volle Macht nur mit Alberich).","Al inicio del turno de su portador: +1 de Energía (poder completo solo con Alberich).","Au début du tour de son porteur : +1 Énergie (pleine puissance seulement avec Alberich)."
+"UI_RING_CURSE","Curse: at the end of their turn, the holder loses {amount} Life (1, then 2, then 3 each turn).","Fluch: Am Ende seines Zuges verliert der Träger {amount} Leben (1, dann 2, dann 3 pro Zug).","Maldición: al final de su turno, el portador pierde {amount} de Vida (1, luego 2, luego 3 por turno).","Malédiction : à la fin de son tour, le porteur perd {amount} point(s) de Vie (1, puis 2, puis 3 par tour)."
