@@ -421,10 +421,13 @@ func test_ring_bonus_and_stealing_reset_its_curse_counter() -> void:
 	assert_bool(engine._controls_alberich(0)).is_true()
 	var hand_before: int = state.player(0).hand.size()
 
+	var life_before: int = state.player(0).life
 	assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
 	assert_int(state.player(0).energy).is_equal(Match.FIRST_TURN_MAX_ENERGY + 2)
 	assert_int(state.player(0).hand.size()).is_equal(hand_before + 2)
-	assert_int(state.ring_turns_held).is_equal(2)
+	# The curse comes at the start of the turn too: 3 turns held, -3 Life.
+	assert_int(state.ring_turns_held).is_equal(3)
+	assert_int(state.player(0).life).is_equal(life_before - 3)
 
 	var spell_data := CardData.new()
 	spell_data.id = &"steal_ring"
@@ -582,14 +585,16 @@ func test_ring_curse_and_gotterdammerung_apply_at_their_turn_boundaries() -> voi
 	state.ring_holder = 0
 	state.ring_turns_held = 0
 	var starting_life: int = state.player(0).life
+	# The end of the holder's turn costs nothing.
 	assert_bool(engine.apply(EndTurnAction.new(0))).is_true()
-	assert_int(state.player(0).life).is_equal(starting_life - 1)
-	assert_int(state.ring_turns_held).is_equal(1)
+	assert_int(state.player(0).life).is_equal(starting_life)
+	assert_int(state.ring_turns_held).is_equal(0)
 
+	# The start of their next turn: the curse (-1), then the Götterdämmerung (-1).
 	state.player(0).turns_taken = Match.DOOM_START_TURN - 1
-	state.active_player = 1
 	assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
 	assert_int(state.player(0).turns_taken).is_equal(Match.DOOM_START_TURN)
+	assert_int(state.ring_turns_held).is_equal(1)
 	assert_int(state.player(0).life).is_equal(starting_life - 2)
 
 

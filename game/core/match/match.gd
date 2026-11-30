@@ -574,12 +574,6 @@ func _use_leader_ability(action: UseLeaderAbilityAction) -> void:
 func _end_turn(player_id: int) -> void:
 	_queue_board_trigger(&"end_of_turn", player_id)
 	_drain_triggers()
-	if _state.ring_holder == player_id:
-		_state.ring_turns_held += 1
-		var curse: int = mini(_state.ring_turns_held, RING_MAX_CURSE)
-		_state.player(player_id).life -= curse
-		_emit(&"ring_cursed", player_id, -1, -1, curse)
-		_check_victory()
 	if _state.phase == GameState.Phase.GAME_OVER:
 		return
 	_emit(&"turn_ended", player_id)
@@ -616,6 +610,14 @@ func _begin_turn(player_id: int) -> void:
 		else:
 			player.energy += 1
 			_emit(&"ring_bonus", player_id, -1, -1, 1)
+		# The curse, at the start of the holder's turn too: 1, then 2, then 3 Life (at most).
+		_state.ring_turns_held += 1
+		var curse: int = mini(_state.ring_turns_held, RING_MAX_CURSE)
+		player.life -= curse
+		_emit(&"ring_cursed", player_id, -1, -1, curse)
+		_check_victory()
+		if _state.phase == GameState.Phase.GAME_OVER:
+			return
 	if player.turns_taken >= DOOM_START_TURN:
 		var doom_damage: int = player.turns_taken - DOOM_START_TURN + 1
 		player.life -= doom_damage

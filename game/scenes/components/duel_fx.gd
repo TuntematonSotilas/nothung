@@ -93,6 +93,37 @@ func play_damage(target: Rect2, amount: int, caption: String = "", doom: bool = 
 	_play_life_change(target, amount, caption, false, doom)
 
 
+## "+2 Energy" (a gain, not Life) rising from the target, its source under it (the Ring…).
+func play_gain(target: Rect2, text: String, color: Color, caption: String) -> void:
+	if not target.has_area():
+		return
+	var box := VBoxContainer.new()
+	box.name = "GainText"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 0)
+	for line: Array in [[text, color, 40, "GainAmount"], [caption, color, 24, "GainCaption"]]:
+		if str(line[0]).is_empty():
+			continue
+		var label: Label = Label.new()
+		label.name = line[3]
+		label.text = line[0]
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_theme_font_size_override("font_size", roundi(int(line[2]) * ui_scale))
+		label.add_theme_color_override("font_color", line[1])
+		label.add_theme_color_override("font_outline_color", Palette.BG)
+		label.add_theme_constant_override("outline_size", roundi(8 * ui_scale))
+		box.add_child(label)
+	add_child(box)
+	box.size = box.get_combined_minimum_size()
+	box.position = target.get_center() - box.size * 0.5
+	var tween: Tween = _tween()
+	tween.tween_property(box, "position:y", box.position.y - 70.0 * ui_scale, _d(0.7 + SOURCE_HOLD))
+	tween.parallel().tween_property(box, "modulate:a", 0.0, _d(0.7)).set_delay(_d(0.3 + SOURCE_HOLD))
+	tween.finished.connect(box.queue_free)
+
+
 ## Floating "+N" over a healed unit or Leader, captioned with the source card when applicable.
 func play_heal(target: Rect2, amount: int, caption: String = "") -> void:
 	_play_life_change(target, amount, caption, true)
@@ -126,6 +157,7 @@ func _play_life_change(target: Rect2, amount: int, caption: String, healing: boo
 		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		name_label.add_theme_font_size_override("font_size", roundi(24 * ui_scale))
+		# The caption takes the number's colour; only the Götterdämmerung keeps its flame orange.
 		name_label.add_theme_color_override("font_color", DOOM_COLOR if doom else color)
 		name_label.add_theme_color_override("font_outline_color", Palette.BG)
 		name_label.add_theme_constant_override("outline_size", roundi(8 * ui_scale))

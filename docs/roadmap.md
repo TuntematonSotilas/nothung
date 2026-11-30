@@ -129,7 +129,7 @@ Real matches on the phone, once the deck choice of milestone 5 exists.
   - [ ] *The Valkyrie Rock*
   - [x] *Tarnhelm*: attach it and verify Invisible
   - [x] *Nothung*: shatters, then is reforged by Siegmund
-- [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the end of each of the holder's turns (1, 2, 3, then 3 Life) and *Waltraute* sending it back to the Rhine; then tune the curse from these matches and the AI soak
+- [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, 3, then 3 Life) and *Waltraute* sending it back to the Rhine; then tune the curse from these matches and the AI soak
 
 ## 8 — Campaign
 

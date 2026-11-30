@@ -1531,6 +1531,15 @@ func _play_fx(action: Action) -> void:
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
 			&"gotterdammerung_damage":
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
+			# The Ring's bonus and curse come together: the gain on the left of the Leader, the loss on the right.
+			&"ring_bonus":
+				var gain_rect: Rect2 = _unit_or_leader_rect(-1, event.player)
+				gain_rect.position.x -= gain_rect.size.x * 0.25
+				_fx.play_gain(gain_rect, tr("UI_ENERGY_GAIN").format({"amount": event.amount}), Palette.ENERGY, tr("UI_RING"))
+			&"ring_cursed":
+				var curse_rect: Rect2 = _unit_or_leader_rect(-1, event.player)
+				curse_rect.position.x += curse_rect.size.x * 0.25
+				_fx.play_damage(curse_rect, event.amount, tr("UI_RING"))
 			&"unit_destroyed":
 				var dead: CardView = _find_view(event.card_uid)
 				if dead != null:
@@ -2036,6 +2045,10 @@ func _event_message(event: GameEvent) -> String:
 			})
 		&"ring_taken":
 			return _player_message("UI_LOG_RING", event.player)
+		&"ring_bonus":
+			return _amount_message("UI_LOG_RING_BONUS", event)
+		&"ring_cursed":
+			return _amount_message("UI_LOG_RING_CURSE", event)
 		&"match_ended":
 			return tr("UI_LOG_MATCH_ENDED")
 		_:
@@ -2043,6 +2056,13 @@ func _event_message(event: GameEvent) -> String:
 
 
 ## The human player's line has its own key ("You played…"): the verb agrees differently in each language.
+## Like _player_message(), with the event's amount.
+func _amount_message(key: String, event: GameEvent) -> String:
+	if event.player == HUMAN_PLAYER:
+		return tr(key + "_YOU").format({"amount": event.amount})
+	return tr(key).format({"player": _leader_name(event.player), "amount": event.amount})
+
+
 func _player_message(key: String, player: int) -> String:
 	if player == HUMAN_PLAYER:
 		return tr(key + "_YOU")
