@@ -910,6 +910,12 @@ func test_the_ring_shows_in_its_holders_artifact_column_with_its_curse() -> void
 	assert_object(tile).is_not_null()
 	assert_object((duel.get("_own_artifacts") as Node).find_child("RingTile", true, false)).is_null()
 	assert_str((tile.find_child("RingCurse", true, false) as Label).text).is_equal("-2")
+	# The curse is capped at 2, however long the Ring is held.
+	state.ring_turns_held = 5
+	duel.call("_refresh")
+	await get_tree().process_frame
+	tile = enemy_column.find_child("RingTile", true, false) as Button
+	assert_str((tile.find_child("RingCurse", true, false) as Label).text).is_equal("-2")
 	tile.pressed.emit()
 	assert_object(duel.find_child("RingInfo", true, false)).is_not_null()
 	duel.queue_free()

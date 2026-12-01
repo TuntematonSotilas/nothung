@@ -12,6 +12,14 @@ amount = 4
 script = ExtResource("1_jxpns")
 effects = Array[ExtResource("2_nml35")]([SubResource("Resource_httj5")])
 
+[sub_resource type="Resource" id="Resource_s1vcn"]
+script = ExtResource("2_nml35")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_q2yyd"]
+script = ExtResource("1_jxpns")
+effects = Array[ExtResource("2_nml35")]([SubResource("Resource_s1vcn")])
+
 [resource]
 script = ExtResource("3_iqlne")
 id = &"neidhoehle"
@@ -19,5 +27,5 @@ faction = &"walsungs"
 type = 1
 rarity = 1
 cost = 3
-abilities = Array[ExtResource("1_jxpns")]([SubResource("Resource_vyy6m")])
+abilities = Array[ExtResource("1_jxpns")]([SubResource("Resource_vyy6m"), SubResource("Resource_q2yyd")])
 leitmotifs = Array[StringName]([&"sword"])

@@ -91,7 +91,7 @@ No `Node` dependency; everything tested ([game engine](technical/04-game-engine.
   - [x] Wälsungs: 15 cards, Leader Siegfried, starter deck
   - [x] One Legendary per faction: Wotan's Spear (Gods), Tarnhelm (Nibelungs), Nothung (Wälsungs); Invisible trait. Balance: Gods 59 % vs Nibelungs, Wälsungs 53 % vs Gods, Nibelungs 55 % vs Wälsungs
   - [x] Valkyries: 15 cards (one per sister, two unnamed heroes), Leader Brünnhilde, Legendary *Ride of the Valkyries*, starter deck. All 12 starter matchups within 40–60 % ([AI soak](technical/09-testing.md#ai-soak))
-  - [x] Neutral: 20 cards (Rhinemaidens, Woodbird, Norns, Erda, Giants, Gibichungs, Hunding), Legendary *Hagen*; Fafner, Hagen and *The Giants' Wage* can take the Ring. Covered by the AI soak with a test deck (Alberich + each Neutral card once)
+  - [x] Neutral: 20 cards (Rhinemaidens, Woodbird, Norns, Erda, Giants, Gibichungs, Hunding), Legendary *Hagen*; Fafner, Hagen and *The Giants' Wage* can take the Ring (since 2026-12-01 only Fafner among Neutral cards, plus *The Wanderer* and *Neidhöhle*). Covered by the AI soak with a test deck (Alberich + each Neutral card once)
   - [x] Gods and Nibelungs up to 15 cards each: Froh, Fricka's Rams, The Wanderer, Rainbow Bridge; Alberich the Toad, Mime's Cave, The Anvils of Nibelheim — 80 cards in all, every starter matchup within 43–57 %
   - [x] *Potion of Forgetfulness* (Neutral spell, Epic, 5): take control of an enemy unit costing 4 or less — new `take_control` effect; 81 cards
 - [x] Match length checked on the phone: 5–7 min on average (2026-11-19)
@@ -129,7 +129,7 @@ Real matches on the phone, once the deck choice of milestone 5 exists.
   - [ ] *The Valkyrie Rock*
   - [x] *Tarnhelm*: attach it and verify Invisible
   - [x] *Nothung*: shatters, then is reforged by Siegmund
-- [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, 3, then 3 Life) and *Waltraute* sending it back to the Rhine; then tune the curse from these matches and the AI soak
+- [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, then 2 Life: capped at 2 on 2026-12-01), taking it with *The Wanderer*, *Neidhöhle* or *Fafner*, and *Waltraute* destroying it; then tune the curse from these matches and the AI soak
 
 ## 8 — Campaign
 

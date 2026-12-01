@@ -6,7 +6,8 @@
 
 [sub_resource type="Resource" id="Resource_6q1wg"]
 script = ExtResource("2_qxvv7")
-kind = 8
+kind = 2
+amount = 2
 
 [sub_resource type="Resource" id="Resource_vluk5"]
 script = ExtResource("1_aa2vs")
@@ -27,6 +28,6 @@ id = &"giants_wage"
 faction = &"neutral"
 type = 1
 rarity = 1
-cost = 2
+cost = 3
 abilities = Array[ExtResource("1_aa2vs")]([SubResource("Resource_vluk5"), SubResource("Resource_0qje1")])
 leitmotifs = Array[StringName]([&"ring"])

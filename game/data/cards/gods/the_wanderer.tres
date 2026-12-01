@@ -13,6 +13,14 @@ amount = 1
 script = ExtResource("1_5w266")
 effects = Array[ExtResource("2_mqy0m")]([SubResource("Resource_f6w2s")])
 
+[sub_resource type="Resource" id="Resource_u2gci"]
+script = ExtResource("2_mqy0m")
+kind = 8
+
+[sub_resource type="Resource" id="Resource_41rkj"]
+script = ExtResource("1_5w266")
+effects = Array[ExtResource("2_mqy0m")]([SubResource("Resource_u2gci")])
+
 [resource]
 script = ExtResource("3_3y4rl")
 id = &"the_wanderer"
@@ -22,5 +30,5 @@ rarity = 2
 cost = 5
 attack = 4
 health = 4
-abilities = Array[ExtResource("1_5w266")]([SubResource("Resource_j4jho")])
+abilities = Array[ExtResource("1_5w266")]([SubResource("Resource_j4jho"), SubResource("Resource_41rkj")])
 leitmotifs = Array[StringName]([&"wisdom"])

@@ -39,7 +39,7 @@ Wotan's warrior daughters choose the heroes who fall in battle and carry them to
 | Valkyrie | Where she appears | Card rarity ([rule](04-cards.md#rarities)) |
 |----------|-------------------|--------------------------------------------|
 | **Brünnhilde** | Defies Wotan to protect Siegmund, is put to sleep in a ring of fire (*Die Walküre* II–III); woken by Siegfried (*Siegfried* III); returns the Ring to the Rhine (*Götterdämmerung*) | Leader (and *Brünnhilde, Protector* in the Wälsungs) |
-| **Waltraute** | The Ride (*Die Walküre* III); visits Brünnhilde to beg her to give the Ring back to the Rhine, and is refused (*Götterdämmerung* I) | Epic (returns the Ring) |
+| **Waltraute** | The Ride (*Die Walküre* III); visits Brünnhilde to beg her to give the Ring back to the Rhine, and is refused (*Götterdämmerung* I) | Epic (destroys the Ring, whoever holds it) |
 | **Gerhilde** | The Ride (*Die Walküre* III): her *„Hojotoho! Heiaha!"* opens the scene | Common (Flying, Charge) |
 | **Helmwige** | The Ride (*Die Walküre* III) | Rare |
 | **Ortlinde** | The Ride (*Die Walküre* III) | Common (Guard) |
@@ -75,7 +75,7 @@ Principle: **follow the libretto whenever it creates good gameplay**; when the g
 | **Brünnhilde saves Sieglinde** | Brünnhilde defies Wotan, saves the pregnant Sieglinde and gives her the fragments of Nothung (*Die Walküre*, Act III). | *Brünnhilde, Protector* is a Wälsung card, an alternative version of Brünnhilde; the Valkyries faction keeps her own card. |
 | **Fall of Valhalla** | Brünnhilde lights Siegfried's funeral pyre and returns the Ring to the Rhine; Valhalla burns (*Götterdämmerung*, finale). | The Götterdämmerung end-game clock is not triggered by Siegfried. Candidate for a Brünnhilde legendary card. |
 | **The Ring — forging** | *„Nur wer der Minne Macht versagt…"* — only one who renounces love can forge the gold into a ring (*Das Rheingold*, Scene 1). Alberich does. | Cards that create the Ring belong to the Nibelungs. |
-| **The Ring — owners & curse** | Alberich curses it: death to whoever owns it (*Das Rheingold*, Scene 4). It passes Alberich → Wotan → Fafner (who kills Fasolt for it) → Siegfried → Brünnhilde; Hagen kills Siegfried to get it. | Anyone can hold the Ring and every holder suffers the curse. Full bonus only for Alberich, the one who renounced love; reduced bonus for others. *Deliberate simplification: in the libretto no one but Alberich really uses its power.* **Taking it** (2026-10-27): Fafner, Hagen and *The Giants' Wage* (Neutral) take the Ring from the opponent; taking never creates it. |
+| **The Ring — owners & curse** | Alberich curses it: death to whoever owns it (*Das Rheingold*, Scene 4). It passes Alberich → Wotan → Fafner (who kills Fasolt for it) → Siegfried → Brünnhilde; Hagen kills Siegfried to get it. | Anyone can hold the Ring and every holder suffers the curse. Full bonus only for Alberich, the one who renounced love; reduced bonus for others. *Deliberate simplification: in the libretto no one but Alberich really uses its power.* **Taking it** (2026-12-01): following the owners of the libretto — Wotan (*The Wanderer*, Gods), Fafner (the only Neutral card) and Siegfried taking it from the dragon (*Neidhöhle*, Wälsungs) take the Ring from the opponent; taking never creates it. Hagen no longer takes it (he did from 2026-10-27, as did *The Giants' Wage*). |
 
 ## Tone
 

@@ -113,17 +113,20 @@ The Ring is a special neutral legendary artifact that enters play only through s
 - **Bonus at the start of the holder's turn** (draft values):
   - **Full power** if the holder controls **Alberich** (as Leader or as a unit on the board): +2 Energy **and** draw 1 card.
   - **Reduced power** otherwise: +1 Energy.
-- **Curse (every holder, Alberich included):** at the **start** of each of their turns, right after the bonus, the holder loses Life equal to the number of turns they have held it, **capped at 3 per turn**. The count restarts when the Ring changes hands.
+- **Curse (every holder, Alberich included):** at the **start** of each of their turns, right after the bonus, the holder loses Life equal to the number of turns they have held it, **capped at 2 per turn** (1, then 2, then 2…). The count restarts when the Ring changes hands.
 - **Creating the Ring:** only Nibelung cards bring the Ring into play (renunciation of love).
-- **Stealing:** certain effects take the Ring from its holder (Wotan seizing it, Fafner claiming his payment, Hagen's treachery…): today *Fafner*, *Hagen* and *The Giants' Wage* (Neutral). Taking only works when the opponent holds the Ring; it never creates it. Returning it to the Rhine (a specific card) removes it from the game.
+- **Stealing:** certain effects take the Ring from its holder, as in the libretto: *The Wanderer* (Gods — Wotan tears it from Alberich), *Neidhöhle* (Wälsungs — Siegfried takes it from the dragon) and *Fafner* (the only Neutral card that takes it). Taking only works when the opponent holds the Ring; it never creates it.
+- **Destroying:** *Waltraute* (Valkyries) destroys the Ring, whoever holds it (the opponent, or yourself to escape the curse): it leaves the game.
 
 > **Decision (2026-10-09):** The Ring is not present by default; it enters play only through specific cards in a deck.
 
 > **Decision (2026-10-15):** Keep the curse values (1+2+3+3 = 9 Life over 4 turns, capped at 3 per turn) as the starting point; tune bonus vs curse from playtests and AI vs AI simulations ([09-testing](../technical/09-testing.md)).
 
+> **Decision (2026-12-01, playtest):** the curse is too harsh: it is **capped at 2** per turn (1+2+2+2 = 7 Life over 4 turns, instead of 9). Only one Neutral card still takes the Ring, *Fafner* (*Hagen* now deals 2 damage to a unit on play; *The Giants' Wage* costs 3 and gives 2 Energy and 1 card). The Gods and the Wälsungs take it as in the libretto: Wotan with *The Wanderer*, Siegfried at *Neidhöhle*. *Waltraute*'s effect is unchanged but now reads "Destroy the Ring". On the Leader, the curse's "-1" now rises on the left and the "+2 Energy" in the middle.
+
 > **Decision (2026-11-30, playtest):** the curse moves from the end to the **start** of the holder's turn, with the bonus: both show together on the Leader ("+2 Energy" and "-1", captioned "The Ring") and in the log. The first loss now comes at the start of the turn after the Ring is taken.
 
-> **Decision (2026-10-19):** The curse stays as it is, but the **Nibelungs starter deck contains no card that creates the Ring** (*Renunciation of Love* stays in the card pool for built decks and the campaign). Reason: no Gods card can take the Ring back, so a starter-deck Nibelung player kept it to the end and lost 12.6 Life per match to the curse on average (AI vs AI, 40 matches: Gods won 38 / 40). Wotan's ability also went from 2 to 3 Energy. Figures: [AI soak](../technical/09-testing.md#ai-soak).
+> **Decision (2026-10-19):** The curse stays as it is, but the **Nibelungs starter deck contains no card that creates the Ring** (*Renunciation of Love* stays in the card pool for built decks and the campaign). Reason: no Gods card could take the Ring back (*The Wanderer* can since 2026-12-01), so a starter-deck Nibelung player kept it to the end and lost 12.6 Life per match to the curse on average (AI vs AI, 40 matches: Gods won 38 / 40). Wotan's ability also went from 2 to 3 Energy. Figures: [AI soak](../technical/09-testing.md#ai-soak).
 
 ## Götterdämmerung (turn limit)
 

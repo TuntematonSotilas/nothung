@@ -412,10 +412,10 @@ Al jugarse: Resucita una unidad Valhalla.","Vol.
 "CARD_GRIMGERDE_RULES","Guard.","Wache.","Guardia.","Garde."
 "CARD_HELMWIGE_RULES","Flying.","Fliegend.","Vuelo.","Vol."
 "CARD_WALTRAUTE_RULES","Flying.
-On play: Return the Ring.","Fliegend.
-Beim Ausspielen: Gib den Ring zurück.","Vuelo.
-Al jugarse: Devuelve el Anillo.","Vol.
-À la pose : Rend l’Anneau."
+On play: Destroy the Ring.","Fliegend.
+Beim Ausspielen: Zerstöre den Ring.","Vuelo.
+Al jugarse: Destruye el Anillo.","Vol.
+À la pose : Détruit l’Anneau."
 "CARD_HOJOTOHO_RULES","On play: Give all your units +1/+0.","Beim Ausspielen: Gib allen deinen Einheiten +1/+0.","Al jugarse: Da +1/+0 a todas tus unidades.","À la pose : Donne +1/+0 à toutes tes unités."
 "CARD_MAGIC_FIRE_RULES","On play: Give a unit +0/+3 and Guard.","Beim Ausspielen: Gib einer Einheit +0/+3 und Wache.","Al jugarse: Da +0/+3 y Guardia a una unidad.","À la pose : Donne +0/+3 et Garde à une unité."
 "CARD_ANNUNCIATION_OF_DEATH_RULES","On play: Deal 4 damage to a unit.","Beim Ausspielen: Füge einer Einheit 4 Schaden zu.","Al jugarse: Inflige 4 de daño a una unidad.","À la pose : Inflige 4 dégâts à une unité."
@@ -462,14 +462,14 @@ Al jugarse: Roba 1 carta.","Vol.
 "CARD_GUTRUNE_RULES","On play: Restore 3 to your Leader.","Beim Ausspielen: Heile deinen Anführer um 3.","Al jugarse: Cura 3 a tu líder.","À la pose : Soigne ton Meneur de 3."
 "CARD_GUNTHER_RULES","Guard.","Wache.","Guardia.","Garde."
 "CARD_ERDA_RULES","On play: Draw 2 cards.","Beim Ausspielen: Ziehe 2 Karten.","Al jugarse: Roba 2 cartas.","À la pose : Pioche 2 cartes."
-"CARD_HAGEN_RULES","On play: Take the Ring.","Beim Ausspielen: Nimm den Ring.","Al jugarse: Toma el Anillo.","À la pose : Prend l’Anneau."
+"CARD_HAGEN_RULES","On play: Deal 2 damage to a unit.","Beim Ausspielen: Füge einer Einheit 2 Schaden zu.","Al jugarse: Inflige 2 de daño a una unidad.","À la pose : Inflige 2 dégâts à une unité."
 "CARD_FASOLT_RULES","Guard.","Wache.","Guardia.","Garde."
 "CARD_FAFNER_RULES","On play: Take the Ring.","Beim Ausspielen: Nimm den Ring.","Al jugarse: Toma el Anillo.","À la pose : Prend l’Anneau."
 "CARD_RHINEGOLD_LAMENT_RULES","On play: Restore 4 to your Leader.","Beim Ausspielen: Heile deinen Anführer um 4.","Al jugarse: Cura 4 a tu líder.","À la pose : Soigne ton Meneur de 4."
-"CARD_GIANTS_WAGE_RULES","On play: Take the Ring.
-On play: Draw 1 card.","Beim Ausspielen: Nimm den Ring.
-Beim Ausspielen: Ziehe 1 Karte.","Al jugarse: Toma el Anillo.
-Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
+"CARD_GIANTS_WAGE_RULES","On play: Gain 2 Energy.
+On play: Draw 1 card.","Beim Ausspielen: Erhalte 2 Energie.
+Beim Ausspielen: Ziehe 1 Karte.","Al jugarse: Gana 2 de Energía.
+Al jugarse: Roba 1 carta.","À la pose : Gagne 2 Énergie.
 À la pose : Pioche 1 carte."
 "CARD_THE_NORNS_RULES","On play: Draw 2 cards.","Beim Ausspielen: Ziehe 2 Karten.","Al jugarse: Roba 2 cartas.","À la pose : Pioche 2 cartes."
 "CARD_HAGENS_CALL_RULES","On play: Summon Gibichung Vassal (×2)","Beim Ausspielen: Beschwöre Gibichungen-Mann (×2)","Al jugarse: Invoca Vasallo gibichungo (×2)","À la pose : Invoque Vassal gibichungen (×2)"
@@ -487,7 +487,11 @@ Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
 "CARD_ANVILS_OF_NIBELHEIM_NAME","The Anvils of Nibelheim","Die Ambosse Nibelheims","Los yunques de Nibelheim","Les Enclumes de Nibelheim"
 "CARD_FRICKAS_RAMS_RULES","Charge.","Ansturm.","Carga.","Charge."
 "CARD_FROH_RULES","On play: Restore 2 to your Leader.","Beim Ausspielen: Heile deinen Anführer um 2.","Al jugarse: Cura 2 a tu líder.","À la pose : Soigne ton Meneur de 2."
-"CARD_THE_WANDERER_RULES","On play: Draw 1 card.","Beim Ausspielen: Ziehe 1 Karte.","Al jugarse: Roba 1 carta.","À la pose : Pioche 1 carte."
+"CARD_THE_WANDERER_RULES","On play: Draw 1 card.
+On play: Take the Ring.","Beim Ausspielen: Ziehe 1 Karte.
+Beim Ausspielen: Nimm den Ring.","Al jugarse: Roba 1 carta.
+Al jugarse: Toma el Anillo.","À la pose : Pioche 1 carte.
+À la pose : Prend l’Anneau."
 "CARD_RAINBOW_BRIDGE_RULES","On play: Give all your units +0/+1.","Beim Ausspielen: Gib allen deinen Einheiten +0/+1.","Al jugarse: Da +0/+1 a todas tus unidades.","À la pose : Donne +0/+1 à toutes tes unités."
 "CARD_ALBERICH_TOAD_RULES","Invisible.","Unsichtbar.","Invisible.","Invisible."
 "CARD_ANVILS_OF_NIBELHEIM_RULES","At the start of your turn: Summon Nibelung Miner.","Zu Beginn deines Zuges: Beschwöre Nibelungen-Schürfer.","Al inicio de tu turno: Invoca Minero nibelungo.","Au début de ton tour : Invoque Mineur nibelungen."
@@ -498,7 +502,11 @@ Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
 "CARD_MIMES_CAVE_RULES","At the start of your turn: Restore 1 to your Leader.","Zu Beginn deines Zuges: Heile deinen Anführer um 1.","Al inicio de tu turno: Cura 1 a tu líder.","Au début de ton tour : Soigne ton Meneur de 1."
 "CARD_NEIDHOEHLE_NAME","Neidhöhle","Neidhöhle","Neidhöhle","Neidhöhle"
 "CARD_NEIDHOEHLE_FLAVOUR","""There lie, envious fellow: Nothung you bear in your heart!"" — Siegfried, Siegfried","„Da lieg’, neidischer Kerl: Nothung trägst du im Herzen!“ — Siegfried, Siegfried","«¡Ahí yaces, envidioso: llevas a Nothung en el corazón!» — Siegfried, Siegfried","« Gis là, envieux : tu portes Nothung dans le cœur ! » — Siegfried, Siegfried"
-"CARD_NEIDHOEHLE_RULES","On play: Deal 4 damage to a unit.","Beim Ausspielen: Füge einer Einheit 4 Schaden zu.","Al jugarse: Inflige 4 de daño a una unidad.","À la pose : Inflige 4 dégâts à une unité."
+"CARD_NEIDHOEHLE_RULES","On play: Deal 4 damage to a unit.
+On play: Take the Ring.","Beim Ausspielen: Füge einer Einheit 4 Schaden zu.
+Beim Ausspielen: Nimm den Ring.","Al jugarse: Inflige 4 de daño a una unidad.
+Al jugarse: Toma el Anillo.","À la pose : Inflige 4 dégâts à une unité.
+À la pose : Prend l’Anneau."
 "UI_LEVEL","Level {level}","Stufe {level}","Nivel {level}","Niveau {level}"
 "UI_LEVEL_MAX","Max level","Höchststufe","Nivel máximo","Niveau maximum"
 "UI_XP_PROGRESS","{xp} / {needed} XP","{xp} / {needed} EP","{xp} / {needed} PX","{xp} / {needed} XP"
@@ -555,7 +563,7 @@ Al jugarse: Roba 1 carta.","À la pose : Prend l’Anneau.
 "UI_RING_HOLDER","Held by {player}.","Im Besitz von {player}.","En poder de {player}.","Porté par {player}."
 "UI_RING_BONUS_FULL","Bonus (start of their turn): +2 Energy and 1 card.","Bonus (Beginn seines Zuges): +2 Energie und 1 Karte.","Bonificación (inicio de su turno): +2 de Energía y 1 carta.","Bonus (début de son tour) : +2 Énergie et 1 carte."
 "UI_RING_BONUS","Bonus (start of their turn): +1 Energy. With Alberich in play: +2 Energy and 1 card.","Bonus (Beginn seines Zuges): +1 Energie. Mit Alberich im Spiel: +2 Energie und 1 Karte.","Bonificación (inicio de su turno): +1 de Energía. Con Alberich en juego: +2 de Energía y 1 carta.","Bonus (début de son tour) : +1 Énergie. Avec Alberich en jeu : +2 Énergie et 1 carte."
-"UI_RING_CURSE","Curse (start of their turn): -{amount} Life this turn, then 1 more each turn (3 at most).","Fluch (Beginn seines Zuges): -{amount} Leben in diesem Zug, dann 1 mehr pro Zug (höchstens 3).","Maldición (inicio de su turno): -{amount} de Vida este turno, luego 1 más cada turno (3 como máximo).","Malédiction (début de son tour) : -{amount} point(s) de Vie ce tour-ci, puis 1 de plus à chaque tour (3 au maximum)."
+"UI_RING_CURSE","Curse (start of their turn): -{amount} Life this turn, then 1 more each turn (2 at most).","Fluch (Beginn seines Zuges): -{amount} Leben in diesem Zug, dann 1 mehr pro Zug (höchstens 2).","Maldición (inicio de su turno): -{amount} de Vida este turno, luego 1 más cada turno (2 como máximo).","Malédiction (début de son tour) : -{amount} point(s) de Vie ce tour-ci, puis 1 de plus à chaque tour (2 au maximum)."
 "UI_STARTING_BONUS","(starting bonus)","(Startbonus)","(bonificación inicial)","(bonus de départ)"
 "UI_ENERGY_GAIN","+{amount} Energy","+{amount} Energie","+{amount} de Energía","+{amount} Énergie"
 "UI_LOG_RING_BONUS","{player} gains {amount} Energy from the Ring.","{player} erhält {amount} Energie vom Ring.","{player} gana {amount} de Energía gracias al Anillo.","{player} gagne {amount} Énergie grâce à l’Anneau."

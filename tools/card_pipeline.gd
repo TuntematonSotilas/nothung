@@ -826,7 +826,7 @@ func _effect_text(effect: EffectData) -> String:
 		EffectData.Kind.STEAL_RING:
 			return "Take the Ring."
 		EffectData.Kind.RETURN_RING:
-			return "Return the Ring."
+			return "Destroy the Ring."
 		EffectData.Kind.RESURRECT:
 			return "Resurrect %s." % (_referenced_card_name(effect.card) if effect.card != null else "a Valhalla unit")
 		EffectData.Kind.TAKE_CONTROL:

@@ -1531,14 +1531,12 @@ func _play_fx(action: Action) -> void:
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
 			&"gotterdammerung_damage":
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
-			# The Ring's bonus and curse come together: the gain on the left of the Leader, the loss on the right.
+			# The Ring's bonus and curse come together: the loss on the left of the Leader, the gain in the middle.
 			&"ring_bonus":
-				var gain_rect: Rect2 = _unit_or_leader_rect(-1, event.player)
-				gain_rect.position.x -= gain_rect.size.x * 0.25
-				_fx.play_gain(gain_rect, tr("UI_ENERGY_GAIN").format({"amount": event.amount}), Palette.ENERGY, tr("UI_RING"))
+				_fx.play_gain(_unit_or_leader_rect(-1, event.player), tr("UI_ENERGY_GAIN").format({"amount": event.amount}), Palette.ENERGY, tr("UI_RING"))
 			&"ring_cursed":
 				var curse_rect: Rect2 = _unit_or_leader_rect(-1, event.player)
-				curse_rect.position.x += curse_rect.size.x * 0.25
+				curse_rect.position.x -= curse_rect.size.x * 0.25
 				_fx.play_damage(curse_rect, event.amount, tr("UI_RING"))
 			&"unit_destroyed":
 				var dead: CardView = _find_view(event.card_uid)

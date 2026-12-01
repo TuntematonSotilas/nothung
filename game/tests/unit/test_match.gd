@@ -425,9 +425,10 @@ func test_ring_bonus_and_stealing_reset_its_curse_counter() -> void:
 	assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
 	assert_int(state.player(0).energy).is_equal(Match.FIRST_TURN_MAX_ENERGY + 2)
 	assert_int(state.player(0).hand.size()).is_equal(hand_before + 2)
-	# The curse comes at the start of the turn too: 3 turns held, -3 Life.
+	# The curse comes at the start of the turn too: 3 turns held, but -2 Life at most.
 	assert_int(state.ring_turns_held).is_equal(3)
-	assert_int(state.player(0).life).is_equal(life_before - 3)
+	assert_int(state.player(0).life).is_equal(life_before - Match.RING_MAX_CURSE)
+	assert_int(Match.RING_MAX_CURSE).is_equal(2)
 
 	var spell_data := CardData.new()
 	spell_data.id = &"steal_ring"
@@ -447,23 +448,43 @@ func test_ring_bonus_and_stealing_reset_its_curse_counter() -> void:
 	assert_int(state.ring_turns_held).is_equal(0)
 
 
-func test_hagen_takes_the_ring_only_from_the_opponent_and_never_creates_it() -> void:
+func test_fafner_takes_the_ring_only_from_the_opponent_and_never_creates_it() -> void:
 	var engine := Match.new(_deck(&"gods"), _deck(&"nibelungs"), 175)
 	_prepare_main_phase(engine)
 	var state := engine.get_state()
-	var hagen := CardInstance.new(CardDatabase.get_card(&"hagen"), 0, 176)
-	var wage := CardInstance.new(CardDatabase.get_card(&"giants_wage"), 0, 177)
-	state.player(0).hand.add(hagen)
-	state.player(0).hand.add(wage)
-	# Nobody holds the Ring: taking it does nothing.
-	assert_bool(engine.apply(PlayCardAction.new(0, wage.uid))).is_true()
+	state.player(0).energy = 20
+	var wanderer := CardInstance.new(CardDatabase.get_card(&"the_wanderer"), 0, 176)
+	var fafner := CardInstance.new(CardDatabase.get_card(&"fafner"), 0, 177)
+	state.player(0).hand.add(wanderer)
+	state.player(0).hand.add(fafner)
+	# Nobody holds the Ring: taking it does nothing (Wotan as the Wanderer).
+	assert_bool(engine.apply(PlayCardAction.new(0, wanderer.uid))).is_true()
 	assert_int(state.ring_holder).is_equal(-1)
-	# The opponent holds it: Hagen takes it.
+	# The opponent holds it: Fafner takes it.
 	state.ring_holder = 1
 	state.ring_turns_held = 3
-	assert_bool(engine.apply(PlayCardAction.new(0, hagen.uid))).is_true()
+	assert_bool(engine.apply(PlayCardAction.new(0, fafner.uid))).is_true()
 	assert_int(state.ring_holder).is_equal(0)
 	assert_int(state.ring_turns_held).is_equal(0)
+
+
+func test_only_fafner_takes_the_ring_among_neutrals_and_siegfried_takes_it_at_neidhoehle() -> void:
+	for card_id: StringName in [&"hagen", &"giants_wage"]:
+		for ability: AbilityData in CardDatabase.get_card(card_id).abilities:
+			for effect: EffectData in ability.effects:
+				assert_bool(effect.kind == EffectData.Kind.STEAL_RING).is_false()
+	var engine := Match.new(_deck(&"walsungs"), _deck(&"nibelungs"), 179)
+	_prepare_main_phase(engine)
+	var state := engine.get_state()
+	state.player(0).energy = 10
+	var target := CardInstance.new(CardDatabase.get_card(&"giant_serpent"), 1, 180)
+	state.player(1).board.add(target)
+	state.ring_holder = 1
+	var neidhoehle := CardInstance.new(CardDatabase.get_card(&"neidhoehle"), 0, 181)
+	state.player(0).hand.add(neidhoehle)
+	assert_bool(engine.apply(PlayCardAction.new(0, neidhoehle.uid, target.uid))).is_true()
+	assert_int(target.health).is_equal(1)
+	assert_int(state.ring_holder).is_equal(0)
 
 
 func test_potion_of_forgetfulness_takes_an_enemy_unit_with_its_relic() -> void:

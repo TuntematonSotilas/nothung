@@ -11,7 +11,7 @@ const MAX_HAND_SIZE: int = 10
 const MAX_BOARD_SIZE: int = 6
 const MAX_ARTIFACTS: int = 3
 const MAX_EFFECT_RESOLUTIONS: int = 500
-const RING_MAX_CURSE: int = 3
+const RING_MAX_CURSE: int = 2
 const DOOM_START_TURN: int = 10
 ## Max Energy on each player's first turn (the second player still gets +1 once).
 const FIRST_TURN_MAX_ENERGY: int = 2
@@ -610,7 +610,7 @@ func _begin_turn(player_id: int) -> void:
 		else:
 			player.energy += 1
 			_emit(&"ring_bonus", player_id, -1, -1, 1)
-		# The curse, at the start of the holder's turn too: 1, then 2, then 3 Life (at most).
+		# The curse, at the start of the holder's turn too: 1, then 2 Life (at most).
 		_state.ring_turns_held += 1
 		var curse: int = mini(_state.ring_turns_held, RING_MAX_CURSE)
 		player.life -= curse
