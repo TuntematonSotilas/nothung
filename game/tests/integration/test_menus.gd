@@ -419,6 +419,10 @@ func test_achievements_screen_lists_progress_and_the_main_menu_opens_it() -> voi
 		tr("UI_XP_GAINED").format({"amount": PlayerLevel.XP_ACHIEVEMENT}),
 	]))
 	assert_object(screen.find_child("ToastIcon", true, false)).is_not_null()
+	# Just under the header, so Back stays visible.
+	var toast: Control = screen.find_child("Toast", true, false) as Control
+	var header_bottom: float = (screen.find_child("Header", true, false) as Control).get_global_rect().end.y - screen.get_global_rect().position.y
+	assert_float(toast.offset_top).is_equal(header_bottom + MenuUI.TOAST_GAP)
 	assert_object(screen.find_child("Achievement_first_victory", true, false).find_child("ClaimButton", true, false)).is_null()
 	var done: Node = screen.find_child("Achievement_first_victory", true, false)
 	assert_str((done.find_child("Progress", true, false) as Label).text).is_equal(tr("UI_ACHIEVEMENT_DONE"))

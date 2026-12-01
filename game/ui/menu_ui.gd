@@ -4,9 +4,11 @@ extends RefCounted
 ## Builders shared by the menu screens (main menu, Quick match, Settings…), sized for the 1080 × 1920 reference.
 
 const SCREEN_MARGIN: int = 48
-## Height of a screen's top bar (header buttons, the main menu's icons and level), plus a gap: messages
-## (toast()) show under it.
-const TOP_BAR_HEIGHT: int = 140
+## Messages (toast()) show this far under the screen's top bar (the header with Back, or the main
+## menu's TopBar)…
+const TOAST_GAP: int = 16
+## …or, on a screen without one, this far under the top margin.
+const TOP_BAR_HEIGHT: int = 104
 ## Faction display order everywhere a deck or faction list is shown.
 const FACTION_ORDER: Array[StringName] = [&"gods", &"nibelungs", &"walsungs", &"valkyries"]
 
@@ -31,6 +33,7 @@ static func button(key: String, height: int = 104, font_size: int = 30) -> Butto
 ## button so the title stays centred.
 static func header(title_key: String, right: Control = null) -> HBoxContainer:
 	var row := HBoxContainer.new()
+	row.name = "Header"
 	var back: Button = button("UI_BACK", 88, 26)
 	back.name = "BackButton"
 	back.custom_minimum_size.x = 200
@@ -162,8 +165,8 @@ static func toast(screen: Control, text: String, icon: String = "achievements") 
 	screen.add_child(panel)
 	# Full width within the margins, at the top; as tall as its text (offset_bottom = offset_top lets the
 	# container grow to its minimum height).
-	# Under the top bar (header with Back, or the main menu's buttons), so they stay visible.
-	var top: float = SCREEN_MARGIN + float(SafeArea.insets(screen)["top"]) + TOP_BAR_HEIGHT
+	# Just under the top bar (header with Back, or the main menu's buttons), so they stay visible.
+	var top: float = _toast_top(screen)
 	panel.anchor_left = 0.0
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.0
@@ -186,6 +189,16 @@ static func toast(screen: Control, text: String, icon: String = "achievements") 
 	tween.tween_property(panel, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(panel.queue_free)
 	return panel
+
+
+## Where a toast starts: TOAST_GAP under the bottom of the screen's top bar (its header with Back, or
+## the main menu's TopBar); under the top margin when there is none or it is not laid out yet.
+static func _toast_top(screen: Control) -> float:
+	for bar_name: String in ["Header", "TopBar"]:
+		var bar := screen.find_child(bar_name, true, false) as Control
+		if bar != null and bar.is_visible_in_tree() and bar.size.y > 0.0:
+			return bar.get_global_rect().end.y - screen.get_global_rect().position.y + TOAST_GAP
+	return SCREEN_MARGIN + float(SafeArea.insets(screen)["top"]) + TOP_BAR_HEIGHT
 
 
 ## The player level: "Level 7", a gold XP bar and "45 / 80 XP" ("Max level" at the last one).
