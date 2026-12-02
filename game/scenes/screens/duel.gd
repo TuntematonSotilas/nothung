@@ -597,17 +597,38 @@ func _show_ring(column: VBoxContainer, player_id: int) -> void:
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(name_label)
+	# At the start of the holder's turn: the Energy it gives (blue), the Life its curse takes (red).
+	var effects := HBoxContainer.new()
+	effects.alignment = BoxContainer.ALIGNMENT_CENTER
+	effects.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	effects.add_theme_constant_override("separation", roundi(3 * _ui_scale))
+	box.add_child(effects)
+	var bonus: Label = _label("", 14, Palette.ENERGY)
+	bonus.name = "RingBonus"
+	bonus.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	bonus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bonus.text = "+%d" % ring_bonus_energy()
+	effects.add_child(bonus)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = roundi(6 * _ui_scale)
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	effects.add_child(gap)
 	var curse: Label = _label("", 14, Palette.LIFE)
 	curse.name = "RingCurse"
 	curse.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	curse.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	curse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	curse.text = "-%d" % next_ring_curse()
-	box.add_child(curse)
+	effects.add_child(curse)
 	tile.pressed.connect(show_ring_info)
 
 
-## The Life the holder will lose at the end of their next turn: turns held + 1, at most 3.
+## The Energy the Ring gives its holder at the start of their turn: 2 with Alberich in play, else 1.
+func ring_bonus_energy() -> int:
+	var state: GameState = _match.get_state()
+	return 2 if state.ring_holder >= 0 and Match.controls_alberich(state.player(state.ring_holder)) else 1
+
+
+## The Life the holder will lose at the start of their next turn: turns held + 1, at most 3.
 func next_ring_curse() -> int:
 	return mini(_match.get_state().ring_turns_held + 1, Match.RING_MAX_CURSE)
 

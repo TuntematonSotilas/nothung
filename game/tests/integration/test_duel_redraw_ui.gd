@@ -910,6 +910,9 @@ func test_the_ring_shows_in_its_holders_artifact_column_with_its_curse() -> void
 	assert_object(tile).is_not_null()
 	assert_object((duel.get("_own_artifacts") as Node).find_child("RingTile", true, false)).is_null()
 	assert_str((tile.find_child("RingCurse", true, false) as Label).text).is_equal("-2")
+	# The bonus too: +2 Energy with Alberich in play, +1 otherwise.
+	var expected_bonus: int = 2 if Match.controls_alberich(state.player(1)) else 1
+	assert_str((tile.find_child("RingBonus", true, false) as Label).text).is_equal("+%d" % expected_bonus)
 	# The curse is capped at 2, however long the Ring is held.
 	state.ring_turns_held = 5
 	duel.call("_refresh")
