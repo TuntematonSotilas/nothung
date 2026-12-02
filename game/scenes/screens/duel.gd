@@ -1554,7 +1554,7 @@ func _play_fx(action: Action) -> void:
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
 			# The Ring's bonus and curse come together: the loss on the left of the Leader, the gain in the middle.
 			&"ring_bonus":
-				_fx.play_gain(_unit_or_leader_rect(-1, event.player), tr("UI_ENERGY_GAIN").format({"amount": event.amount}), Palette.ENERGY, tr("UI_RING"))
+				_fx.play_gain(_unit_or_leader_rect(-1, event.player), "+%d" % event.amount, Palette.ENERGY, tr("UI_RING"))
 			&"ring_cursed":
 				var curse_rect: Rect2 = _unit_or_leader_rect(-1, event.player)
 				curse_rect.position.x -= curse_rect.size.x * 0.25
