@@ -124,9 +124,9 @@ Achievements, the player level, Leader powers and cosmetics are done; the backgr
 
 Real matches on the phone, once the deck choice of milestone 5 exists.
 
-- [ ] Test a match with artifacts on the phone:
+- [x] Test a match with artifacts on the phone:
   - [x] *Wotan's Spear*
-  - [ ] *The Valkyrie Rock*
+  - [x] *The Valkyrie Rock*
   - [x] *Tarnhelm*: attach it and verify Invisible
   - [x] *Nothung*: shatters, then is reforged by Siegmund
 - [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, then 2 Life: capped at 2 on 2026-12-01), taking it with *The Wanderer*, *Neidhöhle* or *Fafner*, and *Waltraute* destroying it; then tune the curse from these matches and the AI soak

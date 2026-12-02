@@ -1700,7 +1700,9 @@ func _fx_attack(event: GameEvent) -> void:
 	var target: Rect2 = _unit_or_leader_rect(event.target_uid, 1 - event.player)
 	attacker.modulate.a = 0.0
 	await _fx.play_attack(attacker.card_data, attacker.shown_instance(), attacker.get_global_rect(), target)
-	attacker.modulate.a = 1.0
+	# The board may have been rebuilt meanwhile (the view freed): nothing to show again then.
+	if is_instance_valid(attacker):
+		attacker.modulate.a = 1.0
 
 
 func _fx_draw(event: GameEvent) -> void:

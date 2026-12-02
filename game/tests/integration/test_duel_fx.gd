@@ -183,3 +183,21 @@ func test_an_artifact_names_itself_on_the_damage_it_deals_at_the_start_of_a_turn
 	assert_str(duel.call("_automatic_source_name", events[0], PlayCardAction.new(0, 960))).is_empty()
 	duel.queue_free()
 	await get_tree().process_frame
+
+
+func test_two_floating_texts_at_the_same_place_follow_each_other() -> void:
+	var fx: DuelFx = auto_free(DuelFx.new())
+	add_child(fx)
+	fx.size = Vector2(1080, 1920)
+	var leader := Rect2(100, 100, 300, 200)
+	fx.play_damage(leader, 1, "Wotan's Spear")
+	fx.play_gain(leader, "+2", Palette.ENERGY, "The Ring")
+	var damage: Control = fx.find_child("DamageText", true, false) as Control
+	var gain: Control = fx.find_child("GainText", true, false) as Control
+	# The first one shows at once, the second waits its turn.
+	assert_float(damage.modulate.a).is_equal(1.0)
+	assert_float(gain.modulate.a).is_equal(0.0)
+	# Elsewhere (another Leader), no wait.
+	fx.play_damage(Rect2(100, 1200, 300, 200), 2)
+	var texts: Array[Node] = fx.find_children("DamageText", "", true, false)
+	assert_float((texts.back() as Control).modulate.a).is_equal(1.0)

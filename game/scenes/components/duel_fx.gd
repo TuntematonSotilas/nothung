@@ -16,9 +16,16 @@ const DOOM_COLOR: Color = Color(0.91, 0.52, 0.23) # #E8853A
 const DOOM_HOLD: float = 1.0
 ## Extra time a damage named after its source (an artifact's automatic effect…) stays readable.
 const SOURCE_HOLD: float = 0.5
+## Floating texts at the same place start this long apart (seconds at speed 1)…
+const FLOAT_SPACING: float = 0.7
+## …"the same place" being within this many pixels.
+const FLOAT_PLACE: Vector2 = Vector2(80, 80)
 
 var ui_scale: float = 1.0
 var _running: int = 0
+## When the last floating text started at each place (Vector2i of its centre, coarse): the next one
+## there waits so that two texts at once (the Ring and Wotan's Spear on the same Leader) do not overlap.
+var _float_starts: Dictionary = {}
 
 
 func _ready() -> void:
@@ -118,10 +125,7 @@ func play_gain(target: Rect2, text: String, color: Color, caption: String) -> vo
 	add_child(box)
 	box.size = box.get_combined_minimum_size()
 	box.position = target.get_center() - box.size * 0.5
-	var tween: Tween = _tween()
-	tween.tween_property(box, "position:y", box.position.y - 70.0 * ui_scale, _d(0.7 + SOURCE_HOLD))
-	tween.parallel().tween_property(box, "modulate:a", 0.0, _d(0.7)).set_delay(_d(0.3 + SOURCE_HOLD))
-	tween.finished.connect(box.queue_free)
+	_rise(box, SOURCE_HOLD)
 
 
 ## Floating "+N" over a healed unit or Leader, captioned with the source card when applicable.
@@ -167,10 +171,26 @@ func _play_life_change(target: Rect2, amount: int, caption: String, healing: boo
 	add_child(box)
 	box.size = box.get_combined_minimum_size()
 	box.position = target.get_center() - box.size * 0.5
-	var hold: float = (DOOM_HOLD if doom else SOURCE_HOLD) if not caption.is_empty() else 0.0
+	_rise(box, (DOOM_HOLD if doom else SOURCE_HOLD) if not caption.is_empty() else 0.0)
+
+
+## A floating text rises and fades, `hold` seconds longer when it names its source. Texts at the same
+## place follow each other (FLOAT_SPACING apart) instead of overlapping.
+func _rise(box: Control, hold: float) -> void:
+	var place := Vector2i(((box.position + box.size * 0.5) / FLOAT_PLACE).round())
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var start: float = maxf(now, float(_float_starts.get(place, -INF)) + _d(FLOAT_SPACING))
+	_float_starts[place] = start
+	var delay: float = start - now
 	var tween: Tween = _tween()
-	tween.tween_property(box, "position:y", box.position.y - 70.0 * ui_scale, _d(0.7 + hold))
-	tween.parallel().tween_property(box, "modulate:a", 0.0, _d(0.7)).set_delay(_d(0.3 + hold))
+	if delay > 0.0:
+		box.modulate.a = 0.0
+		tween.tween_interval(delay)
+		tween.tween_property(box, "modulate:a", 1.0, _d(0.1))
+	var rise: Tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rise.tween_interval(delay)
+	rise.tween_property(box, "position:y", box.position.y - 70.0 * ui_scale, _d(0.7 + hold))
+	tween.tween_property(box, "modulate:a", 0.0, _d(0.7)).set_delay(_d(0.3 + hold))
 	tween.finished.connect(box.queue_free)
 
 
