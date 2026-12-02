@@ -174,11 +174,6 @@ func _play_life_change(target: Rect2, amount: int, caption: String, healing: boo
 	tween.finished.connect(box.queue_free)
 
 
-## How long a damage with a caption (Götterdämmerung) stays on screen, for what must wait for it.
-func doom_damage_seconds() -> float:
-	return _d(1.0 + DOOM_HOLD)
-
-
 ## Destroyed unit: red tint and shake, then it shrinks, sinks and fades.
 func play_death(data: CardData, instance: CardInstance, rect: Rect2) -> void:
 	var ghost: CardView = _ghost_card(data, instance, rect)

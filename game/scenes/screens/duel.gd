@@ -1551,6 +1551,9 @@ func _play_fx(action: Action) -> void:
 			&"damage_dealt":
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
 			&"gotterdammerung_damage":
+				# The first time, the explanation comes first; the damage shows once it is closed.
+				if _doom_popup_due(events):
+					await _show_doom_popup()
 				_fx.play_damage(_unit_or_leader_rect(-1, event.player), event.amount, DuelFx.DOOM_CAPTION, true)
 			# The Ring's bonus and curse come together: the loss on the left of the Leader, the gain in the middle.
 			&"ring_bonus":
@@ -1577,11 +1580,6 @@ func _play_fx(action: Action) -> void:
 		await get_tree().process_frame
 		for event: GameEvent in drawn:
 			await _fx_draw(event)
-	# The match waits (input and AI) until the player closes the explanation — opened once the damage
-	# ("-1 Götterdämmerung") has been seen, not over it.
-	if _doom_popup_due(events):
-		await get_tree().create_timer(_fx.doom_damage_seconds()).timeout
-		await _show_doom_popup()
 	_fx.end()
 
 
