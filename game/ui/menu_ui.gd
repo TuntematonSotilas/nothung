@@ -4,11 +4,9 @@ extends RefCounted
 ## Builders shared by the menu screens (main menu, Quick match, Settings…), sized for the 1080 × 1920 reference.
 
 const SCREEN_MARGIN: int = 48
-## Messages (toast()) show this far under the screen's top bar (the header with Back, or the main
-## menu's TopBar)…
+## Messages (toast()) sit at the top, between the top bar's left and right buttons (the header with
+## Back, or the main menu's TopBar), this far from them.
 const TOAST_GAP: int = 16
-## …or, on a screen without one, this far under the top margin.
-const TOP_BAR_HEIGHT: int = 104
 ## Faction display order everywhere a deck or faction list is shown.
 const FACTION_ORDER: Array[StringName] = [&"gods", &"nibelungs", &"walsungs", &"valkyries"]
 
@@ -156,49 +154,103 @@ static func toast(screen: Control, text: String, icon: String = "achievements") 
 	var message: Label = label(text, 28, Palette.ACCENT)
 	message.name = "ToastText"
 	message.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Wraps only once placed (_place_toast()): a wrapping label laid out before its width is known
+	# would make the toast very tall.
+	message.autowrap_mode = TextServer.AUTOWRAP_OFF
 	message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	message.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# A wrapping label needs its width up front, or its first layout makes the toast very tall.
-	message.custom_minimum_size.x = maxf(200.0, screen.get_viewport_rect().size.x - 2 * SCREEN_MARGIN - 72 - 20 - 48 - 6)
 	row.add_child(message)
+	# Placed on the next frame, once the screen's top bar has its size (a menu rebuilt just before).
+	panel.modulate.a = 0.0
 	screen.add_child(panel)
-	# Full width within the margins, at the top; as tall as its text (offset_bottom = offset_top lets the
-	# container grow to its minimum height).
-	# Just under the top bar (header with Back, or the main menu's buttons), so they stay visible.
-	var top: float = _toast_top(screen)
+	screen.get_tree().process_frame.connect(_place_toast.bind(screen, panel, message), CONNECT_ONE_SHOT)
+	return panel
+
+
+## At the top, centred between the top bar's left and right buttons (Back, Nibelheim…, the counters, the
+## trophy and cog), so they stay reachable; as tall as its text. Then it slides down, stays 3 s and fades.
+## Untyped arguments: the screen may be gone by the next frame (closed at once).
+static func _place_toast(screen_object: Variant, panel_object: Variant, message_object: Variant) -> void:
+	if not is_instance_valid(screen_object) or not is_instance_valid(panel_object) or not is_instance_valid(message_object):
+		return
+	var screen: Control = screen_object as Control
+	var panel: PanelContainer = panel_object as PanelContainer
+	var message: Label = message_object as Label
+	var area: Rect2 = _toast_area(screen)
+	var top: float = area.position.y
+	# The text's width first, then it may wrap; the panel then takes its height.
+	var text_width: float = maxf(160.0, area.size.x - 72 - 20 - 48)
+	message.custom_minimum_size.x = text_width
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	message.size = Vector2(text_width, message.size.y)
 	panel.anchor_left = 0.0
-	panel.anchor_right = 1.0
+	panel.anchor_right = 0.0
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 0.0
-	panel.offset_left = SCREEN_MARGIN
-	panel.offset_right = -SCREEN_MARGIN
+	panel.offset_left = area.position.x
+	panel.offset_right = area.end.x
 	panel.offset_top = top
 	panel.offset_bottom = top
+	panel.reset_size()
+	panel.call_deferred(&"reset_size")
 	var speed: float = maxf(Settings.animation_speed, 0.0)
 	var tween: Tween = panel.create_tween()
 	if speed > 0.0:
 		# Slides down from above the screen.
-		panel.modulate.a = 0.0
 		panel.position.y = top - 160.0
 		tween.set_parallel()
 		tween.tween_property(panel, "position:y", top, 0.3 / speed).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tween.tween_property(panel, "modulate:a", 1.0, 0.2 / speed)
 		tween.set_parallel(false)
+	else:
+		panel.modulate.a = 1.0
 	tween.tween_interval(3.0)
 	tween.tween_property(panel, "modulate:a", 0.0, 0.5)
 	tween.tween_callback(panel.queue_free)
-	return panel
 
 
-## Where a toast starts: TOAST_GAP under the bottom of the screen's top bar (its header with Back, or
-## the main menu's TopBar); under the top margin when there is none or it is not laid out yet.
-static func _toast_top(screen: Control) -> float:
+## How wide a top-bar control looks: a button, its whole rect; a box of right-aligned texts (the
+## Rhinegold counter, wider than its numbers), its widest text.
+static func _visible_width(control: Control) -> float:
+	if control is BaseButton or control.get_child_count() == 0:
+		return control.size.x
+	var widest: float = 0.0
+	for child: Node in control.get_children():
+		if child is Control and (child as Control).visible:
+			widest = maxf(widest, (child as Control).get_combined_minimum_size().x)
+	return minf(control.size.x, widest) if widest > 0.0 else control.size.x
+
+
+## Where a toast goes (screen coordinates; the height is left to the text): at the top of the screen's
+## top bar (its header with Back, or the main menu's TopBar), filling the room between the buttons on
+## its left and on its right, with TOAST_GAP from each. Without a laid-out bar: the full width under the top
+## margin.
+static func _toast_area(screen: Control) -> Rect2:
+	var origin: Vector2 = screen.get_global_rect().position
+	var width: float = screen.get_viewport_rect().size.x
 	for bar_name: String in ["Header", "TopBar"]:
-		var bar := screen.find_child(bar_name, true, false) as Control
-		if bar != null and bar.is_visible_in_tree() and bar.size.y > 0.0:
-			return bar.get_global_rect().end.y - screen.get_global_rect().position.y + TOAST_GAP
-	return SCREEN_MARGIN + float(SafeArea.insets(screen)["top"]) + TOP_BAR_HEIGHT
+		var bar := screen.find_child(bar_name, true, false) as HBoxContainer
+		if bar == null or not bar.is_visible_in_tree() or bar.size.y <= 0.0:
+			continue
+		# The bar's expanding child (title, level) is the middle; the others are the side buttons.
+		var left_end: float = bar.get_global_rect().position.x
+		var right_start: float = bar.get_global_rect().end.x
+		var middle_seen: bool = false
+		for child: Node in bar.get_children():
+			var control := child as Control
+			if control == null or not control.visible:
+				continue
+			if control.size_flags_horizontal & Control.SIZE_EXPAND:
+				middle_seen = true
+			elif not middle_seen:
+				left_end = maxf(left_end, control.get_global_rect().end.x)
+			else:
+				right_start = minf(right_start, control.get_global_rect().end.x - _visible_width(control))
+		# The whole room between the side buttons, the same gap from each.
+		var left: float = left_end - origin.x + TOAST_GAP
+		var right: float = right_start - origin.x - TOAST_GAP
+		return Rect2(left, bar.get_global_rect().position.y - origin.y, maxf(160.0, right - left), 0.0)
+	return Rect2(SCREEN_MARGIN, SCREEN_MARGIN + float(SafeArea.insets(screen)["top"]), width - 2.0 * SCREEN_MARGIN, 0.0)
 
 
 ## The player level: "Level 7", a gold XP bar and "45 / 80 XP" ("Max level" at the last one).
