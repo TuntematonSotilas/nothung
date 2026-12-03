@@ -274,12 +274,15 @@ func _background_card(cosmetic: Dictionary) -> VBoxContainer:
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.add_theme_constant_override("separation", 8)
 	var frame := PanelContainer.new()
+	# A home background keeps the screen's shape, at the size Settings shows it.
+	if home:
+		frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE, Palette.ACCENT if Cosmetics.is_owned(cosmetic_id) else Palette.BORDER, 3)
 	style.set_content_margin_all(6)
 	frame.add_theme_stylebox_override("panel", style)
 	card.add_child(frame)
 	var picture: TextureRect = Cosmetics.backdrop(Cosmetics.texture(cosmetic_id))
-	picture.custom_minimum_size = Vector2(0, 420 if home else 240)
+	picture.custom_minimum_size = BackgroundTile.HOME_PICTURE_SIZE if home else Vector2(0, 240)
 	frame.add_child(picture)
 	var title: Label = MenuUI.label(Cosmetics.name_key(cosmetic_id), 26, Palette.ACCENT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

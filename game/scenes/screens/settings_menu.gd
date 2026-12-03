@@ -71,7 +71,7 @@ func _home_backgrounds() -> Control:
 	var group := ButtonGroup.new()
 	var current: String = Cosmetics.home_background()
 	for cosmetic_id: String in [""] + owned:
-		var tile: Button = BackgroundTile.create(cosmetic_id, Vector2(200, 356))
+		var tile: Button = BackgroundTile.create(cosmetic_id, BackgroundTile.HOME_PICTURE_SIZE)
 		tile.name = "Home_%s" % (cosmetic_id if not cosmetic_id.is_empty() else "default")
 		tile.button_group = group
 		tile.button_pressed = cosmetic_id == current

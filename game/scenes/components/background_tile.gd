@@ -5,6 +5,10 @@ extends RefCounted
 ## selected, its name (or Default) under it. Used in Settings (home background) and My decks (board).
 
 
+## A home background's picture, the screen's own shape (Settings, Nibelheim).
+const HOME_PICTURE_SIZE: Vector2 = Vector2(160, 284)
+
+
 ## `cosmetic_id` "" is the default (plain background). `caption_key` replaces the name when given.
 static func create(cosmetic_id: String, picture_size: Vector2, caption_key: String = "") -> Button:
 	var tile := Button.new()
