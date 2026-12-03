@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-11-27
+> Status: Draft · Last updated: 2026-12-03
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -18,7 +18,7 @@ Tick items (`- [x]`) as they are done. A milestone is complete when its **Done w
 | 4 | [AI & balancing](#4--ai--balancing) | Average match length 5–7 min | Done |
 | 5 | [Menus & meta](#5--menus--meta) | Full loop without debug tools | Done |
 | 6 | [Progression & rewards](#6--progression--rewards) | A player has goals beyond the next match: level, achievements and their rewards | Done (background artwork in the art track) |
-| 7 | [Test matches](#7--test-matches) | Artifacts and the Ring checked in real matches on the phone | To do |
+| 7 | [Test matches](#7--test-matches) | Artifacts and the Ring checked in real matches on the phone | Done |
 | 8 | [Campaign](#8--campaign) | Prologue + chapter 1 playable | To do |
 | 9 | [Release](#9--release) | Internal build on Google Play | To do |
 | – | [Art & audio track](#art--audio-track-in-parallel) | Runs in parallel, no code dependency | In progress |
@@ -129,15 +129,18 @@ Real matches on the phone, once the deck choice of milestone 5 exists.
   - [x] *The Valkyrie Rock*
   - [x] *Tarnhelm*: attach it and verify Invisible
   - [x] *Nothung*: shatters, then is reforged by Siegmund
-- [ ] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, then 2 Life: capped at 2 on 2026-12-01), taking it with *The Wanderer*, *Neidhöhle* or *Fafner*, and *Waltraute* destroying it; then tune the curse from these matches and the AI soak
+- [x] Test a match with the Ring: forge it with *Renunciation of Love* (Nibelungs), check the holder's bonus (+2 Energy and 1 card with Alberich, +1 Energy otherwise), the curse at the start of each of the holder's turns (moved from the end on 2026-11-30) (1, 2, then 2 Life: capped at 2 on 2026-12-01), taking it with *The Wanderer*, *Neidhöhle* or *Fafner*, and *Waltraute* destroying it (checked 2026-12-03: kept as is)
 
 ## 8 — Campaign
 
-- [ ] Chapter map, story panels
-- [ ] Campaign duels with fixed opponents and special rules; AI personalities
+Rules decided on 2026-12-03 ([campaign](functional/05-game-modes.md#campaign)).
+
+- [x] Decide the rules: optional tutorial, four starter decks from the start, fixed illustrated map per chapter, hero and deck set by the story, difficulty by chapter (Easy / Normal / Normal / Hard), special rules, defeat without penalty, dialogues with portraits, Rhinegold + XP + achievements
+- [ ] Chapter map (generated placeholder pictures, nodes placed by coordinates) and dialogues with portraits (faction icons)
+- [ ] Campaign duels: hero and deck set by the story, fixed opponent, AI personality, difficulty by chapter; special rules (starting Life / Energy, cards in play, alternative objectives); Retry
 - [ ] Quests (non-combat stages) ([game modes](functional/05-game-modes.md#quests-non-combat-stages))
-- [ ] Tutorial in the *Rheingold* prologue
-- [ ] Prologue + chapter 1 (*Die Walküre*), then chapters 2–3 and the epilogue
+- [ ] Rewards (Rhinegold + XP on a first win or ending) and campaign achievements (each chapter, each boss); campaign progress in the profile
+- [ ] Prologue (*Das Rheingold*, 4 stages: tutorial duel, duel, Quest, Alberich), then chapter 1 (*Die Walküre*), chapters 2–3 and the epilogue
 
 ## 9 — Release
 
@@ -174,5 +177,11 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
     - [ ] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
     - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
     - [ ] *The Ring* — `boards/board_ring.png`
+  - Chapter maps (one fixed illustration per chapter, the stages placed on it):
+    - [ ] *Das Rheingold*
+    - [ ] *Die Walküre*
+    - [ ] *Siegfried*
+    - [ ] *Götterdämmerung*
+- [ ] Character portraits for the campaign dialogues (the faction icon until then)
 - [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn

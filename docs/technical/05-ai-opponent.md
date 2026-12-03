@@ -8,7 +8,7 @@
 - Plays only legal moves (uses `Match.get_legal_actions()`).
 - **Does not cheat**: no access to the human's hand or deck order (works on a state where hidden information is masked/randomised).
 - Decides within **≤ 1 s** per action on a mid-range phone; runs on a worker thread so the UI never freezes ([Threading](#threading)).
-- Difficulty is tunable; campaign bosses can have personalities.
+- Difficulty is tunable; campaign bosses can have personalities. Campaign duels use a difficulty fixed by chapter: Easy, Normal, Normal, Hard ([campaign](../functional/05-game-modes.md#campaign)).
 
 ## Interface
 

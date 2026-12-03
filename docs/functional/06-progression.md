@@ -1,7 +1,7 @@
 # Progression
 
 > How the player grows their collection and what keeps them playing — all offline.
-> Status: Draft · Last updated: 2026-11-20
+> Status: Draft · Last updated: 2026-12-03
 
 ## Principles
 
@@ -10,19 +10,18 @@
 
 ## Starting collection
 
-- One **starter deck** per faction unlocked as the campaign introduces it.
-- After the tutorial: Gods starter deck + Nibelungs starter deck.
+- A new profile owns the **four starter decks** (one per faction), with or without the tutorial.
 - Owning a starter deck means owning its Leader and, for each card, the copies the deck uses — not the sum over several decks: decks share the collection.
 
-> **Decision (2026-10-30):** until the tutorial and the campaign exist, a new profile owns the **four** starter decks. The rule above applies once the campaign unlocks factions.
+> **Decision (2026-10-30):** a new profile owns the **four** starter decks. Confirmed on 2026-12-03 for the campaign: it unlocks no faction (it used to give the Gods and Nibelungs after the tutorial, the others chapter by chapter).
 
 ## Rewards
 
 | Source | Reward |
 |--------|--------|
-| Campaign duel (first win) | Specific cards / Leader (fixed, story-related) |
-| Campaign Quest (each ending, first time) | Card, Rhinegold or cosmetic ([Quests](05-game-modes.md#quests-non-combat-stages)) |
-| Campaign chapter complete | Legendary card + faction starter deck |
+| Campaign duel (first win) | Rhinegold and XP ([campaign](05-game-modes.md#campaign)) |
+| Campaign Quest (each ending, first time) | Rhinegold and XP ([Quests](05-game-modes.md#quests-non-combat-stages)) |
+| Campaign chapter finished, campaign boss defeated | An achievement each ([achievements](#achievements)) |
 | Quick match win | Rhinegold: 10 (Easy) / 20 (Normal) / 40 (Hard); nothing for a loss, a draw or leaving |
 | Achievements | Rhinegold and 25 XP (cosmetics later: card backs, frames…) |
 | Player level reached | 40 Rhinegold, claimed in the main menu (cosmetics later); from level 5 and 10, Leader powers can be unlocked |
@@ -77,6 +76,8 @@ Quick matches count (a duel without rewards does not): wins, artifacts, spells a
 | *World Wanderer* | Unlock a background in Nibelheim | 20 |
 | *Realm Explorer* | Unlock 2 backgrounds in Nibelheim | 40 |
 | *Across All Realms* | Unlock every available background in Nibelheim | 100 |
+
+With the campaign come **campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03).
 
 > **Decision (2026-11-20):** the initial set paid Rhinegold (and, since the [player level](#player-level), 25 XP each); *Renunciation of Love* means "win holding the Ring, the opponent never having had it" (the Ring does not exist at the start of a match). Bronze / silver / gold badges were dropped on 2026-11-26; cumulative milestone achievements were added on 2026-11-27.
 

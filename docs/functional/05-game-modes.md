@@ -1,31 +1,52 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-11-13
+> Status: Draft · Last updated: 2026-12-03
 
 ## Overview
 
 | Mode | Purpose | Unlocked |
 |------|---------|----------|
-| Tutorial | Teach the rules | First launch (skippable) |
-| Campaign | Story through the four operas | After tutorial |
-| Quick match | Free play vs AI | After tutorial |
-| Deck builder | Create / edit decks | After tutorial |
+| Tutorial | Teach the rules | The first stage of the campaign (optional) |
+| Campaign | Story through the four operas | From the start |
+| Quick match | Free play vs AI | From the start |
+| Deck builder | Create / edit decks | From the start |
 
 ## Tutorial
 
-- Integrated into the *Rheingold* prologue: the player plays Wotan against Alberich.
+- The **first stage of the *Rheingold* prologue**, in Campaign: the player plays Wotan against Alberich.
+- **Optional**: nothing opens at the first launch, and nothing waits for it — Quick match, the deck builder and Nibelheim are open from the start. A player who knows the rules can **Skip** it: the stage counts as done and the next one opens.
 - Teaches step by step: playing a unit, Energy, attacking, Leader ability, traits, the Ring.
 - Scripted hands and AI moves (deterministic).
+- Replayable from the prologue's map, like every stage.
+
+> **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step.
 
 ## Campaign
 
-Four chapters, each with 5–8 stages following the opera's story: mostly **duels**, plus 1–2 **[Quests](#quests-non-combat-stages)** (non-combat stages) per chapter.
+A prologue and three chapters following the operas, then an epilogue. Stages are mostly **duels**, plus **[Quests](#quests-non-combat-stages)** (non-combat stages):
 
-- Each duel has a **fixed opponent** (character + preconstructed deck) and optionally **special rules** (e.g. "Fafner's lair: the enemy Leader starts with 35 Life").
-- Story is told between duels with illustrated text panels (no voice acting in v1.0).
-- Rewards: new cards, new Leaders, decks.
-- The player can switch to their own deck or a chapter-provided deck.
+- **Prologue** (*Das Rheingold*): 4 stages — the [tutorial](#tutorial) duel, a duel, the Quest *The Nibelheim hoard*, the boss duel against Alberich.
+- **Chapters 1–3**: 5–8 stages each, 1–2 of them Quests.
+
+Each chapter has its **chapter map**: one fixed illustration of the opera's world, the stages placed on it as nodes (duel, Quest, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
+
+**Duels**
+
+- **The player's side is set by the story**: each duel gives the player a hero (a Leader: Wotan, Siegmund, Brünnhilde, Siegfried…) and a preconstructed deck. The player's own decks are for Quick match.
+- **Fixed opponent**: a character, a preconstructed deck and an AI personality ([AI](../technical/05-ai-opponent.md)).
+- **Difficulty fixed by chapter**: *Das Rheingold* Easy, *Die Walküre* Normal, *Siegfried* Normal, *Götterdämmerung* Hard.
+- **Special rules**, optional per duel:
+  - starting **Life or Energy** (e.g. "Fafner's lair: the enemy Leader starts with 35 Life");
+  - **cards already in play** (e.g. Alberich already holds the Ring, Hunding starts with two guards);
+  - an **objective other than winning** (e.g. survive 8 turns, destroy a given card — [game rules](03-game-rules.md#victory-and-defeat)).
+- **Defeat**: Retry or back to the map, no penalty; the loss gives its XP as in Quick match.
+
+**Story**: dialogues with portraits, before (and sometimes after) a duel or a Quest. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text in a box over the chapter map; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
+
+**Rewards** ([progression](06-progression.md#rewards)): Rhinegold and XP for a duel's first win and for each Quest ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
+
+> **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements, a 4-stage prologue. Replaces "the player can switch to their own deck" and the card / Leader / deck rewards.
 
 ```mermaid
 flowchart LR
@@ -44,7 +65,7 @@ flowchart LR
 A Quest is a short gamebook-style sequence that breaks the rhythm between duels (monster hunt, treasure hunt, journey, riddles).
 
 - **3–6 steps**; each step = one illustration + a short text + **2–3 choices**.
-- Choices branch toward **2–3 endings**. Each ending gives a different reward (card, Rhinegold or cosmetic — see [06-progression](06-progression.md#rewards)).
+- Choices branch toward **2–3 endings**. Each ending found the first time gives **Rhinegold and XP** (see [06-progression](06-progression.md#rewards)).
 - **No failure:** every ending completes the Quest and the campaign moves on.
 - **Replayable** from the chapter map, which shows the endings found and the ones still missing. Each ending's reward is granted once.
 - **Canon:** the main path follows the libretto. A branch that departs from it is presented as a "what if" and never changes the story that follows ([canon notes](02-lore-and-setting.md#canon-notes-libretto)).
