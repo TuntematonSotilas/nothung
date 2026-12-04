@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_5un5k"]
+[ext_resource type="Resource" path="res://data/cards/neutral/wellgunde.tres" id="2_tyce2"]
+[ext_resource type="Resource" path="res://data/cards/neutral/flosshilde.tres" id="3_ar2o8"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woglinde.tres" id="4_tbuvf"]
+[ext_resource type="Resource" path="res://data/cards/neutral/rhinegold_lament.tres" id="5_hb5t2"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_rhinegold.tres" id="6_1xd2w"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woodbird.tres" id="7_bekn0"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="8_wus2c"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="9_d8o4e"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="10_c5k1o"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="11_6ilss"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/woglinde.tres" id="12_otynv"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="13_5iuek"]
+
+[resource]
+script = ExtResource("13_5iuek")
+id = &"rg_rhinemaidens"
+leader = ExtResource("12_otynv")
+cards = Array[ExtResource("1_5un5k")]([ExtResource("2_tyce2"), ExtResource("2_tyce2"), ExtResource("3_ar2o8"), ExtResource("3_ar2o8"), ExtResource("4_tbuvf"), ExtResource("4_tbuvf"), ExtResource("5_hb5t2"), ExtResource("5_hb5t2"), ExtResource("6_1xd2w"), ExtResource("6_1xd2w"), ExtResource("7_bekn0"), ExtResource("7_bekn0"), ExtResource("8_wus2c"), ExtResource("8_wus2c"), ExtResource("9_d8o4e"), ExtResource("9_d8o4e"), ExtResource("10_c5k1o"), ExtResource("10_c5k1o"), ExtResource("11_6ilss"), ExtResource("11_6ilss")])

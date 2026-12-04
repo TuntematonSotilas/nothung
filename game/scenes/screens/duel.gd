@@ -17,6 +17,8 @@ const ARTIFACT_SLOTS: int = 3
 ## The long-press zoom: the card at this scale (as CardDetail in the menus).
 const ZOOM_CARD_SCALE: float = 2.6
 const ARTIFACT_CARD_SCALE: float = 0.6
+const MAIN_MENU_SCENE: String = "res://scenes/screens/main_menu.tscn"
+const CHAPTER_MAP_SCENE: String = "res://scenes/screens/chapter_map.tscn"
 
 ## Board art to show behind the duel (campaign duels will set it; see assets/art/boards/).
 @export var board_id: String = "default"
@@ -312,6 +314,8 @@ func _start_match() -> void:
 		_match = Match.new(player_deck, opponent_deck, match_seed)
 		_record = MatchRecord.create(player_deck, opponent_deck, match_seed)
 		_record.difficulty = _setup.difficulty
+		if _setup.campaign_stage != null:
+			_record.campaign_stage = _setup.campaign_stage.id
 	# A resumed match past the start of Götterdämmerung has already shown its explanation.
 	for player: PlayerState in _match.get_state().players:
 		if player.turns_taken >= Match.DOOM_START_TURN:
@@ -337,6 +341,9 @@ func _save_progress() -> void:
 
 ## A win pays once; undoing the winning play from the results takes it back.
 func _settle_reward() -> void:
+	# A campaign duel pays with its record (_settle_achievements()).
+	if _setup.campaign_stage != null:
+		return
 	var state: GameState = _match.get_state()
 	var won: bool = state.phase == GameState.Phase.GAME_OVER and state.winner == HUMAN_PLAYER
 	if won and _reward == 0 and _setup.rewards:
@@ -348,7 +355,11 @@ func _settle_reward() -> void:
 
 
 ## A finished Quick match counts once for the achievements; undoing its last play takes it back.
+## A finished campaign duel gives its XP, and on the first win its Rhinegold (CampaignProgress).
 func _settle_achievements() -> void:
+	if _setup.campaign_stage != null and _record != null:
+		_settle_campaign()
+		return
 	if not _setup.rewards or _record == null:
 		return
 	var over: bool = _match.get_state().phase == GameState.Phase.GAME_OVER
@@ -360,6 +371,18 @@ func _settle_achievements() -> void:
 	elif not over and not _achievements_change.is_empty():
 		Achievements.revert(_achievements_change)
 		_achievements_change = {}
+
+
+func _settle_campaign() -> void:
+	var state: GameState = _match.get_state()
+	var over: bool = state.phase == GameState.Phase.GAME_OVER
+	if over and _achievements_change.is_empty():
+		_achievements_change = CampaignProgress.record_duel(_setup.campaign_stage, state.winner == HUMAN_PLAYER)
+		_reward = int(_achievements_change.get("rhinegold", 0))
+	elif not over and not _achievements_change.is_empty():
+		CampaignProgress.revert(_achievements_change)
+		_achievements_change = {}
+		_reward = 0
 
 
 func _record_action(action: Action) -> void:
@@ -1335,7 +1358,9 @@ func leave_before_start() -> void:
 	left_before_start.emit()
 	if not navigates_on_leave:
 		return
-	if not SceneRouter.go_back():
+	if _setup.campaign_stage != null:
+		_go_to_main_menu()
+	elif not SceneRouter.go_back():
 		_go_to_main_menu()
 
 
@@ -1383,12 +1408,16 @@ func _show_leave_confirmation(panel: PanelContainer) -> void:
 	content.add_child(cancel)
 
 
-## Leaving the duel starts over from the main menu: no way "back" into a finished or abandoned match.
+## Leaving the duel starts over from the main menu (a campaign duel: from its chapter map, over the
+## main menu): no way "back" into a finished or abandoned match.
 func _go_to_main_menu() -> void:
 	# Leaving abandons the match: nothing to resume.
 	SaveManager.delete_match()
 	SceneRouter.clear_history()
-	SceneRouter.go_to("res://scenes/screens/main_menu.tscn", false)
+	if _setup.campaign_stage != null:
+		SceneRouter.go_to_over(CHAPTER_MAP_SCENE, [MAIN_MENU_SCENE])
+	else:
+		SceneRouter.go_to(MAIN_MENU_SCENE, false)
 
 
 func _close_pause() -> void:
@@ -1798,6 +1827,9 @@ func _show_results() -> void:
 	_results_undo_button.visible = false
 	_results_undo_button.pressed.connect(_on_undo_play_pressed)
 	content.add_child(_results_undo_button)
+	if _setup.campaign_stage != null:
+		_campaign_result_buttons(content)
+		return
 	# Rematch after a defeat; after a win or a draw it is simply Play again.
 	var lost: bool = _match.get_state().winner == AI_PLAYER
 	var rematch: Button = _button("UI_REMATCH" if lost else "UI_PLAY_AGAIN", 250)
@@ -1813,6 +1845,35 @@ func _show_results() -> void:
 		_go_to_main_menu()
 	)
 	content.add_child(home)
+
+
+## A campaign duel: Continue (back to the chapter map, which tells what follows) after a win; Retry
+## and Back to the map otherwise (no penalty).
+func _campaign_result_buttons(content: VBoxContainer) -> void:
+	var won: bool = _match.get_state().winner == HUMAN_PLAYER
+	if won:
+		var next: Button = _button("UI_CONTINUE", 250)
+		next.name = "ContinueButton"
+		next.theme_type_variation = &"ButtonPrimary"
+		next.pressed.connect(func() -> void:
+			CampaignProgress.pending_after = _setup.campaign_stage.id
+			_go_to_main_menu()
+		)
+		content.add_child(next)
+		return
+	var retry: Button = _button("UI_RETRY", 250)
+	retry.name = "RetryButton"
+	retry.theme_type_variation = &"ButtonPrimary"
+	retry.pressed.connect(func() -> void:
+		_overlay.queue_free()
+		_overlay = null
+		_start_match()
+	)
+	content.add_child(retry)
+	var back: Button = _button("UI_CAMPAIGN_BACK_TO_MAP", 250)
+	back.name = "BackToMapButton"
+	back.pressed.connect(_go_to_main_menu)
+	content.add_child(back)
 
 
 ## The achievements reached by the match, in one gold frame: the trophy, a counted heading, then a

@@ -1,0 +1,251 @@
+[gd_resource type="Resource" script_class="CampaignChapterData" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/campaign/rheingold_map.png" id="1_30gpv"]
+[ext_resource type="Script" path="res://data/campaign/campaign_chapter_data.gd" id="2_1lard"]
+[ext_resource type="Script" path="res://data/campaign/campaign_stage_data.gd" id="3_wq3xs"]
+[ext_resource type="Script" path="res://data/campaign/dialogue_line_data.gd" id="4_iklhe"]
+[ext_resource type="Resource" path="res://data/campaign/decks/rg_rhinemaidens.tres" id="5_162kt"]
+[ext_resource type="Resource" path="res://data/decks/nibelungs_starter.tres" id="6_qq3e4"]
+[ext_resource type="Resource" path="res://data/campaign/decks/rg_fasolt.tres" id="7_ik6d8"]
+[ext_resource type="Resource" path="res://data/decks/gods_starter.tres" id="8_iood0"]
+[ext_resource type="Resource" path="res://data/campaign/decks/rg_fafner.tres" id="9_giwvx"]
+
+[sub_resource type="Resource" id="Resource_wmo34"]
+script = ExtResource("4_iklhe")
+speaker = &"woglinde"
+text = "CAMPAIGN_RG_1_AFTER_1"
+
+[sub_resource type="Resource" id="Resource_dx26d"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_1_AFTER_2"
+
+[sub_resource type="Resource" id="Resource_k34x8"]
+script = ExtResource("4_iklhe")
+speaker = &"woglinde"
+text = "CAMPAIGN_RG_1_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_v0nu2"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_1_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_x68ti"]
+script = ExtResource("4_iklhe")
+speaker = &"flosshilde"
+text = "CAMPAIGN_RG_1_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_l4jgx"]
+script = ExtResource("4_iklhe")
+speaker = &"wellgunde"
+text = "CAMPAIGN_RG_1_BEFORE_4"
+
+[sub_resource type="Resource" id="Resource_kaak8"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_1_BEFORE_5"
+
+[sub_resource type="Resource" id="Resource_77pyw"]
+script = ExtResource("3_wq3xs")
+id = &"rg_1"
+kind = 0
+player_deck = ExtResource("6_qq3e4")
+opponent_deck = ExtResource("5_162kt")
+rhinegold = 20
+position = Vector2(0.3, 0.88)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_k34x8"), SubResource("Resource_v0nu2"), SubResource("Resource_x68ti"), SubResource("Resource_l4jgx"), SubResource("Resource_kaak8")])
+after = Array[ExtResource("4_iklhe")]([SubResource("Resource_wmo34"), SubResource("Resource_dx26d")])
+
+[sub_resource type="Resource" id="Resource_6t5xx"]
+script = ExtResource("4_iklhe")
+speaker = &"loge"
+faction = &"gods"
+text = "CAMPAIGN_RG_2_AFTER_1"
+
+[sub_resource type="Resource" id="Resource_r0hev"]
+script = ExtResource("4_iklhe")
+speaker = &"fafner"
+text = "CAMPAIGN_RG_2_AFTER_2"
+
+[sub_resource type="Resource" id="Resource_jep2q"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_2_AFTER_3"
+
+[sub_resource type="Resource" id="Resource_bkrti"]
+script = ExtResource("4_iklhe")
+speaker = &"fricka"
+faction = &"gods"
+text = "CAMPAIGN_RG_2_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_hj287"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_2_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_tb24r"]
+script = ExtResource("4_iklhe")
+speaker = &"fasolt"
+text = "CAMPAIGN_RG_2_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_o5hxd"]
+script = ExtResource("3_wq3xs")
+id = &"rg_2"
+scene = 2
+player_deck = ExtResource("8_iood0")
+opponent_deck = ExtResource("7_ik6d8")
+rhinegold = 30
+position = Vector2(0.68, 0.7)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_bkrti"), SubResource("Resource_hj287"), SubResource("Resource_tb24r")])
+after = Array[ExtResource("4_iklhe")]([SubResource("Resource_6t5xx"), SubResource("Resource_r0hev"), SubResource("Resource_jep2q")])
+
+[sub_resource type="Resource" id="Resource_q53e1"]
+script = ExtResource("4_iklhe")
+speaker = &"mime"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_3_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_bwfsy"]
+script = ExtResource("4_iklhe")
+speaker = &"loge"
+faction = &"gods"
+text = "CAMPAIGN_RG_3_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_5bv2k"]
+script = ExtResource("3_wq3xs")
+id = &"rg_3"
+scene = 3
+kind = 3
+position = Vector2(0.3, 0.52)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_q53e1"), SubResource("Resource_bwfsy")])
+
+[sub_resource type="Resource" id="Resource_1uej1"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_4_AFTER_1"
+
+[sub_resource type="Resource" id="Resource_3o08k"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_4_AFTER_2"
+
+[sub_resource type="Resource" id="Resource_rlbfw"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_4_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_8oyno"]
+script = ExtResource("4_iklhe")
+speaker = &"loge"
+faction = &"gods"
+text = "CAMPAIGN_RG_4_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_iafr0"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_4_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_pcpyx"]
+script = ExtResource("3_wq3xs")
+id = &"rg_4"
+scene = 3
+kind = 2
+player_deck = ExtResource("8_iood0")
+opponent_deck = ExtResource("6_qq3e4")
+rhinegold = 50
+position = Vector2(0.66, 0.4)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_rlbfw"), SubResource("Resource_8oyno"), SubResource("Resource_iafr0")])
+after = Array[ExtResource("4_iklhe")]([SubResource("Resource_1uej1"), SubResource("Resource_3o08k")])
+
+[sub_resource type="Resource" id="Resource_iogqh"]
+script = ExtResource("4_iklhe")
+speaker = &"erda"
+text = "CAMPAIGN_RG_5_AFTER_1"
+
+[sub_resource type="Resource" id="Resource_adbip"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_5_AFTER_2"
+
+[sub_resource type="Resource" id="Resource_vfr5d"]
+script = ExtResource("4_iklhe")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_RG_5_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_el4b3"]
+script = ExtResource("4_iklhe")
+speaker = &"fafner"
+text = "CAMPAIGN_RG_5_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_bk0ii"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_5_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_c62dw"]
+script = ExtResource("3_wq3xs")
+id = &"rg_5"
+scene = 4
+player_deck = ExtResource("8_iood0")
+opponent_deck = ExtResource("9_giwvx")
+rhinegold = 30
+position = Vector2(0.34, 0.22)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_vfr5d"), SubResource("Resource_el4b3"), SubResource("Resource_bk0ii")])
+after = Array[ExtResource("4_iklhe")]([SubResource("Resource_iogqh"), SubResource("Resource_adbip")])
+
+[sub_resource type="Resource" id="Resource_j4b4y"]
+script = ExtResource("4_iklhe")
+speaker = &"wotan"
+faction = &"gods"
+text = "CAMPAIGN_RG_6_AFTER_1"
+
+[sub_resource type="Resource" id="Resource_tdgef"]
+script = ExtResource("4_iklhe")
+speaker = &"loge"
+faction = &"gods"
+text = "CAMPAIGN_RG_6_AFTER_2"
+
+[sub_resource type="Resource" id="Resource_uio6c"]
+script = ExtResource("4_iklhe")
+speaker = &"woglinde"
+text = "CAMPAIGN_RG_6_AFTER_3"
+
+[sub_resource type="Resource" id="Resource_uks4t"]
+script = ExtResource("4_iklhe")
+speaker = &"fasolt"
+text = "CAMPAIGN_RG_6_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_h6ylu"]
+script = ExtResource("4_iklhe")
+speaker = &"fafner"
+text = "CAMPAIGN_RG_6_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_yphif"]
+script = ExtResource("3_wq3xs")
+id = &"rg_6"
+scene = 4
+player_deck = ExtResource("9_giwvx")
+opponent_deck = ExtResource("7_ik6d8")
+rhinegold = 40
+position = Vector2(0.66, 0.09)
+before = Array[ExtResource("4_iklhe")]([SubResource("Resource_uks4t"), SubResource("Resource_h6ylu")])
+after = Array[ExtResource("4_iklhe")]([SubResource("Resource_j4b4y"), SubResource("Resource_tdgef"), SubResource("Resource_uio6c")])
+
+[resource]
+script = ExtResource("2_1lard")
+id = &"rheingold"
+difficulty = 0
+map = ExtResource("1_30gpv")
+stages = Array[ExtResource("3_wq3xs")]([SubResource("Resource_77pyw"), SubResource("Resource_o5hxd"), SubResource("Resource_5bv2k"), SubResource("Resource_pcpyx"), SubResource("Resource_c62dw"), SubResource("Resource_yphif")])

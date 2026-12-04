@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_5wq2a"]
+[ext_resource type="Resource" path="res://data/cards/neutral/fasolt.tres" id="2_788kv"]
+[ext_resource type="Resource" path="res://data/cards/neutral/fafner.tres" id="3_qa3ee"]
+[ext_resource type="Resource" path="res://data/cards/neutral/erda.tres" id="4_fv56p"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="5_hrppa"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_rhinegold.tres" id="6_kof1e"]
+[ext_resource type="Resource" path="res://data/cards/neutral/rhinegold_lament.tres" id="7_ltesa"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="8_ytvy5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woodbird.tres" id="9_11do5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/flosshilde.tres" id="10_73wnw"]
+[ext_resource type="Resource" path="res://data/cards/neutral/wellgunde.tres" id="11_k3wa3"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="12_ndd3t"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="13_jex2u"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/fafner.tres" id="14_t6ydh"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="15_112fn"]
+
+[resource]
+script = ExtResource("15_112fn")
+id = &"rg_fafner"
+leader = ExtResource("14_t6ydh")
+cards = Array[ExtResource("1_5wq2a")]([ExtResource("2_788kv"), ExtResource("3_qa3ee"), ExtResource("4_fv56p"), ExtResource("5_hrppa"), ExtResource("5_hrppa"), ExtResource("6_kof1e"), ExtResource("6_kof1e"), ExtResource("7_ltesa"), ExtResource("7_ltesa"), ExtResource("8_ytvy5"), ExtResource("8_ytvy5"), ExtResource("9_11do5"), ExtResource("9_11do5"), ExtResource("10_73wnw"), ExtResource("10_73wnw"), ExtResource("11_k3wa3"), ExtResource("11_k3wa3"), ExtResource("12_ndd3t"), ExtResource("12_ndd3t"), ExtResource("13_jex2u")])

@@ -35,9 +35,9 @@ res://
 ├── ai/                         # AIPlayer, Easy / Normal (greedy) / Hard (MCTS), StateEvaluator, AIProfile
 ├── data/
 │   ├── cards/                  # GENERATED from cards/*.md — one .tres per card: <faction>/<card_id>.tres
-│   ├── decks/                  # Starter & campaign decks (.tres)
+│   ├── decks/                  # GENERATED: starter decks (.tres)
 │   ├── leaders/
-│   └── campaign/               # Chapter & duel definitions
+│   └── campaign/               # CampaignChapterData, CampaignStageData, DialogueLineData; GENERATED from campaign/*.md: chapters/, leaders/ (campaign-only), decks/
 ├── scenes/
 │   ├── screens/                # splash, main_menu, quick_match, collection, deck_list, deck_editor, nibelheim, settings_menu, duel…
 │   ├── components/             # card_view, card_grid, card_filter_bar, card_detail, press_pick, duel_fx…

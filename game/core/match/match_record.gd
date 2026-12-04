@@ -13,6 +13,8 @@ const VERSION: int = 2
 var player_deck_id: StringName
 var opponent_deck_id: StringName
 var difficulty: int = 0
+## The campaign stage played ("" for a Quick match), to resume it as a campaign duel.
+var campaign_stage: StringName = &""
 var seed: int = 0
 ## [{leader, power, cards}] for players 0 and 1: card IDs, not deck references; power is the Leader's
 ## (LeaderData.with_power(), 0 when missing).
@@ -107,7 +109,8 @@ func to_dict() -> Dictionary:
 	return {
 		"version": VERSION,
 		"content_hash": content_hash,
-		"mode": "quick_match",
+		"mode": "quick_match" if campaign_stage == &"" else "campaign",
+		"campaign_stage": String(campaign_stage),
 		"player_deck": String(player_deck_id),
 		"opponent_deck": String(opponent_deck_id),
 		"difficulty": difficulty,
@@ -126,6 +129,7 @@ static func from_dict(data: Dictionary) -> MatchRecord:
 	record.player_deck_id = StringName(str(data.get("player_deck", "")))
 	record.opponent_deck_id = StringName(str(data.get("opponent_deck", "")))
 	record.difficulty = int(data.get("difficulty", 0))
+	record.campaign_stage = StringName(str(data.get("campaign_stage", "")))
 	record.seed = int(data.get("seed", 0))
 	for deck: Variant in data["decks"]:
 		if not deck is Dictionary:

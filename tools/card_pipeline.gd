@@ -53,6 +53,26 @@ const LEADER_POWER_HEADER: PackedStringArray = ["leader", "power", "name", "cost
 ## Upgraded abilities per Leader (cards/leader_powers.md): powers 1 and 2.
 const LEADER_POWER_COUNT: int = 2
 const ART_DIRECTORY: String = "res://assets/art/cards"
+## Campaign sources (campaign/<chapter>.md): one table per "## Section".
+const CHAPTER_HEADER: PackedStringArray = ["id", "order", "name", "difficulty"]
+const SPEAKER_HEADER: PackedStringArray = ["id", "name", "faction"]
+const STAGE_HEADER: PackedStringArray = [
+	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold", "x", "y",
+]
+const DIALOGUE_HEADER: PackedStringArray = ["stage", "when", "speaker", "text"]
+const DIFFICULTIES: Dictionary = {
+	"easy": AIProfile.Difficulty.EASY,
+	"normal": AIProfile.Difficulty.NORMAL,
+	"hard": AIProfile.Difficulty.HARD,
+}
+const STAGE_KINDS: Dictionary = {
+	"tutorial": CampaignStageData.Kind.TUTORIAL,
+	"duel": CampaignStageData.Kind.DUEL,
+	"boss": CampaignStageData.Kind.BOSS,
+	"interlude": CampaignStageData.Kind.INTERLUDE,
+}
+## Chapter maps, found by convention: <chapter_id>_map.png.
+const CAMPAIGN_ART_DIRECTORY: String = "res://assets/art/campaign"
 ## Display names of subtypes used in generated rules text (e.g. "Bearer: Wälsung.").
 const SUBTYPE_NAMES: Dictionary = {"walsung": "Wälsung"}
 ## Display names of factions in generated rules text (e.g. "double against Wälsungs").
@@ -64,6 +84,9 @@ var _resources: Dictionary = {}
 var _cards: Dictionary = {}
 var _leaders: Dictionary = {}
 var _decks: Dictionary = {}
+## Campaign decks and chapters (campaign/*.md); campaign Leaders go in _leaders with the others.
+var _campaign_decks: Dictionary = {}
+var _chapters: Dictionary = {}
 var _pending_card_refs: Array[Dictionary] = []
 var _translation_entries: Dictionary = {}
 var _card_names: Dictionary = {}
@@ -118,7 +141,9 @@ func _run_pipeline() -> void:
 		call_deferred("_exit_after_frame", 1)
 	else:
 		if _write_outputs(expected):
-			print("Generated %d cards, %d leaders and %d decks." % [_cards.size(), _leaders.size(), _decks.size()])
+			print("Generated %d cards, %d leaders, %d decks and %d campaign chapters." % [
+				_cards.size(), _leaders.size(), _decks.size() + _campaign_decks.size(), _chapters.size(),
+			])
 			call_deferred("_exit_after_frame", 0)
 			return
 		_report_errors()
@@ -193,10 +218,173 @@ func _load_sources() -> bool:
 		var deck_resource_path: String = "res://data/decks/%s.tres" % deck_id
 		deck.take_over_path(deck_resource_path)
 		_resources[deck_resource_path] = deck
+	if not _errors.is_empty():
+		return false
+	_load_campaign(_repo_root.path_join("campaign"))
 	return _errors.is_empty()
 
 
-func _read_table(path: String, required_header: PackedStringArray) -> Array[Dictionary]:
+## campaign/<chapter>.md: the chapter, its campaign-only Leaders and decks, speakers, stages and
+## dialogues. Leaders first (decks of any chapter may use them), then decks, then the stages.
+func _load_campaign(directory: String) -> void:
+	if not DirAccess.dir_exists_absolute(directory):
+		return
+	var files: PackedStringArray = []
+	for filename: String in DirAccess.get_files_at(directory):
+		if filename.ends_with(".md"):
+			files.append(directory.path_join(filename))
+	files.sort()
+	for path: String in files:
+		for row: Dictionary in _read_table(path, LEADER_HEADER, "Leaders", true):
+			var leader: LeaderData = _parse_leader(row, path)
+			if leader == null:
+				continue
+			var leader_id: String = String(leader.id)
+			if _leaders.has(leader_id):
+				_error(path, int(row["line"]), "Duplicate leader id: %s" % leader_id)
+				continue
+			_leaders[leader_id] = leader
+			_translation_entries["LEADER_%s_NAME" % leader_id.to_upper()] = String(row["name"])
+			if not String(row["flavour"]).is_empty():
+				_translation_entries["LEADER_%s_FLAVOUR" % leader_id.to_upper()] = String(row["flavour"])
+			if leader.ability != null:
+				_translation_entries["LEADER_%s_ABILITY_NAME" % leader_id.to_upper()] = String(row["ability_name"])
+			var leader_path: String = "res://data/campaign/leaders/%s.tres" % leader_id
+			leader.take_over_path(leader_path)
+			_resources[leader_path] = leader
+	for path: String in files:
+		for row: Dictionary in _read_table(path, DECK_HEADER, "Decks", true):
+			var deck: DeckData = _parse_deck(row, path)
+			if deck == null:
+				continue
+			var deck_id: String = String(deck.id)
+			if _decks.has(deck_id) or _campaign_decks.has(deck_id):
+				_error(path, int(row["line"]), "Duplicate deck id: %s" % deck_id)
+				continue
+			_campaign_decks[deck_id] = deck
+			var deck_path: String = "res://data/campaign/decks/%s.tres" % deck_id
+			deck.take_over_path(deck_path)
+			_resources[deck_path] = deck
+	var speakers: Dictionary = {}
+	for path: String in files:
+		for row: Dictionary in _read_table(path, SPEAKER_HEADER, "Speakers", true):
+			var speaker_id: String = String(row["id"])
+			if not _valid_id(speaker_id) or String(row["name"]).is_empty() or String(row["faction"]).is_empty():
+				_error(path, int(row["line"]), "A speaker needs an id, a name and a faction.")
+				continue
+			speakers[speaker_id] = StringName(String(row["faction"]))
+			_translation_entries["CAMPAIGN_SPEAKER_%s_NAME" % speaker_id.to_upper()] = String(row["name"])
+	for path: String in files:
+		_load_chapter(path, speakers)
+
+
+func _load_chapter(path: String, speakers: Dictionary) -> void:
+	var rows: Array[Dictionary] = _read_table(path, CHAPTER_HEADER, "Chapter")
+	if rows.size() != 1:
+		_error(path, 0, "A campaign file describes exactly one chapter.")
+		return
+	var row: Dictionary = rows[0]
+	var line: int = int(row["line"])
+	var chapter_id: String = String(row["id"])
+	if not _valid_id(chapter_id) or _chapters.has(chapter_id):
+		_error(path, line, "Invalid or duplicate chapter id: %s" % chapter_id)
+		return
+	if not DIFFICULTIES.has(String(row["difficulty"])):
+		_error(path, line, "difficulty must be easy, normal or hard.")
+		return
+	var chapter := CampaignChapterData.new()
+	chapter.id = StringName(chapter_id)
+	chapter.order = _required_int(row, "order", 0, 99, path, line)
+	chapter.difficulty = DIFFICULTIES[String(row["difficulty"])]
+	var map_path: String = CAMPAIGN_ART_DIRECTORY.path_join("%s_map.png" % chapter_id)
+	if ResourceLoader.exists(map_path):
+		chapter.map = load(map_path) as Texture2D
+	_translation_entries[chapter.name_key()] = String(row["name"])
+	var stages: Dictionary = {}
+	for stage_row: Dictionary in _read_table(path, STAGE_HEADER, "Stages"):
+		var stage: CampaignStageData = _parse_stage(stage_row, path)
+		if stage == null:
+			continue
+		if stages.has(String(stage.id)) or _stage_exists(String(stage.id)):
+			_error(path, int(stage_row["line"]), "Duplicate stage id: %s" % stage.id)
+			continue
+		stages[String(stage.id)] = stage
+		chapter.stages.append(stage)
+		_translation_entries[stage.name_key()] = String(stage_row["name"])
+	if chapter.stages.is_empty():
+		_error(path, line, "A chapter needs at least one stage.")
+	for dialogue_row: Dictionary in _read_table(path, DIALOGUE_HEADER, "Dialogues", true):
+		var dialogue_line: int = int(dialogue_row["line"])
+		var stage_id: String = String(dialogue_row["stage"])
+		var speaker_id: String = String(dialogue_row["speaker"])
+		var when: String = String(dialogue_row["when"])
+		if not stages.has(stage_id) or not speakers.has(speaker_id) or not when in ["before", "after"]:
+			_error(path, dialogue_line, "A dialogue line needs a stage of this chapter, a known speaker and before / after.")
+			continue
+		if String(dialogue_row["text"]).strip_edges().is_empty():
+			_error(path, dialogue_line, "A dialogue line needs a text.")
+			continue
+		var stage: CampaignStageData = stages[stage_id]
+		var lines: Array[DialogueLineData] = stage.before if when == "before" else stage.after
+		var dialogue := DialogueLineData.new()
+		dialogue.speaker = StringName(speaker_id)
+		dialogue.faction = speakers[speaker_id]
+		dialogue.text = "CAMPAIGN_%s_%s_%d" % [stage_id.to_upper(), when.to_upper(), lines.size() + 1]
+		lines.append(dialogue)
+		_translation_entries[dialogue.text] = String(dialogue_row["text"])
+	_chapters[chapter_id] = chapter
+	var chapter_path: String = "res://data/campaign/chapters/%s.tres" % chapter_id
+	chapter.take_over_path(chapter_path)
+	_resources[chapter_path] = chapter
+
+
+func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
+	var line: int = int(row["line"])
+	var stage_id: String = String(row["id"])
+	if not _valid_id(stage_id) or String(row["name"]).strip_edges().is_empty():
+		_error(path, line, "A stage needs a valid id and a name.")
+		return null
+	if not STAGE_KINDS.has(String(row["kind"])):
+		_error(path, line, "kind must be tutorial, duel, boss or interlude.")
+		return null
+	var stage := CampaignStageData.new()
+	stage.id = StringName(stage_id)
+	stage.act = _required_int(row, "act", 0, 3, path, line)
+	stage.scene = _required_int(row, "scene", 1, 9, path, line)
+	stage.kind = STAGE_KINDS[String(row["kind"])]
+	stage.rhinegold = _required_int(row, "rhinegold", 0, 9999, path, line)
+	var x: String = String(row["x"])
+	var y: String = String(row["y"])
+	if not x.is_valid_float() or not y.is_valid_float() or x.to_float() < 0.0 or x.to_float() > 1.0 or y.to_float() < 0.0 or y.to_float() > 1.0:
+		_error(path, line, "x and y must be between 0 and 1.")
+		return null
+	stage.position = Vector2(x.to_float(), y.to_float())
+	var player_id: String = String(row["player_deck"])
+	var opponent_id: String = String(row["opponent_deck"])
+	if stage.kind == CampaignStageData.Kind.INTERLUDE:
+		if not player_id.is_empty() or not opponent_id.is_empty():
+			_error(path, line, "An Interlude has no decks.")
+			return null
+		return stage
+	stage.player_deck = _decks.get(player_id, _campaign_decks.get(player_id, null)) as DeckData
+	stage.opponent_deck = _decks.get(opponent_id, _campaign_decks.get(opponent_id, null)) as DeckData
+	if stage.player_deck == null or stage.opponent_deck == null:
+		_error(path, line, "Unknown player or opponent deck: %s / %s" % [player_id, opponent_id])
+		return null
+	return stage
+
+
+func _stage_exists(stage_id: String) -> bool:
+	for chapter: CampaignChapterData in _chapters.values():
+		for stage: CampaignStageData in chapter.stages:
+			if String(stage.id) == stage_id:
+				return true
+	return false
+
+
+## The Markdown table of the file, or of its "## <section>" when one is given (a missing optional
+## section gives no rows).
+func _read_table(path: String, required_header: PackedStringArray, section: String = "", optional: bool = false) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	if not FileAccess.file_exists(path):
 		_error(path, 0, "Source file does not exist.")
@@ -207,9 +395,15 @@ func _read_table(path: String, required_header: PackedStringArray) -> Array[Dict
 		return rows
 	var header: PackedStringArray
 	var line_number: int = 0
+	var current_section: String = ""
 	while not file.eof_reached():
 		line_number += 1
 		var line: String = file.get_line().strip_edges()
+		if line.begins_with("## "):
+			current_section = line.trim_prefix("## ").strip_edges()
+			continue
+		if not section.is_empty() and current_section != section:
+			continue
 		if not line.begins_with("|") or line.begins_with("|--") or line.begins_with("| -"):
 			continue
 		var cells: PackedStringArray = _split_table_row(line)
@@ -227,8 +421,8 @@ func _read_table(path: String, required_header: PackedStringArray) -> Array[Dict
 			row[header[index]] = cells[index]
 		row["line"] = line_number
 		rows.append(row)
-	if header.is_empty():
-		_error(path, 0, "No Markdown table found.")
+	if header.is_empty() and not optional:
+		_error(path, 0, "No Markdown table found%s." % ("" if section.is_empty() else " in section %s" % section))
 	return rows
 
 
@@ -643,9 +837,11 @@ func _collect_rules_texts() -> void:
 func _validate_decks() -> bool:
 	if _cards.size() < 1 or _leaders.size() < 1 or _decks.size() < 1:
 		_error("cards", 0, "At least one card, leader and starter deck are required.")
-	for deck_id: String in _decks:
-		var deck: DeckData = _decks[deck_id]
-		var path: String = "cards/starter_decks.md"
+	var all_decks: Dictionary = _decks.duplicate()
+	all_decks.merge(_campaign_decks)
+	for deck_id: String in all_decks:
+		var deck: DeckData = all_decks[deck_id]
+		var path: String = "cards/starter_decks.md" if _decks.has(deck_id) else "campaign"
 		if deck.cards.size() != 20:
 			_error(path, 0, "%s must contain exactly 20 cards (got %d)." % [deck_id, deck.cards.size()])
 		var copies: Dictionary = {}
@@ -689,7 +885,7 @@ func _updated_localization(path: String) -> String:
 	var output: Array[PackedStringArray] = [rows[0]]
 	for index: int in range(1, rows.size()):
 		var row: PackedStringArray = rows[index]
-		if row[0].begins_with("CARD_") or row[0].begins_with("LEADER_"):
+		if row[0].begins_with("CARD_") or row[0].begins_with("LEADER_") or row[0].begins_with("CAMPAIGN_"):
 			if not _translation_entries.has(row[0]):
 				continue
 			var previous_source: String = row[1]
@@ -931,6 +1127,7 @@ func _generated_paths() -> PackedStringArray:
 	_collect_resource_paths("res://data/cards", paths)
 	_collect_resource_paths("res://data/leaders", paths)
 	_collect_resource_paths("res://data/decks", paths)
+	_collect_resource_paths("res://data/campaign", paths)
 	return paths
 
 

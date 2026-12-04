@@ -2,7 +2,7 @@ extends Control
 
 ## Main menu, from top to bottom: Nibelheim (forge icon, with the Rhinegold) on the left, the player
 ## level (level, XP bar) in the middle, Achievements (trophy) and Settings (cog) on the right; the title; in the middle, the current deck (Leader portrait, name, Leader) with
-## My decks and Change deck under it (with their icons), then Campaign (greyed out until it exists) and Quick match side by
+## My decks and Change deck under it (with their icons), then Campaign and Quick match side by
 ## side; Collection, smaller, at the bottom.
 ## The Android back button quits from here (the menu is the root of the history).
 ## An interrupted match (SaveManager) is offered first: Resume or Abandon.
@@ -14,6 +14,7 @@ const DECKS_SCENE: String = "res://scenes/screens/deck_list.tscn"
 const NIBELHEIM_SCENE: String = "res://scenes/screens/nibelheim.tscn"
 const ACHIEVEMENTS_SCENE: String = "res://scenes/screens/achievements.tscn"
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
+const CHAPTER_MAP_SCENE: String = "res://scenes/screens/chapter_map.tscn"
 const PORTRAIT_SIZE: Vector2 = Vector2(300, 390)
 const PORTRAIT_BORDER: int = 5
 const PORTRAIT_RADIUS: int = 18
@@ -118,9 +119,8 @@ func _build() -> void:
 	middle.add_child(modes)
 	var campaign: Button = MenuUI.button("UI_CAMPAIGN", 120, 32)
 	campaign.name = "CampaignButton"
-	campaign.disabled = true
-	campaign.tooltip_text = "UI_COMING_SOON"
 	campaign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	campaign.pressed.connect(func() -> void: SceneRouter.go_to(CHAPTER_MAP_SCENE))
 	modes.add_child(campaign)
 	var quick_match: Button = MenuUI.button("UI_QUICK_MATCH", 120, 32)
 	quick_match.name = "QuickMatchButton"
@@ -128,9 +128,6 @@ func _build() -> void:
 	quick_match.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	quick_match.pressed.connect(func() -> void: SceneRouter.go_to(QUICK_MATCH_SCENE))
 	modes.add_child(quick_match)
-	var soon: Label = MenuUI.label("UI_COMING_SOON_HINT", 22, Palette.TEXT_MUTED)
-	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	middle.add_child(soon)
 
 	var collection: Button = MenuUI.button("UI_COLLECTION", 72, 24)
 	collection.name = "CollectionButton"
@@ -359,10 +356,14 @@ func _offer_resume() -> void:
 func _resume(record: MatchRecord) -> void:
 	var decks: Array[DeckData] = record.rebuild_decks(CardDatabase)
 	var setup := DuelSetup.new(decks[0], decks[1], record.difficulty as AIProfile.Difficulty)
+	var stage: CampaignStageData = CardDatabase.get_stage(record.campaign_stage) if record.campaign_stage != &"" else null
+	if stage != null:
+		# A campaign duel: its rewards, and leaving goes back to its chapter map.
+		setup.campaign_stage = stage
+	else:
+		setup.player_board = Cosmetics.board_of(SaveManager.find_deck(String(record.player_deck_id)))
+		setup.rewards = true
 	setup.resume = record
-	setup.player_board = Cosmetics.board_of(SaveManager.find_deck(String(record.player_deck_id)))
-	# Only Quick matches are saved for now.
-	setup.rewards = true
 	DuelSetup.next = setup
 	SceneRouter.go_to(DUEL_SCENE)
 

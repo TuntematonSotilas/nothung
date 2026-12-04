@@ -30,7 +30,7 @@ On Android `user://` maps to the app's private internal storage.
   "decks": [
     { "id": "deck_2", "name": "Hoard of Nibelheim", "leader": "alberich", "power": 1, "cards": ["nibelung_miner", "..."] }
   ],
-  "campaign": { "rheingold": { "completed": true, "duels_won": ["rg_01", "rg_02"], "interlude_endings": { "rg_i1": ["hoard_found"] } } },
+  "campaign": { "rheingold": { "done": ["rg_1", "rg_2", "rg_3"] } },
   "achievements": ["first_victory", "renunciation_of_love"],
   "stats": { "matches": 12, "wins": 7, "hard_wins": 1, "leaders_won": ["wotan", "alberich"], "artifacts_played": 9, "cards_crafted": 2 },
   "xp": 315,
@@ -99,7 +99,7 @@ Because the engine is deterministic, a match is saved as **seed + decks + list o
 ```
 
 - `actions` are `Action.to_record()` entries, plus `undo_play` when the player undoes a card play (the screen restores the state before the play, the card back in hand: `MatchRecord.undo_play()`; record `VERSION` 2 since 2026-11-23 — version 1 put the card on top of the deck, so such a file is not resumed;, used by the duel and the replay alike).
-- `player_deck` / `opponent_deck` / `difficulty` rebuild the Quick match setup, so **Rematch** after a resume plays the same decks. Campaign duels will add `campaign_duel`.
+- `player_deck` / `opponent_deck` / `difficulty` rebuild the Quick match setup, so **Rematch** after a resume plays the same decks. A campaign duel has `"mode": "campaign"` and `"campaign_stage": "rg_2"`: it resumes as that stage (its rewards, back to the chapter map), and its campaign-only Leaders are found by `CardDatabase.get_leader()`.
 
 - **Decks are snapshots** (card IDs, and the Leader's `power`: `LeaderData.with_power()`, 0 when missing), not references to the player's deck slots: editing a deck later can't change a saved match.
 - **AI moves are recorded as actions** like the player's. Replay never re-runs the AI search, so it doesn't depend on thread timing or on AI tuning changes.

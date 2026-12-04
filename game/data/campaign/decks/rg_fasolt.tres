@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_mhfph"]
+[ext_resource type="Resource" path="res://data/cards/neutral/fasolt.tres" id="2_dbvwk"]
+[ext_resource type="Resource" path="res://data/cards/neutral/fafner.tres" id="3_mp488"]
+[ext_resource type="Resource" path="res://data/cards/neutral/erda.tres" id="4_xcoyn"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="5_seqxe"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_rhinegold.tres" id="6_5c1rc"]
+[ext_resource type="Resource" path="res://data/cards/neutral/rhinegold_lament.tres" id="7_vnbs5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="8_ryade"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woodbird.tres" id="9_bqjl5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/flosshilde.tres" id="10_xjpl5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/wellgunde.tres" id="11_g4wjg"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="12_4meox"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="13_drjgb"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/fasolt.tres" id="14_yv6rl"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="15_y5m0j"]
+
+[resource]
+script = ExtResource("15_y5m0j")
+id = &"rg_fasolt"
+leader = ExtResource("14_yv6rl")
+cards = Array[ExtResource("1_mhfph")]([ExtResource("2_dbvwk"), ExtResource("3_mp488"), ExtResource("4_xcoyn"), ExtResource("5_seqxe"), ExtResource("5_seqxe"), ExtResource("6_5c1rc"), ExtResource("6_5c1rc"), ExtResource("7_vnbs5"), ExtResource("7_vnbs5"), ExtResource("8_ryade"), ExtResource("8_ryade"), ExtResource("9_bqjl5"), ExtResource("9_bqjl5"), ExtResource("10_xjpl5"), ExtResource("10_xjpl5"), ExtResource("11_g4wjg"), ExtResource("11_g4wjg"), ExtResource("12_4meox"), ExtResource("12_4meox"), ExtResource("13_drjgb")])

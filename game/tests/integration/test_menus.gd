@@ -47,13 +47,12 @@ func after_test() -> void:
 	DuelSetup.next = null
 
 
-func test_main_menu_offers_quick_match_collection_and_settings_and_greys_out_the_campaign() -> void:
+func test_main_menu_offers_the_campaign_quick_match_collection_and_settings() -> void:
 	SaveManager.profile["rhinegold"] = 320
 	var menu: Control = await _open("res://scenes/screens/main_menu.tscn")
-	for button_name: String in ["NibelheimButton", "SettingsButton", "ChangeDeckButton", "MyDecksButton", "QuickMatchButton", "CollectionButton"]:
+	for button_name: String in ["NibelheimButton", "SettingsButton", "ChangeDeckButton", "MyDecksButton", "CampaignButton", "QuickMatchButton", "CollectionButton"]:
 		assert_bool((menu.find_child(button_name, true, false) as Button).disabled).is_false()
 	assert_int((menu.find_child("TopBar", true, false) as HBoxContainer).get_theme_constant("separation")).is_equal(20)
-	assert_bool((menu.find_child("CampaignButton", true, false) as Button).disabled).is_true()
 	assert_str((menu.find_child("RhinegoldLabel", true, false) as Label).text).starts_with("320 ")
 	menu.queue_free()
 

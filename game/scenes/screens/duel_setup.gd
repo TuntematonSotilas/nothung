@@ -1,8 +1,8 @@
 class_name DuelSetup
 extends RefCounted
 
-## What the next duel plays. Quick match (later the campaign) sets DuelSetup.next before opening the
-## duel screen; the duel keeps it for rematches. Without one, the duel plays the default below.
+## What the next duel plays. Quick match and the campaign (CampaignProgress.setup_for()) set
+## DuelSetup.next before opening the duel screen; the duel keeps it for rematches. Without one, the duel plays the default below.
 ## Decks are DeckData: a player deck (DeckRules.to_deck_data) or a starter deck from CardDatabase.
 
 static var next: DuelSetup
@@ -16,6 +16,9 @@ var resume: MatchRecord
 var rewards: bool = false
 ## The background of the player's play area (a Cosmetics board ID, "" = none): the deck's board.
 var player_board: String = ""
+## The campaign stage this duel plays, or null (Quick match): its results pay the campaign rewards
+## (CampaignProgress.record_duel()) and leaving goes back to the chapter map.
+var campaign_stage: CampaignStageData
 
 
 func _init(deck: DeckData = null, opponent: DeckData = null, level: AIProfile.Difficulty = AIProfile.Difficulty.NORMAL) -> void:

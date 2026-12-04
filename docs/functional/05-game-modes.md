@@ -59,7 +59,7 @@ A prologue and three chapters following the operas, then an epilogue. Stages are
 | | Act III, scene 3 | *The immolation*: Hagen, "Zurück vom Ring!" | Final boss |
 | **Epilogue** | — | The Ring returns to the Rhine | Dialogue only |
 
-Stage names and opponents are a draft, written with the chapters.
+Stage names and opponents are a draft, written with the chapters. The chapters are written in `campaign/<chapter>.md` ([data model](../technical/03-data-model.md#campaign-sources)).
 
 Each chapter has its **chapter map**: one fixed illustration of the opera's world, split into its acts, the stages placed on it as nodes (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
 
@@ -76,7 +76,7 @@ Each chapter has its **chapter map**: one fixed illustration of the opera's worl
 
 **Story**: dialogues with portraits, before (and sometimes after) a duel or an Interlude. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text in a box over the chapter map; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
 
-**Rewards** ([progression](06-progression.md#rewards)): Rhinegold and XP for a duel's first win and for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
+**Rewards** ([progression](06-progression.md#rewards)): Rhinegold for a duel's first win (set per stage: 20–50 in the prologue), and the XP of a Quick match at the chapter's difficulty for every finished duel (a loss too); Rhinegold and XP for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
 
 > **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements. **Decision (2026-12-04):** stages follow the operas' acts and scenes, about 6–7 a chapter (the prologue's four scenes give 6 stages; one stage per scene, about 40, was too many). Replaces "the player can switch to their own deck" and the card / Leader / deck rewards.
 

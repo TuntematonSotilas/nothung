@@ -24,6 +24,8 @@ Licence: [Creative Commons Attribution 3.0](https://creativecommons.org/licenses
 | `remove.svg` | Cancel | Sbed |
 | `my_decks.svg` | Card exchange | Delapouite |
 | `ring.svg` | Ring | Delapouite |
+| `interlude.svg` | Scroll unfurled | Lorc |
+| `boss.svg` | Crowned skull | Lorc |
 | `defeat.svg` | Broken shield | Lorc |
 | `faction_gods.svg` | Barbed spear | Lorc |
 | `faction_nibelungs.svg` | Anvil | Lorc |

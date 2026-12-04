@@ -1,7 +1,7 @@
 # Progression
 
 > How the player grows their collection and what keeps them playing — all offline.
-> Status: Draft · Last updated: 2026-12-03
+> Status: Draft · Last updated: 2026-12-04
 
 ## Principles
 
@@ -19,7 +19,7 @@
 
 | Source | Reward |
 |--------|--------|
-| Campaign duel (first win) | Rhinegold and XP ([campaign](05-game-modes.md#campaign)) |
+| Campaign duel | Rhinegold on the first win (set per stage: 20–50 in the prologue); every finished duel gives the XP of a Quick match at the chapter's difficulty, a loss too ([campaign](05-game-modes.md#campaign)) |
 | Campaign Interlude (each ending, first time) | Rhinegold and XP ([Interludes](05-game-modes.md#interludes-non-combat-stages)) |
 | Campaign chapter finished, campaign boss defeated | An achievement each ([achievements](#achievements)) |
 | Quick match win | Rhinegold: 10 (Easy) / 20 (Normal) / 40 (Hard); nothing for a loss, a draw or leaving |
@@ -39,7 +39,7 @@
 
 ## Achievements
 
-Quick matches count (a duel without rewards does not): wins, artifacts, spells and Leader ability uses. Crafting, unlocking Leader powers and unlocking backgrounds in Nibelheim count too. Reaching a target makes an achievement available to claim in the Achievements screen; its Rhinegold and 25 XP are paid only after the player claims it. Undoing the winning play from the results takes back the match's statistics and any achievements it newly made available.
+Quick matches count (a duel without rewards, or a campaign duel, does not): wins, artifacts, spells and Leader ability uses. Crafting, unlocking Leader powers and unlocking backgrounds in Nibelheim count too. Reaching a target makes an achievement available to claim in the Achievements screen; its Rhinegold and 25 XP are paid only after the player claims it. Undoing the winning play from the results takes back the match's statistics and any achievements it newly made available.
 
 | Achievement | To do | Rhinegold |
 |-------------|-------|-----------|
