@@ -138,9 +138,10 @@ Rules decided on 2026-12-03 ([campaign](functional/05-game-modes.md#campaign)).
 - [x] Decide the rules: optional tutorial, four starter decks from the start, fixed illustrated map per chapter, hero and deck set by the story, difficulty by chapter (Easy / Normal / Normal / Hard), special rules, defeat without penalty, dialogues with portraits, Rhinegold + XP + achievements
 - [ ] Chapter map (generated placeholder pictures, nodes placed by coordinates) and dialogues with portraits (faction icons)
 - [ ] Campaign duels: hero and deck set by the story, fixed opponent, AI personality, difficulty by chapter; special rules (starting Life / Energy, cards in play, alternative objectives); Retry
-- [ ] Quests (non-combat stages) ([game modes](functional/05-game-modes.md#quests-non-combat-stages))
+- [ ] Interludes (non-combat stages) ([game modes](functional/05-game-modes.md#interludes-non-combat-stages))
 - [ ] Rewards (Rhinegold + XP on a first win or ending) and campaign achievements (each chapter, each boss); campaign progress in the profile
-- [ ] Prologue (*Das Rheingold*, 4 stages: tutorial duel, duel, Quest, Alberich), then chapter 1 (*Die Walküre*), chapters 2–3 and the epilogue
+- [x] Stages by the operas' acts and scenes, about 6–7 a chapter (decided 2026-12-04)
+- [ ] Prologue (*Das Rheingold*, 6 stages: the tutorial — Alberich against the Rhinemaidens —, the Giants, the Interlude, Alberich, the ransom, Fafner against Fasolt), then chapter 1 (*Die Walküre*), chapters 2–3 and the epilogue
 
 ## 9 — Release
 
@@ -177,7 +178,7 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
     - [ ] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
     - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
     - [ ] *The Ring* — `boards/board_ring.png`
-  - Chapter maps (one fixed illustration per chapter, the stages placed on it):
+  - Chapter maps (one fixed illustration per chapter, split into its acts, the stages placed on it):
     - [ ] *Das Rheingold*
     - [ ] *Die Walküre*
     - [ ] *Siegfried*

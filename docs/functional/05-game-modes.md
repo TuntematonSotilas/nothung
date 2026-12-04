@@ -1,7 +1,7 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-12-03
+> Status: Draft · Last updated: 2026-12-04
 
 ## Overview
 
@@ -14,26 +14,58 @@
 
 ## Tutorial
 
-- The **first stage of the *Rheingold* prologue**, in Campaign: the player plays Wotan against Alberich.
+- The **first stage of the *Rheingold* prologue** (scene 1, *The Rhine depths*), in Campaign: the player plays **Alberich against the Rhinemaidens** and steals the gold. The Rhinemaidens play a Neutral deck of their own cards (Woglinde, Wellgunde, Flosshilde, *Rhinegold!*).
 - **Optional**: nothing opens at the first launch, and nothing waits for it — Quick match, the deck builder and Nibelheim are open from the start. A player who knows the rules can **Skip** it: the stage counts as done and the next one opens.
 - Teaches step by step: playing a unit, Energy, attacking, Leader ability, traits, the Ring.
 - Scripted hands and AI moves (deterministic).
 - Replayable from the prologue's map, like every stage.
 
-> **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step.
+> **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step. **Decision (2026-12-04):** it follows the libretto's scene 1 — Alberich against the Rhinemaidens — instead of Wotan against Alberich (Wotan is not in that scene).
 
 ## Campaign
 
-A prologue and three chapters following the operas, then an epilogue. Stages are mostly **duels**, plus **[Quests](#quests-non-combat-stages)** (non-combat stages):
+A prologue and three chapters following the operas, then an epilogue. Stages are mostly **duels**, plus **[Interludes](#interludes-non-combat-stages)** (non-combat stages).
 
-- **Prologue** (*Das Rheingold*): 4 stages — the [tutorial](#tutorial) duel, a duel, the Quest *The Nibelheim hoard*, the boss duel against Alberich.
-- **Chapters 1–3**: 5–8 stages each, 1–2 of them Quests.
+**Acts and scenes** follow the libretto: a chapter is split into its acts (*Das Rheingold* into its four scenes), and each stage is named after its scene ("Act II, scene 5 — The fight"). A rich scene can hold two stages; a scene without a conflict is told in a dialogue between two stages. About **6–7 stages a chapter**, 27 in all:
 
-Each chapter has its **chapter map**: one fixed illustration of the opera's world, the stages placed on it as nodes (duel, Quest, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
+| Chapter | Act, scene | Stage | Kind |
+|---------|-----------|-------|------|
+| ***Das Rheingold*** (prologue) | Scene 1 | *The Rhine depths*: the theft of the gold (Alberich against the Rhinemaidens) | [Tutorial](#tutorial) duel |
+| | Scene 2 | *On the heights*: the Giants claim Freia | Duel |
+| | Scene 3 | *The Nibelheim hoard* | Interlude |
+| | Scene 3 | *Nibelheim*: Alberich (the Tarnhelm, the toad) | Boss |
+| | Scene 4 | *The ransom*: the Ring's curse | Duel |
+| | Scene 4 | *Fafner against Fasolt* | Duel |
+| ***Die Walküre*** | Act I, scene 2 | *Hunding's challenge* | Duel |
+| | Act I, scene 3 | *The sword in the ash tree* | Duel |
+| | Act II, scene 3 | *Flight through the forest* | Interlude |
+| | Act II, scene 4 | *The annunciation of death* (Brünnhilde) | Duel |
+| | Act II, scene 5 | *The fight*: Hunding | Boss |
+| | Act III, scene 1 | *The ride of the Valkyries* | Duel |
+| | Act III, scene 3 | *Wotan's farewell* | Boss |
+| ***Siegfried*** | Act I, scene 2 | *The Wanderer's wager* | Interlude |
+| | Act I, scene 3 | *The forging of Nothung* (Mime) | Duel |
+| | Act II, scene 1 | *Before Neidhöhle* (Alberich) | Duel |
+| | Act II, scene 2 | *Tracking Fafner* | Interlude |
+| | Act II, scene 2 | *The dragon*: Fafner | Boss |
+| | Act II, scene 3 | *Mime's betrayal* | Duel |
+| | Act III, scene 2 | *The broken spear*: the Wanderer | Boss |
+| ***Götterdämmerung*** | Prologue | *The Norns* | Dialogue only |
+| | Act I, scene 2 | *The Gibichung hall* (Gunther) | Duel |
+| | Act I, scene 3 | *The Ring torn away* (Brünnhilde) | Duel |
+| | Act II, scene 3 | *Hagen's call* (the vassals) | Duel |
+| | Act III, scene 1 | *The Rhine journey* | Interlude |
+| | Act III, scene 2 | *Siegfried's death*: Hagen | Boss |
+| | Act III, scene 3 | *The immolation*: Hagen, "Zurück vom Ring!" | Final boss |
+| **Epilogue** | — | The Ring returns to the Rhine | Dialogue only |
+
+Stage names and opponents are a draft, written with the chapters.
+
+Each chapter has its **chapter map**: one fixed illustration of the opera's world, split into its acts, the stages placed on it as nodes (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
 
 **Duels**
 
-- **The player's side is set by the story**: each duel gives the player a hero (a Leader: Wotan, Siegmund, Brünnhilde, Siegfried…) and a preconstructed deck. The player's own decks are for Quick match.
+- **The player's side is set by the story**: each duel gives the player a hero (a Leader: Alberich, Wotan, Siegmund, Brünnhilde, Siegfried…) and a preconstructed deck. The player's own decks are for Quick match.
 - **Fixed opponent**: a character, a preconstructed deck and an AI personality ([AI](../technical/05-ai-opponent.md)).
 - **Difficulty fixed by chapter**: *Das Rheingold* Easy, *Die Walküre* Normal, *Siegfried* Normal, *Götterdämmerung* Hard.
 - **Special rules**, optional per duel:
@@ -42,11 +74,11 @@ Each chapter has its **chapter map**: one fixed illustration of the opera's worl
   - an **objective other than winning** (e.g. survive 8 turns, destroy a given card — [game rules](03-game-rules.md#victory-and-defeat)).
 - **Defeat**: Retry or back to the map, no penalty; the loss gives its XP as in Quick match.
 
-**Story**: dialogues with portraits, before (and sometimes after) a duel or a Quest. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text in a box over the chapter map; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
+**Story**: dialogues with portraits, before (and sometimes after) a duel or an Interlude. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text in a box over the chapter map; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
 
-**Rewards** ([progression](06-progression.md#rewards)): Rhinegold and XP for a duel's first win and for each Quest ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
+**Rewards** ([progression](06-progression.md#rewards)): Rhinegold and XP for a duel's first win and for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
 
-> **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements, a 4-stage prologue. Replaces "the player can switch to their own deck" and the card / Leader / deck rewards.
+> **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements. **Decision (2026-12-04):** stages follow the operas' acts and scenes, about 6–7 a chapter (the prologue's four scenes give 6 stages; one stage per scene, about 40, was too many). Replaces "the player can switch to their own deck" and the card / Leader / deck rewards.
 
 ```mermaid
 flowchart LR
@@ -56,21 +88,21 @@ flowchart LR
     G --> E[Epilogue<br/>Ring returns to the Rhine]
 ```
 
-> **Decision (2026-10-09):** Linear campaign in v1.0 — stages (duels and Quests) follow the story order. A node map with optional side duels is a post-launch idea.
+> **Decision (2026-10-09):** Linear campaign in v1.0 — stages (duels and Interludes) follow the story order. A node map with optional side duels is a post-launch idea.
 
-### Quests (non-combat stages)
+### Interludes (non-combat stages)
 
-> **Decision (2026-10-14, confirmed 2026-10-15):** The v1.0 campaign includes **Quests**: narrative stages with choices, no duel. They give **rewards only** and have no effect on later duels, so duel balancing stays independent. Mime's riddle game, previously a post-launch idea, becomes a Quest.
+> **Decision (2026-10-14, confirmed 2026-10-15):** The v1.0 campaign includes **Interludes**: narrative stages with choices, no duel. They give **rewards only** and have no effect on later duels, so duel balancing stays independent. Mime's riddle game, previously a post-launch idea, becomes an Interlude. Renamed from "Quest" to **Interlude** (FR *Intermède*) on 2026-12-03, an opera term.
 
-A Quest is a short gamebook-style sequence that breaks the rhythm between duels (monster hunt, treasure hunt, journey, riddles).
+An Interlude is a short gamebook-style sequence that breaks the rhythm between duels (monster hunt, treasure hunt, journey, riddles).
 
 - **3–6 steps**; each step = one illustration + a short text + **2–3 choices**.
 - Choices branch toward **2–3 endings**. Each ending found the first time gives **Rhinegold and XP** (see [06-progression](06-progression.md#rewards)).
-- **No failure:** every ending completes the Quest and the campaign moves on.
+- **No failure:** every ending completes the Interlude and the campaign moves on.
 - **Replayable** from the chapter map, which shows the endings found and the ones still missing. Each ending's reward is granted once.
 - **Canon:** the main path follows the libretto. A branch that departs from it is presented as a "what if" and never changes the story that follows ([canon notes](02-lore-and-setting.md#canon-notes-libretto)).
 
-| Chapter | Quest | Theme |
+| Chapter | Interlude | Theme |
 |---------|-------|-------|
 | *Das Rheingold* | **The Nibelheim hoard** | Treasure hunt: Wotan and Loge search Alberich's forges for the gold and the Tarnhelm |
 | *Die Walküre* | **Flight through the forest** | Sieglinde escapes Hunding's hunt, choosing paths and hiding places |

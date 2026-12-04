@@ -9,7 +9,7 @@
 |------|------|--------------|
 | Player profile: collection, Rhinegold, unlocks, achievements | `user://profile.json` | After each reward / change |
 | Decks | `user://profile.json` (section `decks`) | On deck save |
-| Campaign progress | `user://profile.json` (section `campaign`) | After each campaign duel or Quest ending |
+| Campaign progress | `user://profile.json` (section `campaign`) | After each campaign duel or Interlude ending |
 | Settings: volumes (`audio`), language (`display`), last Quick match choices (`quick_match`) | `user://settings.cfg` (`ConfigFile`) | On change (every setter of the Settings screen) |
 | Match in progress | `user://current_match.json` (seed + decks + action list) | After each action, and when the app goes to background |
 
@@ -30,7 +30,7 @@ On Android `user://` maps to the app's private internal storage.
   "decks": [
     { "id": "deck_2", "name": "Hoard of Nibelheim", "leader": "alberich", "power": 1, "cards": ["nibelung_miner", "..."] }
   ],
-  "campaign": { "rheingold": { "completed": true, "duels_won": ["rg_01", "rg_02"], "quest_endings": { "rg_q1": ["hoard_found"] } } },
+  "campaign": { "rheingold": { "completed": true, "duels_won": ["rg_01", "rg_02"], "interlude_endings": { "rg_i1": ["hoard_found"] } } },
   "achievements": ["first_victory", "renunciation_of_love"],
   "stats": { "matches": 12, "wins": 7, "hard_wins": 1, "leaders_won": ["wotan", "alberich"], "artifacts_played": 9, "cards_crafted": 2 },
   "xp": 315,
@@ -118,7 +118,7 @@ Because the engine is deterministic, a match is saved as **seed + decks + list o
 3. **Abandon:** delete the file. The match counts neither as a win nor a loss (no reward, no penalty).
 4. **Cannot resume** (`content_hash` differs after an update, unknown card ID, an action is rejected as illegal during replay): delete the file, show a short message ("Your last match can't be resumed after the update"), and keep a copy as `current_match.failed.json` for bug reports (the file is moved, so the message shows once).
 
-An unfinished **Quest** is lighter: the profile stores the current Quest ID and step (`campaign.<chapter>.quest_in_progress`), and the Quest restarts at that step.
+An unfinished **Interlude** is lighter: the profile stores the current Interlude ID and step (`campaign.<chapter>.interlude_in_progress`), and the Interlude restarts at that step.
 
 ## Backup
 

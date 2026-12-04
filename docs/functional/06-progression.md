@@ -20,7 +20,7 @@
 | Source | Reward |
 |--------|--------|
 | Campaign duel (first win) | Rhinegold and XP ([campaign](05-game-modes.md#campaign)) |
-| Campaign Quest (each ending, first time) | Rhinegold and XP ([Quests](05-game-modes.md#quests-non-combat-stages)) |
+| Campaign Interlude (each ending, first time) | Rhinegold and XP ([Interludes](05-game-modes.md#interludes-non-combat-stages)) |
 | Campaign chapter finished, campaign boss defeated | An achievement each ([achievements](#achievements)) |
 | Quick match win | Rhinegold: 10 (Easy) / 20 (Normal) / 40 (Hard); nothing for a loss, a draw or leaving |
 | Achievements | Rhinegold and 25 XP (cosmetics later: card backs, frames…) |

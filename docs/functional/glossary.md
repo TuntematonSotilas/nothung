@@ -1,14 +1,14 @@
 # Glossary
 
 > Shared vocabulary for game terms (used in docs, code and UI) and lore terms.
-> Status: Draft · Last updated: 2026-10-28
+> Status: Draft · Last updated: 2026-12-03
 
 ## Game terms
 
 | Term | Definition |
 |------|------------|
 | **Duel / Match** | One game between two players |
-| **Quest** | Non-combat campaign stage: a short narrative with choices leading to one of several endings — see [05-game-modes](05-game-modes.md#quests-non-combat-stages) |
+| **Interlude** | Non-combat campaign stage: a short narrative with choices leading to one of several endings (FR *Intermède*, DE *Zwischenspiel*, ES *Interludio*; called Quest until 2026-12-03) — see [05-game-modes](05-game-modes.md#interludes-non-combat-stages) |
 | **Leader** | The character representing a player; has Life and a Leader ability |
 | **Life** | Leader hit points; 0 = defeat |
 | **Energy** | In-match resource used to play cards and Leader abilities |
