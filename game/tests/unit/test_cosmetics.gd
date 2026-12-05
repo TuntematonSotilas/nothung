@@ -38,6 +38,15 @@ func test_three_home_backgrounds_and_three_boards_each_with_its_picture_and_name
 	TranslationServer.set_locale(previous_locale)
 
 
+func test_each_playable_faction_has_a_painted_default_board() -> void:
+	for faction: StringName in [&"gods", &"nibelungs", &"walsungs", &"valkyries"]:
+		var texture: Texture2D = Cosmetics.default_board_texture(faction)
+		assert_object(texture).is_not_null()
+		assert_int(texture.get_width()).is_equal(1080)
+		assert_int(texture.get_height()).is_equal(640)
+	assert_object(Cosmetics.default_board_texture(&"neutral")).is_null()
+
+
 func test_buying_needs_the_level_then_the_rhinegold_and_happens_once() -> void:
 	SaveManager.add_rhinegold(1000)
 	assert_dict(Cosmetics.missing("home_rhine_depths")).is_equal({"level": 5, "rhinegold": 0})

@@ -6,6 +6,7 @@ const AI_DELAY: float = 0.45
 const MAX_UI_SCALE: float = 1.15
 const MIN_UI_SCALE: float = 0.8
 const UI_SCALE_REFERENCE_HEIGHT: float = 2300.0
+const BOARD_DIM: float = 0.5
 const CARD_VIEW_SCRIPT: Script = preload("res://scenes/components/card_view.gd")
 ## Opacity of Invisible units that have not attacked yet.
 const HIDDEN_ALPHA: float = 0.45
@@ -211,6 +212,12 @@ func _build_ui() -> void:
 	_enemy_ability_button = enemy["ability"]
 
 	_enemy_zone_frame = _zone_frame("UI_ENEMY_UNITS")
+	var enemy_board: Texture2D = Cosmetics.default_board_texture(_setup.opponent_deck.leader.faction)
+	if enemy_board != null:
+		var enemy_backdrop: TextureRect = Cosmetics.backdrop(enemy_board, BOARD_DIM)
+		enemy_backdrop.name = "EnemyBoardBackdrop"
+		_enemy_zone_frame.add_child(enemy_backdrop)
+		_enemy_zone_frame.move_child(enemy_backdrop, 0)
 	_main_layout.add_child(_enemy_zone_frame)
 	_enemy_board = _board_row(true)
 	_enemy_artifacts = _artifact_column()
@@ -218,10 +225,12 @@ func _build_ui() -> void:
 
 	# Player: play area, then leader panel.
 	_own_zone_frame = _zone_frame("UI_YOUR_UNITS")
-	# The deck's board (a background bought in Nibelheim) behind the player's units.
+	# A chosen cosmetic board overrides the painted faction default.
 	var board: Texture2D = Cosmetics.texture(_setup.player_board)
+	if board == null:
+		board = Cosmetics.default_board_texture(_setup.player_deck.leader.faction)
 	if board != null:
-		var backdrop: TextureRect = Cosmetics.backdrop(board, 0.15)
+		var backdrop: TextureRect = Cosmetics.backdrop(board, BOARD_DIM)
 		backdrop.name = "OwnBoardBackdrop"
 		_own_zone_frame.add_child(backdrop)
 		_own_zone_frame.move_child(backdrop, 0)

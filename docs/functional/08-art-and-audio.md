@@ -148,8 +148,8 @@ Buttons can get a painted frame instead of the flat theme colours:
 
 > **Decision (2026-10-21):** Duel backgrounds are **visual** boards (Valhalla, Nibelheim, Rhine depths, Gibichung hall…). Bonuses or penalties tied to a place exist only as [campaign duel special rules](05-game-modes.md#campaign).
 
-- File: `game/assets/art/boards/<artwork_name>.png`, **1080 × 640** (landscape), shown slightly dimmed behind the **player's own play area** only, when the deck uses that board ([cosmetics](06-progression.md#cosmetics)); artwork filenames may differ from stable cosmetic IDs stored in profiles. Without one, the plain background. Home backgrounds: `game/assets/art/backgrounds/<id>.png`, **1080 × 1920**, behind the main menu.
-- The current files are **generated placeholders** (gradients and shapes made by a script — not drawn, not AI): to be replaced by the author's artwork before release.
+- File: `game/assets/art/boards/<artwork_name>.png`, **1080 × 640** (landscape), shown dimmed behind each player's play area; a purchased board overrides the player's faction default. The opponent uses their faction's default board. Cosmetic IDs stored in profiles may differ from artwork filenames ([cosmetics](06-progression.md#cosmetics)). Home backgrounds: `game/assets/art/backgrounds/<id>.png`, **1080 × 1920**, behind the main menu.
+- The default Gods, Nibelungs, Walsungs and Valkyries boards are cropped from the author's paintings; they are used when no cosmetic board is selected. Other board files are generated placeholders (gradients and shapes made by a script — not drawn, not AI) and must be replaced before release.
 
 > **Decision (2026-11-26):** a board covers only the player's play area (not the whole duel); boards and home backgrounds are cosmetics bought in Nibelheim.
 - Composition: interest at the **top and bottom edges**; keep the two play areas (roughly the middle 60 % of the height) **calm and low in contrast**, since cards sit on them.

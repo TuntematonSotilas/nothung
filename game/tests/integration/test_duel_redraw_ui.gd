@@ -65,6 +65,22 @@ func test_opening_redraw_overlay_is_visible_after_initial_layout() -> void:
 	await get_tree().process_frame
 
 
+func test_default_board_uses_the_players_faction_art() -> void:
+	var duel: Control = await _create_duel()
+	var own_backdrop: TextureRect = duel.find_child("OwnBoardBackdrop", true, false) as TextureRect
+	var enemy_backdrop: TextureRect = duel.find_child("EnemyBoardBackdrop", true, false) as TextureRect
+
+	assert_object(own_backdrop).is_not_null()
+	assert_str(own_backdrop.texture.resource_path).ends_with("board_gods_default.png")
+	assert_float(own_backdrop.modulate.r).is_less(0.6)
+	assert_object(enemy_backdrop).is_not_null()
+	assert_str(enemy_backdrop.texture.resource_path).ends_with("board_nibelungs_default.png")
+	assert_float(enemy_backdrop.modulate.r).is_less(0.6)
+
+	duel.queue_free()
+	await get_tree().process_frame
+
+
 func test_redraw_shows_the_hand_with_new_hand_and_keep() -> void:
 	var duel: Control = await _create_duel()
 	var current_match: Match = duel.get("_match") as Match

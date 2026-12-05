@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-04
+> Status: Draft · Last updated: 2026-12-05
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -173,10 +173,10 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
     - [ ] *Nibelheim* — `backgrounds/home_nibelheim.png`
     - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
   - Default duel board for each playable faction (used when no cosmetic board is selected; 1080 × 640):
-    - [ ] Gods — `boards/board_gods_default.png`
-    - [ ] Nibelungs — `boards/board_nibelungs_default.png`
-    - [ ] Walsungs — `boards/board_walsungs_default.png`
-    - [ ] Valkyries — `boards/board_valkyries_default.png`
+    - [x] Gods — `boards/board_gods_default.png`
+    - [x] Nibelungs — `boards/board_nibelungs_default.png`
+    - [x] Walsungs — `boards/board_walsungs_default.png`
+    - [x] Valkyries — `boards/board_valkyries_default.png`
   - Cosmetic duel boards (1080 × 640):
     - [ ] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
     - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
