@@ -187,6 +187,19 @@ func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 	await get_tree().process_frame
 
 
+func test_a_duel_is_introduced_full_screen() -> void:
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	map.call("play_stage", CardDatabase.get_stage(&"rg_1"))
+	await get_tree().process_frame
+	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
+	assert_object(dialogue).is_not_null()
+	assert_bool(dialogue.fullscreen).is_true()
+	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_1_BEFORE_1"))
+	dialogue.queue_free()
+	map.queue_free()
+	await get_tree().process_frame
+
+
 func test_an_interlude_is_done_once_its_story_is_told() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))

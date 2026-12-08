@@ -3,7 +3,7 @@ extends Control
 
 ## A campaign dialogue (docs/functional/05-game-modes.md#campaign) over the current screen: the
 ## speaker's portrait (the faction icon framed in the faction colour, until character art exists),
-## name and line — in a box at the bottom (before a duel), or full screen (an Interlude). A tap shows
+## name and line — full screen (a stage's introduction, an Interlude), or in a box at the bottom (after a won duel). A tap shows
 ## the next line; Skip jumps to the end.
 
 signal finished
@@ -79,7 +79,7 @@ func _ready() -> void:
 	next_line()
 
 
-## Before a duel: a box at the bottom, the portrait on the left of the name and line.
+## After a won duel, over the campaign list: a box at the bottom, the portrait on the left of the name and line.
 func _build_box(hint: Label) -> void:
 	var panel := PanelContainer.new()
 	panel.name = "DialoguePanel"
@@ -114,7 +114,7 @@ func _build_box(hint: Label) -> void:
 	texts.add_child(hint)
 
 
-## An Interlude: full screen, the large portrait, the name and the line centred under it, the tap
+## A stage's introduction (before a duel, an Interlude): full screen, the large portrait, the name and the line centred under it, the tap
 ## hint at the bottom.
 func _build_fullscreen(hint: Label) -> void:
 	var margin := MarginContainer.new()

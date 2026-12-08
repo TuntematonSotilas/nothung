@@ -259,13 +259,13 @@ func show_stage(stage: CampaignStageData) -> void:
 	content.add_child(close)
 
 
-## Plays the stage: its dialogue, then the duel; an Interlude (its choices come later) is done once
-## its story is told.
+## Plays the stage: its introduction, full screen, then the duel; an Interlude (its choices come
+## later) is done once its story is told.
 func play_stage(stage: CampaignStageData) -> void:
 	if not CampaignProgress.is_open(stage):
 		return
 	_close_overlay()
-	DialogueBox.play(self, stage.before, _start_stage.bind(stage), not stage.is_duel())
+	DialogueBox.play(self, stage.before, _start_stage.bind(stage), true)
 
 
 func _start_stage(stage: CampaignStageData) -> void:
