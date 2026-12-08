@@ -44,6 +44,7 @@ flowchart LR
 - [x] Localisation setup: CSV with EN source + DE / ES / FR columns, language setting; splash texts translated
 - [x] Game translated into DE / ES / FR (menus, duel, all cards; German flavour from the original libretto); a test fails on untranslated texts. Native-speaker review still to do
 - [x] Split the export preset into `Android Debug` (`.apk`) and `Android Release` (`.aab`), as documented
+- [x] APK build scripts: `tools/build_apk.sh` (Bash) and `tools/build_apk.ps1` (PowerShell), debug by default, `--release` / `-Release` with the release keystore ([README](../README.md#6-build-the-apk))
 
 ## 1 — Rules engine (headless)
 

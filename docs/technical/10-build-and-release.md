@@ -1,7 +1,7 @@
 # Build & release
 
 > Producing Android builds, signing and publishing on Google Play.
-> Status: Draft · Last updated: 2026-10-16
+> Status: Draft · Last updated: 2026-12-08
 
 ## Local setup
 
@@ -25,7 +25,8 @@ Follow the official guide: *Exporting for Android* in the Godot docs for the pin
 - Both exclude `tests/*`, `addons/gdUnit4/*` and `reports/*`: test code never ships.
 - `Android Release` uses the Gradle build: install the Android build template once (*Project → Install Android Build Template*, creates `game/android/`) before the first release export.
 - **Close the Godot editor before editing `export_presets.cfg` by hand**: the editor keeps the presets in memory and rewrites the file when it saves, which silently reverts manual changes.
-- Command line: `godot --headless --path game --export-debug "Android Debug" ../build/nothung-debug.apk`.
+- Command line: `tools/build_apk.sh` (Bash) / `tools/build_apk.ps1` (PowerShell) import the project and export the `Android Debug` preset to `build/nothung-debug.apk`; `--release` / `-Release` exports the same preset with the release template and keystore to `build/nothung-release.apk` (an APK to install outside Google Play). Godot is `GODOT_BIN`, else `godot` on the `PATH`, else the Godot executable in a `Godot/` folder next to the repo (or `Program Files\Godot` on Windows); the script prints it and warns if it is not 4.7.2. Usage: [README](../../README.md#6-build-the-apk). Done by hand: `godot --headless --path game --export-debug "Android Debug" ../build/nothung-debug.apk`.
+- `Godot.exe` is a GUI program on Windows: PowerShell waits for it only when its output is piped (`| Out-Host`), which the script does.
 
 - App name (`application/config/name` and Android launcher label): **Nothung** — the launcher has little room; the store listing uses the full *Nothung: The Ring Card Game*.
 - Launcher icons (`launcher_icons/*`): `res://assets/app_icon/` — `icon_192.png` (legacy), `icon_foreground_432.png`, `icon_background_432.png`, `icon_monochrome_432.png` (adaptive). The PNGs are exported from the SVG sources next to them with Inkscape (`inkscape icon_foreground.svg -w 432 -o icon_foreground_432.png`); re-export after any SVG change. `icon.svg` is also the project icon (`application/config/icon`).
@@ -39,7 +40,7 @@ Follow the official guide: *Exporting for Android* in the Godot docs for the pin
 ## Signing & secrets
 
 - The **release keystore is never committed**. `export_presets.cfg` must not contain passwords.
-- Locally: use `.godot/export_credentials.cfg` (Godot 4 stores credentials there, ignored by git) or environment variables.
+- Locally: use `.godot/export_credentials.cfg` (Godot 4 stores credentials there, ignored by git) or the environment variables `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD`. The build scripts stop before a release export when neither is set.
 - Use **Play App Signing** (Google holds the app signing key; we keep the upload key) — losing the upload key is recoverable.
 
 ## Versioning
