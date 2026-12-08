@@ -16,8 +16,6 @@ enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
 @export var opponent_deck: DeckData
 ## Paid on the first win.
 @export var rhinegold: int = 0
-## Where its node sits on the chapter map, from the top left (0–1).
-@export var position: Vector2 = Vector2(0.5, 0.5)
 ## Dialogue before the stage, and after it once it is won.
 @export var before: Array[DialogueLineData] = []
 @export var after: Array[DialogueLineData] = []

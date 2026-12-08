@@ -1,7 +1,7 @@
 # Data model
 
 > How cards, decks and effects are represented as data. Implements [functional/04-cards.md](../functional/04-cards.md).
-> Status: Draft · Last updated: 2026-10-30
+> Status: Draft · Last updated: 2026-12-08
 
 ## Principles
 
@@ -46,7 +46,7 @@ extends Resource
 
 `EffectData` is a typed Resource with a `Kind`, `Target`, numeric values, an optional keyword, an optional `CardData` reference and an optional `bonus_faction` (damage doubled against that faction). Supported kinds are damage, draw, energy, summon, heal, buff, transform, resurrect, Ring create/steal/return, reforge, create artifact and take control. `ConditionData` supports `controls(card_id)` (a unit, artifact or Leader you control) and `holds_ring`.
 
-Other resources: `LeaderData` (life, ability, `powers`: the two `LeaderPowerData` — ability, level, price — of [Leader powers](../functional/06-progression.md#leader-powers); `with_power(index)` returns a copy whose `ability` is that power's, so the engine only reads `ability`; `ability_key()` gives its translation keys), `DeckData` (leader + ordered card definitions), `CampaignChapterData` (`order`, AI `difficulty`, `map` texture, `stages` in story order), `CampaignStageData` (act and scene, kind — tutorial, duel, boss or Interlude —, the player's deck and the opponent's (each with its Leader: the hero set by the story), the Rhinegold of the first win, the node's place on the map, the dialogues `before` and `after`), `DialogueLineData` (speaker, faction, text key) — see [campaign sources](#campaign-sources). Still to come: special rules and AI personality per duel, `CampaignInterludeData` (steps, each with an illustration, a text key and choices pointing to the next step or to an ending; reward per ending — [Interludes](../functional/05-game-modes.md#interludes-non-combat-stages)). Campaign texts go in the localisation file, like card names.
+Other resources: `LeaderData` (life, ability, `powers`: the two `LeaderPowerData` — ability, level, price — of [Leader powers](../functional/06-progression.md#leader-powers); `with_power(index)` returns a copy whose `ability` is that power's, so the engine only reads `ability`; `ability_key()` gives its translation keys), `DeckData` (leader + ordered card definitions), `CampaignChapterData` (`order`, AI `difficulty`, `stages` in story order), `CampaignStageData` (act and scene, kind — tutorial, duel, boss or Interlude —, the player's deck and the opponent's (each with its Leader: the hero set by the story), the Rhinegold of the first win, the dialogues `before` and `after`), `DialogueLineData` (speaker, faction, text key) — see [campaign sources](#campaign-sources). Still to come: special rules and AI personality per duel, `CampaignInterludeData` (steps, each with an illustration, a text key and choices pointing to the next step or to an ending; reward per ending — [Interludes](../functional/05-game-modes.md#interludes-non-combat-stages)). Campaign texts go in the localisation file, like card names.
 
 The rules-engine Resources are implemented in `game/data/cards/` and `game/data/{leaders,decks}/`: `CardData`, `AbilityData`, `ConditionData`, `EffectData`, `LeaderData`, and `DeckData`. For the initial engine milestone, `DeckData.cards` contains `CardData` references (the Markdown card pipeline and ID-to-resource database are milestone 2); authored definitions are treated as immutable during a match. `CardData.is_ring`, `attachable`, `bearer`, relic bonuses, `bonus_damage_faction`, and `shatters_into` encode signature artifact and combat cases in data; the Ring's named Alberich bonus is a game-specific rule.
 
@@ -129,11 +129,11 @@ One file per faction (`cards/gods.md`, `cards/nibelungs.md`, `cards/walsungs.md`
 
 One file per chapter, `campaign/<chapter>.md` (e.g. `campaign/rheingold.md`), one table per `## Section`:
 
-- **Chapter**: `id | order | name | difficulty` (easy / normal / hard, the AI difficulty of every duel). The map is found by convention: `game/assets/art/campaign/<id>_map.png`.
+- **Chapter**: `id | order | name | difficulty` (easy / normal / hard, the AI difficulty of every duel).
 - **Leaders** (optional): campaign-only Leaders (e.g. Woglinde leading the Rhinemaidens), same columns as `leaders.md`. `CardDatabase.get_leader()` finds them; `leader_ids()` does not list them, so Quick match, the collection, Nibelheim and the achievements never see them.
 - **Decks** (optional): `id | leader | cards`, the same rules as starter decks (20 cards, the Leader's faction + Neutral, copy limits); `get_deck()` finds them, `deck_ids()` does not list them. A stage may also use a starter deck.
 - **Speakers**: `id | name | faction` (the portrait is the faction icon until character art exists).
-- **Stages**, in story order: `id | act | scene | kind | name | player_deck | opponent_deck | rhinegold | x | y` — `act` 0 when the opera has none; `kind` tutorial, duel, boss or interlude (an Interlude has no decks); `rhinegold` paid on the first win; `x`, `y` the node's place on the map (0–1 from the top left).
+- **Stages**, in story order: `id | act | scene | kind | name | player_deck | opponent_deck | rhinegold` — `act` 0 when the opera has none; `kind` tutorial, duel, boss or interlude (an Interlude has no decks); `rhinegold` paid on the first win.
 - **Dialogues**: `stage | when | speaker | text`, lines in order, `when` before or after (after: once won).
 
 The converter writes `data/campaign/chapters/<id>.tres`, `data/campaign/leaders/`, `data/campaign/decks/`, and the texts: `CAMPAIGN_<CHAPTER>_NAME`, `CAMPAIGN_<STAGE>_NAME`, `CAMPAIGN_SPEAKER_<ID>_NAME`, `CAMPAIGN_<STAGE>_BEFORE_<n>` / `_AFTER_<n>` (English, to translate in the CSV like card texts).

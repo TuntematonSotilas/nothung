@@ -71,7 +71,7 @@ func go_back() -> bool:
 	return true
 
 
-## Opens a screen with this history under it (the chapter map over the main menu, after a campaign
+## Opens a screen with this history under it (the campaign over the main menu, after a campaign
 ## duel): back then goes through those screens.
 func go_to_over(scene_path: String, history: PackedStringArray) -> void:
 	if _busy:

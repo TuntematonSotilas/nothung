@@ -6,7 +6,7 @@ extends RefCounted
 ## previous one is finished. A duel pays its Rhinegold on the first win; every finished duel gives
 ## the XP of a Quick match at the chapter's difficulty (a loss too).
 
-## Set when a stage is won, so the chapter map plays its "after" dialogue when it comes back.
+## Set when a stage is won, so the campaign screen plays its "after" dialogue when it comes back.
 static var pending_after: StringName = &""
 
 
@@ -94,14 +94,22 @@ static func revert(change: Dictionary) -> void:
 		SaveManager.profile_changed.emit()
 
 
+const ROMAN: Array[String] = ["", "I", "II", "III"]
+
+
 ## "Scene 3" (an opera without acts) or "Act II, scene 5".
 static func scene_text(stage: CampaignStageData) -> String:
 	if stage.act == 0:
 		return TranslationServer.translate("UI_CAMPAIGN_SCENE").format({"scene": stage.scene})
 	return TranslationServer.translate("UI_CAMPAIGN_ACT_SCENE").format({
-		"act": ["", "I", "II", "III"][clampi(stage.act, 0, 3)],
+		"act": ROMAN[clampi(stage.act, 0, 3)],
 		"scene": stage.scene,
 	})
+
+
+## "Act II", heading the act's scenes in the campaign list.
+static func act_text(act: int) -> String:
+	return TranslationServer.translate("UI_CAMPAIGN_ACT").format({"act": ROMAN[clampi(act, 0, 3)]})
 
 
 static func _done(chapter: CampaignChapterData) -> Array:

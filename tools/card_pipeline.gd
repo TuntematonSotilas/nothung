@@ -57,7 +57,7 @@ const ART_DIRECTORY: String = "res://assets/art/cards"
 const CHAPTER_HEADER: PackedStringArray = ["id", "order", "name", "difficulty"]
 const SPEAKER_HEADER: PackedStringArray = ["id", "name", "faction"]
 const STAGE_HEADER: PackedStringArray = [
-	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold", "x", "y",
+	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold",
 ]
 const DIALOGUE_HEADER: PackedStringArray = ["stage", "when", "speaker", "text"]
 const DIFFICULTIES: Dictionary = {
@@ -71,8 +71,6 @@ const STAGE_KINDS: Dictionary = {
 	"boss": CampaignStageData.Kind.BOSS,
 	"interlude": CampaignStageData.Kind.INTERLUDE,
 }
-## Chapter maps, found by convention: <chapter_id>_map.png.
-const CAMPAIGN_ART_DIRECTORY: String = "res://assets/art/campaign"
 ## Display names of subtypes used in generated rules text (e.g. "Bearer: Wälsung.").
 const SUBTYPE_NAMES: Dictionary = {"walsung": "Wälsung"}
 ## Display names of factions in generated rules text (e.g. "double against Wälsungs").
@@ -296,9 +294,6 @@ func _load_chapter(path: String, speakers: Dictionary) -> void:
 	chapter.id = StringName(chapter_id)
 	chapter.order = _required_int(row, "order", 0, 99, path, line)
 	chapter.difficulty = DIFFICULTIES[String(row["difficulty"])]
-	var map_path: String = CAMPAIGN_ART_DIRECTORY.path_join("%s_map.png" % chapter_id)
-	if ResourceLoader.exists(map_path):
-		chapter.map = load(map_path) as Texture2D
 	_translation_entries[chapter.name_key()] = String(row["name"])
 	var stages: Dictionary = {}
 	for stage_row: Dictionary in _read_table(path, STAGE_HEADER, "Stages"):
@@ -353,12 +348,6 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 	stage.scene = _required_int(row, "scene", 1, 9, path, line)
 	stage.kind = STAGE_KINDS[String(row["kind"])]
 	stage.rhinegold = _required_int(row, "rhinegold", 0, 9999, path, line)
-	var x: String = String(row["x"])
-	var y: String = String(row["y"])
-	if not x.is_valid_float() or not y.is_valid_float() or x.to_float() < 0.0 or x.to_float() > 1.0 or y.to_float() < 0.0 or y.to_float() > 1.0:
-		_error(path, line, "x and y must be between 0 and 1.")
-		return null
-	stage.position = Vector2(x.to_float(), y.to_float())
 	var player_id: String = String(row["player_deck"])
 	var opponent_id: String = String(row["opponent_deck"])
 	if stage.kind == CampaignStageData.Kind.INTERLUDE:

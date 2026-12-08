@@ -18,8 +18,10 @@ const ARTIFACT_SLOTS: int = 3
 ## The long-press zoom: the card at this scale (as CardDetail in the menus).
 const ZOOM_CARD_SCALE: float = 2.6
 const ARTIFACT_CARD_SCALE: float = 0.6
+## Pause between the last floating text and the results (seconds at speed 1).
+const RESULTS_PAUSE: float = 0.4
 const MAIN_MENU_SCENE: String = "res://scenes/screens/main_menu.tscn"
-const CHAPTER_MAP_SCENE: String = "res://scenes/screens/chapter_map.tscn"
+const CAMPAIGN_SCENE: String = "res://scenes/screens/campaign.tscn"
 
 ## Board art to show behind the duel (campaign duels will set it; see assets/art/boards/).
 @export var board_id: String = "default"
@@ -86,6 +88,9 @@ var _drag_preview: Control
 var _modal_layer: CanvasLayer
 var _main_layout: VBoxContainer
 var _results_shown: bool = false
+## The match is over but the results wait for the last floating texts (a start-of-turn damage that
+## killed a Leader is seen first).
+var _results_waiting: bool = false
 var _undo_snapshot: GameState
 var _undo_card_uid: int = -1
 var _undo_state_hash: String
@@ -454,7 +459,7 @@ func _refresh() -> void:
 		_overlay.queue_free()
 		_overlay = null
 	if state.phase == GameState.Phase.GAME_OVER:
-		_show_results()
+		_show_results_after_fx()
 
 
 ## Turn number of the active player (each player counts their own turns, like the Götterdämmerung rule).
@@ -1417,14 +1422,14 @@ func _show_leave_confirmation(panel: PanelContainer) -> void:
 	content.add_child(cancel)
 
 
-## Leaving the duel starts over from the main menu (a campaign duel: from its chapter map, over the
+## Leaving the duel starts over from the main menu (a campaign duel: from the campaign screen, over the
 ## main menu): no way "back" into a finished or abandoned match.
 func _go_to_main_menu() -> void:
 	# Leaving abandons the match: nothing to resume.
 	SaveManager.delete_match()
 	SceneRouter.clear_history()
 	if _setup.campaign_stage != null:
-		SceneRouter.go_to_over(CHAPTER_MAP_SCENE, [MAIN_MENU_SCENE])
+		SceneRouter.go_to_over(CAMPAIGN_SCENE, [MAIN_MENU_SCENE])
 	else:
 		SceneRouter.go_to(MAIN_MENU_SCENE, false)
 
@@ -1460,6 +1465,24 @@ func _find_attack_action(attacker_uid: int, target_uid: int, target_player: int)
 			if attack.attacker_uid == attacker_uid and attack.target_uid == target_uid and attack.target_player == target_player:
 				return attack
 	return null
+
+
+## The results come once the last floating text has faded, then a short pause: the damage that ended
+## the match (a start-of-turn artifact, the Ring's curse…) is seen before them.
+func _show_results_after_fx() -> void:
+	if _results_shown or _results_waiting:
+		return
+	var wait: float = _fx.floats_remaining()
+	if wait <= 0.0:
+		_show_results()
+		return
+	_results_waiting = true
+	var engine: Match = _match
+	await get_tree().create_timer(wait + RESULTS_PAUSE / maxf(Settings.animation_speed, 0.01)).timeout
+	_results_waiting = false
+	if engine != _match or _match.get_state().phase != GameState.Phase.GAME_OVER:
+		return
+	_show_results()
 
 
 func _apply_action(action: Action) -> void:
@@ -1856,8 +1879,8 @@ func _show_results() -> void:
 	content.add_child(home)
 
 
-## A campaign duel: Continue (back to the chapter map, which tells what follows) after a win; Retry
-## and Back to the map otherwise (no penalty).
+## A campaign duel: Continue (back to the campaign, which tells what follows) after a win; Retry
+## and Back to the campaign otherwise (no penalty).
 func _campaign_result_buttons(content: VBoxContainer) -> void:
 	var won: bool = _match.get_state().winner == HUMAN_PLAYER
 	if won:
@@ -1879,8 +1902,8 @@ func _campaign_result_buttons(content: VBoxContainer) -> void:
 		_start_match()
 	)
 	content.add_child(retry)
-	var back: Button = _button("UI_CAMPAIGN_BACK_TO_MAP", 250)
-	back.name = "BackToMapButton"
+	var back: Button = _button("UI_CAMPAIGN_BACK", 250)
+	back.name = "BackToCampaignButton"
 	back.pressed.connect(_go_to_main_menu)
 	content.add_child(back)
 

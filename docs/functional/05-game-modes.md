@@ -1,7 +1,7 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-12-04
+> Status: Draft · Last updated: 2026-12-08
 
 ## Overview
 
@@ -18,7 +18,7 @@
 - **Optional**: nothing opens at the first launch, and nothing waits for it — Quick match, the deck builder and Nibelheim are open from the start. A player who knows the rules can **Skip** it: the stage counts as done and the next one opens.
 - Teaches step by step: playing a unit, Energy, attacking, Leader ability, traits, the Ring.
 - Scripted hands and AI moves (deterministic).
-- Replayable from the prologue's map, like every stage.
+- Replayable from the Campaign screen, like every stage.
 
 > **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step. **Decision (2026-12-04):** it follows the libretto's scene 1 — Alberich against the Rhinemaidens — instead of Wotan against Alberich (Wotan is not in that scene).
 
@@ -61,7 +61,7 @@ A prologue and three chapters following the operas, then an epilogue. Stages are
 
 Stage names and opponents are a draft, written with the chapters. The chapters are written in `campaign/<chapter>.md` ([data model](../technical/03-data-model.md#campaign-sources)).
 
-Each chapter has its **chapter map**: one fixed illustration of the opera's world, split into its acts, the stages placed on it as nodes (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
+The **Campaign screen** lists every chapter in one scroll: the opera's title, its acts (or, for *Das Rheingold*, its scenes) and one row per stage (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
 
 **Duels**
 
@@ -72,13 +72,13 @@ Each chapter has its **chapter map**: one fixed illustration of the opera's worl
   - starting **Life or Energy** (e.g. "Fafner's lair: the enemy Leader starts with 35 Life");
   - **cards already in play** (e.g. Alberich already holds the Ring, Hunding starts with two guards);
   - an **objective other than winning** (e.g. survive 8 turns, destroy a given card — [game rules](03-game-rules.md#victory-and-defeat)).
-- **Defeat**: Retry or back to the map, no penalty; the loss gives its XP as in Quick match.
+- **Defeat**: Retry or back to the campaign, no penalty; the loss gives its XP as in Quick match.
 
-**Story**: dialogues with portraits, before (and sometimes after) a duel or an Interlude. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text in a box over the chapter map; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
+**Story**: dialogues with portraits, before (and sometimes after) a duel or an Interlude. Each line shows the speaker's portrait — the faction icon framed in the faction colour, until character art exists —, the name and the text — in a box at the bottom before a duel, full screen for an Interlude; a tap shows the next line, **Skip** jumps to the end. No voice acting in v1.0.
 
 **Rewards** ([progression](06-progression.md#rewards)): Rhinegold for a duel's first win (set per stage: 20–50 in the prologue), and the XP of a Quick match at the chapter's difficulty for every finished duel (a loss too); Rhinegold and XP for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
 
-> **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements. **Decision (2026-12-04):** stages follow the operas' acts and scenes, about 6–7 a chapter (the prologue's four scenes give 6 stages; one stage per scene, about 40, was too many). Replaces "the player can switch to their own deck" and the card / Leader / deck rewards.
+> **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements. **Decision (2026-12-04):** stages follow the operas' acts and scenes, about 6–7 a chapter (the prologue's four scenes give 6 stages; one stage per scene, about 40, was too many). Replaces "the player can switch to their own deck" and the card / Leader / deck rewards. **Decision (2026-12-08):** the chapter map is dropped for a list of the chapters, acts and scenes; Interludes are told full screen.
 
 ```mermaid
 flowchart LR
@@ -99,7 +99,7 @@ An Interlude is a short gamebook-style sequence that breaks the rhythm between d
 - **3–6 steps**; each step = one illustration + a short text + **2–3 choices**.
 - Choices branch toward **2–3 endings**. Each ending found the first time gives **Rhinegold and XP** (see [06-progression](06-progression.md#rewards)).
 - **No failure:** every ending completes the Interlude and the campaign moves on.
-- **Replayable** from the chapter map, which shows the endings found and the ones still missing. Each ending's reward is granted once.
+- **Replayable** from the Campaign screen, which shows the endings found and the ones still missing. Each ending's reward is granted once.
 - **Canon:** the main path follows the libretto. A branch that departs from it is presented as a "what if" and never changes the story that follows ([canon notes](02-lore-and-setting.md#canon-notes-libretto)).
 
 | Chapter | Interlude | Theme |

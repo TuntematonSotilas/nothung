@@ -7,7 +7,6 @@ translations live in `game/localization/strings.csv` (`CAMPAIGN_*` keys). Draft 
 ## Chapter
 
 `order` sorts the chapters; `difficulty` (easy / normal / hard) is the AI difficulty of every duel.
-The map is found by convention: `game/assets/art/campaign/<id>_map.png`.
 
 | id | order | name | difficulty |
 |----|-------|------|------------|
@@ -57,16 +56,16 @@ Who talks in the dialogues; the portrait is the faction icon until character art
 
 In story order: each opens once the previous one is done. `act` is 0 when the opera has no acts
 (*Das Rheingold* has four scenes). `kind`: tutorial, duel, boss or interlude. `rhinegold` is paid on
-the first win. `x` and `y` place the node on the map (0–1, from the top left).
+the first win.
 
-| id | act | scene | kind | name | player_deck | opponent_deck | rhinegold | x | y |
-|----|-----|-------|------|------|-------------|---------------|-----------|---|---|
-| rg_1 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 | 0.30 | 0.88 |
-| rg_2 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 | 0.68 | 0.70 |
-| rg_3 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 | 0.30 | 0.52 |
-| rg_4 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 | 0.66 | 0.40 |
-| rg_5 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 | 0.34 | 0.22 |
-| rg_6 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 | 0.66 | 0.09 |
+| id | act | scene | kind | name | player_deck | opponent_deck | rhinegold |
+|----|-----|-------|------|------|-------------|---------------|-----------|
+| rg_1 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 |
+| rg_2 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 |
+| rg_3 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 |
+| rg_4 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 |
+| rg_5 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 |
+| rg_6 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 |
 
 ## Dialogues
 

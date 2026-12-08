@@ -14,7 +14,7 @@ const DECKS_SCENE: String = "res://scenes/screens/deck_list.tscn"
 const NIBELHEIM_SCENE: String = "res://scenes/screens/nibelheim.tscn"
 const ACHIEVEMENTS_SCENE: String = "res://scenes/screens/achievements.tscn"
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
-const CHAPTER_MAP_SCENE: String = "res://scenes/screens/chapter_map.tscn"
+const CAMPAIGN_SCENE: String = "res://scenes/screens/campaign.tscn"
 const PORTRAIT_SIZE: Vector2 = Vector2(300, 390)
 const PORTRAIT_BORDER: int = 5
 const PORTRAIT_RADIUS: int = 18
@@ -120,7 +120,7 @@ func _build() -> void:
 	var campaign: Button = MenuUI.button("UI_CAMPAIGN", 120, 32)
 	campaign.name = "CampaignButton"
 	campaign.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	campaign.pressed.connect(func() -> void: SceneRouter.go_to(CHAPTER_MAP_SCENE))
+	campaign.pressed.connect(func() -> void: SceneRouter.go_to(CAMPAIGN_SCENE))
 	modes.add_child(campaign)
 	var quick_match: Button = MenuUI.button("UI_QUICK_MATCH", 120, 32)
 	quick_match.name = "QuickMatchButton"
@@ -358,7 +358,7 @@ func _resume(record: MatchRecord) -> void:
 	var setup := DuelSetup.new(decks[0], decks[1], record.difficulty as AIProfile.Difficulty)
 	var stage: CampaignStageData = CardDatabase.get_stage(record.campaign_stage) if record.campaign_stage != &"" else null
 	if stage != null:
-		# A campaign duel: its rewards, and leaving goes back to its chapter map.
+		# A campaign duel: its rewards, and leaving goes back to the campaign.
 		setup.campaign_stage = stage
 	else:
 		setup.player_board = Cosmetics.board_of(SaveManager.find_deck(String(record.player_deck_id)))

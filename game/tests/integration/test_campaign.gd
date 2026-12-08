@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 ## Campaign: data from campaign/*.md, progress (stages in order, rewards on the first win, undo),
-## the chapter map, dialogues and campaign duels.
+## the campaign list, dialogues and campaign duels.
 
 var _saved: Dictionary = {}
 
@@ -40,7 +40,6 @@ func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:
 	var prologue: CampaignChapterData = chapters[0]
 	assert_str(String(prologue.id)).is_equal("rheingold")
 	assert_int(prologue.difficulty).is_equal(AIProfile.Difficulty.EASY)
-	assert_object(prologue.map).is_not_null()
 	var scenes: Array[int] = []
 	var kinds: Array[int] = []
 	for stage: CampaignStageData in prologue.stages:
@@ -155,19 +154,26 @@ func test_a_lost_campaign_duel_offers_retry_and_the_map() -> void:
 	duel.call("_save_progress")
 	duel.call("_show_results")
 	assert_object(duel.find_child("RetryButton", true, false)).is_not_null()
-	assert_object(duel.find_child("BackToMapButton", true, false)).is_not_null()
+	assert_object(duel.find_child("BackToCampaignButton", true, false)).is_not_null()
 	assert_object(duel.find_child("ContinueButton", true, false)).is_null()
 	assert_bool(CampaignProgress.is_done(CardDatabase.get_stage(&"rg_1"))).is_false()
 	duel.queue_free()
 	await get_tree().process_frame
 
 
-func test_chapter_map_shows_the_stages_and_locks_the_later_ones() -> void:
+func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
-	var map: Control = await _open("res://scenes/screens/chapter_map.tscn")
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	assert_object(map.find_child("Chapter_rheingold", true, false)).is_not_null()
 	assert_str((map.find_child("ChapterProgress", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_PROGRESS").format({"done": 1, "total": 6}))
+	# Das Rheingold has no acts: its four scenes head the stages.
+	for scene: int in [1, 2, 3, 4]:
+		assert_object(map.find_child("Scene_rheingold_0_%d" % scene, true, false)).is_not_null()
+	assert_object(map.find_child("Act_rheingold_*", true, false)).is_null()
 	for stage: CampaignStageData in CardDatabase.chapters()[0].stages:
 		assert_object(map.find_child("Stage_%s" % stage.id, true, false)).is_not_null()
+	assert_str((map.find_child("Stage_rg_1", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_STAGE_DONE"))
+	assert_str((map.find_child("Stage_rg_2", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_NEXT"))
 	map.call("show_stage", CardDatabase.get_stage(&"rg_3"))
 	assert_bool((map.find_child("PlayStageButton", true, false) as Button).disabled).is_true()
 	map.call("show_stage", CardDatabase.get_stage(&"rg_2"))
@@ -184,11 +190,14 @@ func test_chapter_map_shows_the_stages_and_locks_the_later_ones() -> void:
 func test_an_interlude_is_done_once_its_story_is_told() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))
-	var map: Control = await _open("res://scenes/screens/chapter_map.tscn")
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_3")
 	map.call("play_stage", interlude)
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
+	# An Interlude is told full screen.
+	assert_bool(dialogue.fullscreen).is_true()
+	assert_object(dialogue.find_child("DialogueColumn", true, false)).is_not_null()
 	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_MIME_NAME"))
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr(interlude.before[0].text))
 	dialogue.next_line()
@@ -201,12 +210,13 @@ func test_an_interlude_is_done_once_its_story_is_told() -> void:
 	await get_tree().process_frame
 
 
-func test_the_map_tells_what_follows_a_won_duel() -> void:
+func test_the_campaign_tells_what_follows_a_won_duel() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	CampaignProgress.pending_after = &"rg_1"
-	var map: Control = await _open("res://scenes/screens/chapter_map.tscn")
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
+	assert_bool(dialogue.fullscreen).is_false()
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_1_AFTER_1"))
 	assert_str(String(CampaignProgress.pending_after)).is_equal("")
 	map.queue_free()

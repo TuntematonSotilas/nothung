@@ -26,6 +26,9 @@ var _running: int = 0
 ## When the last floating text started at each place (Vector2i of its centre, coarse): the next one
 ## there waits so that two texts at once (the Ring and Wotan's Spear on the same Leader) do not overlap.
 var _float_starts: Dictionary = {}
+## When the last floating text will have faded (seconds, Time.get_ticks_msec() / 1000): the results
+## wait for it, so a Leader killed by a start-of-turn damage shows that damage first.
+var _floats_end: float = 0.0
 
 
 func _ready() -> void:
@@ -40,6 +43,11 @@ func is_instant() -> bool:
 
 func is_busy() -> bool:
 	return _running > 0
+
+
+## Seconds until every floating text (damage, heal, gain) has faded; 0 when none is showing.
+func floats_remaining() -> float:
+	return maxf(0.0, _floats_end - Time.get_ticks_msec() / 1000.0)
 
 
 ## Starts a sequence: input is blocked until the matching end().
@@ -182,6 +190,7 @@ func _rise(box: Control, hold: float) -> void:
 	var start: float = maxf(now, float(_float_starts.get(place, -INF)) + _d(FLOAT_SPACING))
 	_float_starts[place] = start
 	var delay: float = start - now
+	_floats_end = maxf(_floats_end, start + _d(1.0 + hold))
 	var tween: Tween = _tween()
 	if delay > 0.0:
 		box.modulate.a = 0.0

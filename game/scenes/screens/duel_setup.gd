@@ -17,7 +17,7 @@ var rewards: bool = false
 ## The background of the player's play area (a Cosmetics board ID, "" = none): the deck's board.
 var player_board: String = ""
 ## The campaign stage this duel plays, or null (Quick match): its results pay the campaign rewards
-## (CampaignProgress.record_duel()) and leaving goes back to the chapter map.
+## (CampaignProgress.record_duel()) and leaving goes back to the campaign screen.
 var campaign_stage: CampaignStageData
 
 

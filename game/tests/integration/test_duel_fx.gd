@@ -201,3 +201,25 @@ func test_two_floating_texts_at_the_same_place_follow_each_other() -> void:
 	fx.play_damage(Rect2(100, 1200, 300, 200), 2)
 	var texts: Array[Node] = fx.find_children("DamageText", "", true, false)
 	assert_float((texts.back() as Control).modulate.a).is_equal(1.0)
+
+
+func test_results_wait_for_the_damage_that_ended_the_match() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([], 0)
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	var fx: DuelFx = duel.get("_fx") as DuelFx
+	# A start-of-turn damage kills the player's Leader: its floating text is still rising.
+	fx.play_damage((duel.get("_own_leader_label") as Control).get_global_rect(), 2, "Wotan's Spear")
+	assert_float(fx.floats_remaining()).is_greater(0.0)
+	state.phase = GameState.Phase.GAME_OVER
+	state.winner = 1
+	duel.call("_refresh")
+	assert_bool(duel.get("_results_shown")).is_false()
+	assert_object(duel.find_child("ResultHeading", true, false)).is_null()
+	var frames: int = 0
+	while not bool(duel.get("_results_shown")) and frames < 600:
+		await get_tree().process_frame
+		frames += 1
+	assert_bool(duel.get("_results_shown")).is_true()
+	assert_float(fx.floats_remaining()).is_equal(0.0)
+	duel.queue_free()
+	await get_tree().process_frame
