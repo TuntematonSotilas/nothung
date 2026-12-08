@@ -2,9 +2,10 @@ class_name CampaignProgress
 extends RefCounted
 
 ## Campaign progress (docs/functional/05-game-modes.md#campaign), kept in the profile's "campaign"
-## section: {"<chapter_id>": {"done": ["rg_1", …]}}. Stages open in story order, a chapter once the
-## previous one is finished. A duel pays its Rhinegold on the first win; every finished duel gives
-## the XP of a Quick match at the chapter's difficulty (a loss too).
+## section: {"<chapter_id>": {"done": ["rg_1", …], "endings": {"rg_1": ["love_forsworn"]}}}. Stages
+## open in story order, a chapter once the previous one is finished. A duel pays its Rhinegold on the
+## first win; every finished duel gives the XP of a Quick match at the chapter's difficulty (a loss
+## too). An Interlude is done once an ending is found; each ending pays its Rhinegold and XP once.
 
 ## Set when a stage is won, so the campaign screen plays its "after" dialogue when it comes back.
 static var pending_after: StringName = &""
@@ -80,6 +81,36 @@ static func record_duel(stage: CampaignStageData, won: bool) -> Dictionary:
 	return change
 
 
+## The endings of an Interlude found so far (ending IDs, as strings).
+static func endings_found(stage: CampaignStageData) -> Array:
+	var all: Dictionary = _chapter_progress(CardDatabase.chapter_of(stage))
+	if not all.get("endings") is Dictionary:
+		all["endings"] = {}
+	var endings: Dictionary = all["endings"]
+	if not endings.get(String(stage.id)) is Array:
+		endings[String(stage.id)] = []
+	return endings[String(stage.id)]
+
+
+## An Interlude reached an ending: the stage is done; the ending, found the first time, pays its
+## Rhinegold and XP. Returns {"new", "rhinegold", "level" (PlayerLevel.add_xp(), {} when not new)}.
+static func record_ending(stage: CampaignStageData, ending: InterludeEndingData) -> Dictionary:
+	var change: Dictionary = {"new": false, "rhinegold": 0, "level": {}}
+	var found: Array = endings_found(stage)
+	if not found.has(String(ending.id)):
+		found.append(String(ending.id))
+		change["new"] = true
+		if ending.rhinegold > 0:
+			change["rhinegold"] = ending.rhinegold
+			SaveManager.add_rhinegold(ending.rhinegold)
+		if ending.xp > 0:
+			change["level"] = PlayerLevel.add_xp(ending.xp)
+	if not complete(stage):
+		SaveManager.save_profile()
+		SaveManager.profile_changed.emit()
+	return change
+
+
 ## Takes back record_duel().
 static func revert(change: Dictionary) -> void:
 	PlayerLevel.revert(change.get("level", {}))
@@ -113,6 +144,14 @@ static func act_text(act: int) -> String:
 
 
 static func _done(chapter: CampaignChapterData) -> Array:
+	var progress: Dictionary = _chapter_progress(chapter)
+	if not progress.get("done") is Array:
+		progress["done"] = []
+	return progress["done"]
+
+
+## The profile's section for a chapter: {"done": [...], "endings": {stage: [...]}}.
+static func _chapter_progress(chapter: CampaignChapterData) -> Dictionary:
 	var profile: Dictionary = SaveManager.profile
 	if not profile.get("campaign") is Dictionary:
 		profile["campaign"] = {}
@@ -120,7 +159,4 @@ static func _done(chapter: CampaignChapterData) -> Array:
 	var key: String = String(chapter.id) if chapter != null else ""
 	if not campaign.get(key) is Dictionary:
 		campaign[key] = {}
-	var progress: Dictionary = campaign[key]
-	if not progress.get("done") is Array:
-		progress["done"] = []
-	return progress["done"]
+	return campaign[key]

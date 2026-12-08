@@ -1,7 +1,7 @@
 # Progression
 
 > How the player grows their collection and what keeps them playing — all offline.
-> Status: Draft · Last updated: 2026-12-04
+> Status: Draft · Last updated: 2026-12-08
 
 ## Principles
 
@@ -20,7 +20,7 @@
 | Source | Reward |
 |--------|--------|
 | Campaign duel | Rhinegold on the first win (set per stage: 20–50 in the prologue); every finished duel gives the XP of a Quick match at the chapter's difficulty, a loss too ([campaign](05-game-modes.md#campaign)) |
-| Campaign Interlude (each ending, first time) | Rhinegold and XP ([Interludes](05-game-modes.md#interludes-non-combat-stages)) |
+| Campaign Interlude (each ending, first time) | Rhinegold and XP, set per ending (prologue: 20 + 20 for the canon ending, 15 + 15 for the others — [Interludes](05-game-modes.md#interludes-non-combat-stages)) |
 | Campaign chapter finished, campaign boss defeated | An achievement each ([achievements](#achievements)) |
 | Quick match win | Rhinegold: 10 (Easy) / 20 (Normal) / 40 (Hard); nothing for a loss, a draw or leaving |
 | Achievements | Rhinegold and 25 XP (cosmetics later: card backs, frames…) |

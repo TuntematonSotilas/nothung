@@ -3,7 +3,8 @@ extends Control
 ## Campaign (docs/functional/05-game-modes.md#campaign): one scrolling list of every chapter — the
 ## opera's name and progress, its acts (Das Rheingold: its scenes) and one row per stage. Done stages
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
-## A tap on a row shows the stage and Play: its dialogue (full screen for an Interlude), then the duel.
+## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
+## Interlude plays with its choices (InterludePlayer) up to one of its endings.
 ## Coming back from a won duel plays its "after" dialogue (CampaignProgress.pending_after).
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
@@ -81,7 +82,7 @@ func _scroll_to(row: Control) -> void:
 		_scroll.ensure_control_visible(row)
 
 
-## The opera's name, "2 / 6 stages" on the right; a chapter not open yet is greyed and says why.
+## The opera's name, "2 / 9 stages" on the right; a chapter not open yet is greyed and says why.
 func _chapter_heading(chapter: CampaignChapterData, open: bool) -> VBoxContainer:
 	var block := VBoxContainer.new()
 	block.name = "Chapter_%s" % chapter.id
@@ -179,7 +180,13 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	state.name = "StageState"
 	state.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if done:
+	if done and not stage.is_duel():
+		state.text = tr("UI_CAMPAIGN_ENDINGS_FOUND").format({
+			"found": CampaignProgress.endings_found(stage).size(),
+			"total": stage.endings.size(),
+		})
+		state.add_theme_color_override("font_color", Palette.ACCENT)
+	elif done:
 		state.text = tr("UI_CAMPAIGN_STAGE_DONE")
 		state.add_theme_color_override("font_color", Palette.ACCENT)
 	elif current:
@@ -233,12 +240,15 @@ func show_stage(stage: CampaignStageData) -> void:
 		difficulty.text = tr("UI_CAMPAIGN_DIFFICULTY").format({"difficulty": tr(DIFFICULTY_KEYS[CardDatabase.chapter_of(stage).difficulty]).capitalize()})
 		content.add_child(difficulty)
 	else:
-		var soon: Label = _centered("UI_CAMPAIGN_INTERLUDE_SOON", 24, Palette.TEXT_MUTED)
-		soon.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		content.add_child(soon)
+		content.add_child(_endings(stage))
 	var reward: Label = _centered("", 26, Palette.ACCENT if not done else Palette.TEXT_MUTED)
 	reward.name = "StageReward"
-	if done:
+	if not stage.is_duel():
+		reward.text = tr("UI_INTERLUDE_ENDINGS").format({
+			"found": CampaignProgress.endings_found(stage).size(),
+			"total": stage.endings.size(),
+		})
+	elif done:
 		reward.text = tr("UI_CAMPAIGN_STAGE_DONE")
 	elif stage.rhinegold > 0:
 		reward.text = tr("UI_CAMPAIGN_FIRST_WIN").format({"amount": stage.rhinegold})
@@ -259,20 +269,23 @@ func show_stage(stage: CampaignStageData) -> void:
 	content.add_child(close)
 
 
-## Plays the stage: its introduction, full screen, then the duel; an Interlude (its choices come
-## later) is done once its story is told.
+## Plays the stage: a duel's introduction, full screen, then the duel; an Interlude with its choices,
+## done once one of its endings is reached.
 func play_stage(stage: CampaignStageData) -> void:
 	if not CampaignProgress.is_open(stage):
 		return
 	_close_overlay()
+	if not stage.is_duel():
+		InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
+		return
 	DialogueBox.play(self, stage.before, _start_stage.bind(stage), true)
 
 
+func _on_interlude_done(_ending: StringName, stage: CampaignStageData) -> void:
+	_on_stage_finished(stage)
+
+
 func _start_stage(stage: CampaignStageData) -> void:
-	if not stage.is_duel():
-		CampaignProgress.complete(stage)
-		_on_stage_finished(stage)
-		return
 	DuelSetup.next = CampaignProgress.setup_for(stage)
 	SceneRouter.go_to(DUEL_SCENE, false)
 
@@ -296,6 +309,30 @@ func _close_overlay() -> void:
 	if _overlay != null and is_instance_valid(_overlay):
 		_overlay.queue_free()
 	_overlay = null
+
+
+## An Interlude's endings: the ones found by name ("What if…" when not canon), the others "???";
+## each with its reward.
+func _endings(stage: CampaignStageData) -> VBoxContainer:
+	var found: Array = CampaignProgress.endings_found(stage)
+	var list := VBoxContainer.new()
+	list.name = "Endings"
+	list.add_theme_constant_override("separation", 8)
+	for ending: InterludeEndingData in stage.endings:
+		var known: bool = found.has(String(ending.id))
+		var row: Label = _centered("", 26, Palette.TEXT if known else Palette.TEXT_MUTED)
+		row.name = "Ending_%s" % ending.id
+		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var title: String = tr(ending.name_key()) if known else tr("UI_INTERLUDE_UNKNOWN_ENDING")
+		if known and not ending.canon:
+			title += " (%s)" % tr("UI_INTERLUDE_WHAT_IF")
+		var reward: String = "%s · %s" % [
+			tr("UI_REWARD").format({"amount": ending.rhinegold}),
+			tr("UI_XP_GAINED").format({"amount": ending.xp}),
+		]
+		row.text = "%s — %s" % [title, tr("UI_INTERLUDE_ENDING_FOUND") if known else reward]
+		list.add_child(row)
+	return list
 
 
 ## "Wotan (faction icon) against Fasolt (faction icon)".

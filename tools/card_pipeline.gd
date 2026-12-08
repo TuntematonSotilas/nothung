@@ -60,6 +60,11 @@ const STAGE_HEADER: PackedStringArray = [
 	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold",
 ]
 const DIALOGUE_HEADER: PackedStringArray = ["stage", "when", "speaker", "text"]
+## Interludes: the steps' lines and the hero's replies (same columns), and the endings.
+const INTERLUDE_LINE_HEADER: PackedStringArray = ["stage", "node", "speaker", "text", "next"]
+const INTERLUDE_ENDING_HEADER: PackedStringArray = ["stage", "id", "name", "canon", "rhinegold", "xp"]
+## Where a step or a reply leads to an ending: "end:<ending>".
+const INTERLUDE_END_PREFIX: String = "end:"
 const DIFFICULTIES: Dictionary = {
 	"easy": AIProfile.Difficulty.EASY,
 	"normal": AIProfile.Difficulty.NORMAL,
@@ -327,10 +332,172 @@ func _load_chapter(path: String, speakers: Dictionary) -> void:
 		dialogue.text = "CAMPAIGN_%s_%s_%d" % [stage_id.to_upper(), when.to_upper(), lines.size() + 1]
 		lines.append(dialogue)
 		_translation_entries[dialogue.text] = String(dialogue_row["text"])
+	_load_interludes(path, stages, speakers)
 	_chapters[chapter_id] = chapter
 	var chapter_path: String = "res://data/campaign/chapters/%s.tres" % chapter_id
 	chapter.take_over_path(chapter_path)
 	_resources[chapter_path] = chapter
+
+
+## The Interludes of a chapter: endings, steps (lines) and the hero's replies, then the checks that
+## make every Interlude playable to an ending.
+func _load_interludes(path: String, stages: Dictionary, speakers: Dictionary) -> void:
+	for row: Dictionary in _read_table(path, INTERLUDE_ENDING_HEADER, "Interlude endings", true):
+		var line: int = int(row["line"])
+		var stage: CampaignStageData = _interlude_of(row, stages)
+		var ending_id: String = String(row["id"])
+		if stage == null or not _valid_id(ending_id) or String(row["name"]).strip_edges().is_empty() \
+				or not String(row["canon"]) in ["yes", "no"]:
+			_error(path, line, "An ending needs an Interlude of this chapter, a valid id, a name and canon yes / no.")
+			continue
+		if stage.ending(StringName(ending_id)) != null:
+			_error(path, line, "Duplicate ending id: %s" % ending_id)
+			continue
+		var ending := InterludeEndingData.new()
+		ending.id = StringName(ending_id)
+		ending.stage = stage.id
+		ending.canon = String(row["canon"]) == "yes"
+		ending.rhinegold = _required_int(row, "rhinegold", 0, 999, path, line)
+		ending.xp = _required_int(row, "xp", 0, 999, path, line)
+		stage.endings.append(ending)
+		_translation_entries[ending.name_key()] = String(row["name"])
+	# Where each step and reply leads, resolved once every step is known: [owner, target, line].
+	var links: Array = []
+	var node_lines: Dictionary = {}
+	for row: Dictionary in _read_table(path, INTERLUDE_LINE_HEADER, "Interlude lines", true):
+		var line: int = int(row["line"])
+		var stage: CampaignStageData = _interlude_of(row, stages)
+		var node_id: String = String(row["node"])
+		var speaker_id: String = String(row["speaker"])
+		if stage == null or not _valid_id(node_id) or not speakers.has(speaker_id) or String(row["text"]).strip_edges().is_empty():
+			_error(path, line, "An Interlude line needs an Interlude of this chapter, a valid step, a known speaker and a text.")
+			continue
+		var node: InterludeNodeData = stage.node(StringName(node_id))
+		if node == null:
+			node = InterludeNodeData.new()
+			node.id = StringName(node_id)
+			stage.nodes.append(node)
+			node_lines["%s/%s" % [stage.id, node_id]] = line
+		elif _links_from(links, node):
+			_error(path, line, "A step's next goes on its last line.")
+			continue
+		var dialogue := DialogueLineData.new()
+		dialogue.speaker = StringName(speaker_id)
+		dialogue.faction = speakers[speaker_id]
+		dialogue.text = "CAMPAIGN_%s_%s_%d" % [String(stage.id).to_upper(), node_id.to_upper(), node.lines.size() + 1]
+		node.lines.append(dialogue)
+		_translation_entries[dialogue.text] = String(row["text"])
+		if not String(row["next"]).is_empty():
+			links.append([node, String(row["next"]), line])
+	for row: Dictionary in _read_table(path, INTERLUDE_LINE_HEADER, "Interlude choices", true):
+		var line: int = int(row["line"])
+		var stage: CampaignStageData = _interlude_of(row, stages)
+		var node: InterludeNodeData = stage.node(StringName(String(row["node"]))) if stage != null else null
+		var speaker_id: String = String(row["speaker"])
+		if node == null or not speakers.has(speaker_id) or String(row["text"]).strip_edges().is_empty() \
+				or String(row["next"]).is_empty():
+			_error(path, line, "A reply needs a step with lines, a known speaker, a text and a next.")
+			continue
+		var choice := InterludeChoiceData.new()
+		choice.speaker = StringName(speaker_id)
+		choice.faction = speakers[speaker_id]
+		choice.text = "CAMPAIGN_%s_%s_CHOICE_%d" % [String(stage.id).to_upper(), String(node.id).to_upper(), node.choices.size() + 1]
+		node.choices.append(choice)
+		_translation_entries[choice.text] = String(row["text"])
+		links.append([choice, String(row["next"]), line])
+	var stage_of: Dictionary = {}
+	for stage: CampaignStageData in stages.values():
+		for node: InterludeNodeData in stage.nodes:
+			stage_of[node] = stage
+			for choice: InterludeChoiceData in node.choices:
+				stage_of[choice] = stage
+	for link: Array in links:
+		var stage: CampaignStageData = stage_of[link[0]]
+		var target: String = link[1]
+		if target.begins_with(INTERLUDE_END_PREFIX):
+			var ending_id: StringName = StringName(target.trim_prefix(INTERLUDE_END_PREFIX))
+			if stage.ending(ending_id) == null:
+				_error(path, link[2], "Unknown ending: %s" % ending_id)
+				continue
+			link[0].ending = ending_id
+		elif stage.node(StringName(target)) != null:
+			link[0].next = StringName(target)
+		else:
+			_error(path, link[2], "Unknown step: %s" % target)
+	for stage: CampaignStageData in stages.values():
+		if stage.is_duel():
+			if not stage.nodes.is_empty() or not stage.endings.is_empty():
+				_error(path, 0, "Only an Interlude has steps and endings: %s" % stage.id)
+			continue
+		_check_interlude(stage, path, node_lines)
+
+
+func _interlude_of(row: Dictionary, stages: Dictionary) -> CampaignStageData:
+	var stage: CampaignStageData = stages.get(String(row["stage"]), null)
+	return stage if stage != null and not stage.is_duel() else null
+
+
+func _links_from(links: Array, owner: Object) -> bool:
+	for link: Array in links:
+		if link[0] == owner:
+			return true
+	return false
+
+
+## Every step either offers 2–3 replies or goes on (to a step or an ending); every step and ending
+## can be reached from the first step; every step leads to an ending.
+func _check_interlude(stage: CampaignStageData, path: String, node_lines: Dictionary) -> void:
+	if stage.nodes.is_empty() or stage.endings.size() < 2 or stage.endings.size() > 3:
+		_error(path, 0, "Interlude %s needs steps and 2–3 endings." % stage.id)
+		return
+	if not stage.before.is_empty() or not stage.after.is_empty():
+		_error(path, 0, "Interlude %s tells its story in its steps, not in Dialogues." % stage.id)
+	for node: InterludeNodeData in stage.nodes:
+		var line: int = node_lines.get("%s/%s" % [stage.id, node.id], 0)
+		var goes_on: int = int(not String(node.next).is_empty()) + int(not String(node.ending).is_empty())
+		if node.choices.is_empty() and goes_on != 1:
+			_error(path, line, "Step %s needs a next (a step or end:<ending>) or 2–3 replies." % node.id)
+		elif not node.choices.is_empty() and (goes_on != 0 or node.choices.size() < 2 or node.choices.size() > 3):
+			_error(path, line, "Step %s needs 2–3 replies and no next." % node.id)
+	var reached: Dictionary = {}
+	var endings_reached: Dictionary = {}
+	var queue: Array[InterludeNodeData] = [stage.nodes[0]]
+	while not queue.is_empty():
+		var node: InterludeNodeData = queue.pop_back()
+		if reached.has(node.id):
+			continue
+		reached[node.id] = true
+		var targets: Array = [[node.next, node.ending]]
+		for choice: InterludeChoiceData in node.choices:
+			targets.append([choice.next, choice.ending])
+		for target: Array in targets:
+			if not String(target[1]).is_empty():
+				endings_reached[target[1]] = true
+			elif not String(target[0]).is_empty() and stage.node(target[0]) != null:
+				queue.append(stage.node(target[0]))
+	for node: InterludeNodeData in stage.nodes:
+		if not reached.has(node.id):
+			_error(path, node_lines.get("%s/%s" % [stage.id, node.id], 0), "Step %s cannot be reached." % node.id)
+	for ending: InterludeEndingData in stage.endings:
+		if not endings_reached.has(ending.id):
+			_error(path, 0, "Ending %s of %s cannot be reached." % [ending.id, stage.id])
+	# Steps that lead to an ending, grown backwards until stable.
+	var ends: Dictionary = {}
+	var grew: bool = true
+	while grew:
+		grew = false
+		for node: InterludeNodeData in stage.nodes:
+			if ends.has(node.id):
+				continue
+			var leads: bool = not String(node.ending).is_empty() or ends.has(node.next)
+			for choice: InterludeChoiceData in node.choices:
+				leads = leads or not String(choice.ending).is_empty() or ends.has(choice.next)
+			if leads:
+				ends[node.id] = true
+				grew = true
+	for node: InterludeNodeData in stage.nodes:
+		if not ends.has(node.id):
+			_error(path, node_lines.get("%s/%s" % [stage.id, node.id], 0), "Step %s never leads to an ending." % node.id)
 
 
 func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:

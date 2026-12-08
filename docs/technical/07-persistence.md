@@ -30,7 +30,7 @@ On Android `user://` maps to the app's private internal storage.
   "decks": [
     { "id": "deck_2", "name": "Hoard of Nibelheim", "leader": "alberich", "power": 1, "cards": ["nibelung_miner", "..."] }
   ],
-  "campaign": { "rheingold": { "done": ["rg_1", "rg_2", "rg_3"] } },
+  "campaign": { "rheingold": { "done": ["rg_1", "rg_2", "rg_3"], "endings": { "rg_1": ["love_forsworn"], "rg_3": ["gold_for_freia"] } } },
   "achievements": ["first_victory", "renunciation_of_love"],
   "stats": { "matches": 12, "wins": 7, "hard_wins": 1, "leaders_won": ["wotan", "alberich"], "artifacts_played": 9, "cards_crafted": 2 },
   "xp": 315,
@@ -118,7 +118,7 @@ Because the engine is deterministic, a match is saved as **seed + decks + list o
 3. **Abandon:** delete the file. The match counts neither as a win nor a loss (no reward, no penalty).
 4. **Cannot resume** (`content_hash` differs after an update, unknown card ID, an action is rejected as illegal during replay): delete the file, show a short message ("Your last match can't be resumed after the update"), and keep a copy as `current_match.failed.json` for bug reports (the file is moved, so the message shows once).
 
-An unfinished **Interlude** is lighter: the profile stores the current Interlude ID and step (`campaign.<chapter>.interlude_in_progress`), and the Interlude restarts at that step.
+An unfinished **Interlude** is not saved: it is short, and it restarts from its first step. An ending is saved as soon as it is reached (`campaign.<chapter>.endings`, with its reward, by `CampaignProgress.record_ending()`).
 
 ## Backup
 

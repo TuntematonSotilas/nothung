@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 
 ## Campaign: data from campaign/*.md, progress (stages in order, rewards on the first win, undo),
-## the campaign list, dialogues and campaign duels.
+## the campaign list, dialogues, Interludes (choices, endings) and campaign duels.
 
 var _saved: Dictionary = {}
 
@@ -47,17 +47,47 @@ func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:
 		scenes.append(stage.scene)
 		kinds.append(stage.kind)
 		assert_str(tr(stage.name_key())).is_not_equal(stage.name_key())
-		assert_bool(stage.before.is_empty()).is_false()
-	assert_array(scenes).is_equal([1, 2, 3, 3, 4, 4])
-	assert_int(kinds[0]).is_equal(CampaignStageData.Kind.TUTORIAL)
-	assert_int(kinds[2]).is_equal(CampaignStageData.Kind.INTERLUDE)
-	assert_int(kinds[3]).is_equal(CampaignStageData.Kind.BOSS)
+		# A duel is introduced by its dialogue; an Interlude tells its story in its steps.
+		assert_bool(stage.before.is_empty()).is_equal(not stage.is_duel())
+	assert_array(scenes).is_equal([1, 1, 2, 2, 3, 3, 4, 4, 4])
+	# An Interlude opens each scene.
+	for index: int in [0, 2, 4, 6]:
+		assert_int(kinds[index]).is_equal(CampaignStageData.Kind.INTERLUDE)
+	assert_int(kinds[1]).is_equal(CampaignStageData.Kind.TUTORIAL)
+	assert_int(kinds[5]).is_equal(CampaignStageData.Kind.BOSS)
 	# The tutorial: Alberich against the Rhinemaidens, led by Woglinde.
-	var tutorial: CampaignStageData = prologue.stages[0]
+	var tutorial: CampaignStageData = prologue.stages[1]
 	assert_str(String(tutorial.player_deck.leader.id)).is_equal("alberich")
 	assert_str(String(tutorial.opponent_deck.leader.id)).is_equal("woglinde")
-	assert_str(String(tutorial.before[0].speaker)).is_equal("woglinde")
-	assert_str(String(tutorial.before[0].faction)).is_equal("neutral")
+	assert_str(String(tutorial.before[0].speaker)).is_equal("alberich")
+	assert_str(String(tutorial.before[0].faction)).is_equal("nibelungs")
+
+
+func test_every_interlude_offers_choices_that_lead_to_its_endings() -> void:
+	for stage: CampaignStageData in CardDatabase.chapters()[0].stages:
+		if stage.is_duel():
+			assert_bool(stage.nodes.is_empty()).is_true()
+			continue
+		assert_int(stage.endings.size()).is_between(2, 3)
+		var canon: int = 0
+		for ending: InterludeEndingData in stage.endings:
+			canon += int(ending.canon)
+			assert_int(ending.rhinegold).is_greater(0)
+			assert_int(ending.xp).is_greater(0)
+			assert_str(tr(ending.name_key())).is_not_equal(ending.name_key())
+		assert_int(canon).is_equal(1)
+		var choice_points: int = 0
+		for node: InterludeNodeData in stage.nodes:
+			assert_bool(node.lines.is_empty()).is_false()
+			for line: DialogueLineData in node.lines:
+				assert_str(tr(line.text)).is_not_equal(line.text)
+			if not node.choices.is_empty():
+				choice_points += 1
+				assert_int(node.choices.size()).is_between(2, 3)
+				for choice: InterludeChoiceData in node.choices:
+					assert_str(tr(choice.text)).is_not_equal(choice.text)
+					assert_bool(choice.ending != &"" or stage.node(choice.next) != null).is_true()
+		assert_int(choice_points).is_greater_equal(2)
 
 
 func test_campaign_leaders_and_decks_stay_out_of_quick_match_and_nibelheim() -> void:
@@ -99,15 +129,16 @@ func test_scene_names_follow_the_acts() -> void:
 
 
 func test_a_campaign_duel_pays_on_the_first_win_and_undo_takes_it_back() -> void:
-	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
-	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_4")
+	for done: StringName in [&"rg_1", &"rg_2", &"rg_3"]:
+		CampaignProgress.complete(CardDatabase.get_stage(done))
 	var setup: DuelSetup = CampaignProgress.setup_for(stage)
 	assert_object(setup.campaign_stage).is_same(stage)
 	assert_bool(setup.rewards).is_false()
 	assert_int(setup.difficulty).is_equal(AIProfile.Difficulty.EASY)
 	DuelSetup.next = setup
 	var duel: Control = await _open("res://scenes/screens/duel.tscn")
-	assert_str(String(MatchRecord.from_dict(SaveManager.load_match()).campaign_stage)).is_equal("rg_2")
+	assert_str(String(MatchRecord.from_dict(SaveManager.load_match()).campaign_stage)).is_equal("rg_4")
 	var state: GameState = (duel.get("_match") as Match).get_state()
 	state.phase = GameState.Phase.GAME_OVER
 	state.winner = 0
@@ -134,7 +165,7 @@ func test_a_campaign_duel_pays_on_the_first_win_and_undo_takes_it_back() -> void
 
 
 func test_a_replayed_stage_gives_xp_but_no_more_rhinegold() -> void:
-	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
 	var first: Dictionary = CampaignProgress.record_duel(stage, true)
 	assert_int(first["rhinegold"]).is_equal(stage.rhinegold)
 	var again: Dictionary = CampaignProgress.record_duel(stage, true)
@@ -145,8 +176,8 @@ func test_a_replayed_stage_gives_xp_but_no_more_rhinegold() -> void:
 	assert_int(lost["level"]["xp"]).is_equal(PlayerLevel.XP_MATCH)
 
 
-func test_a_lost_campaign_duel_offers_retry_and_the_map() -> void:
-	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_1"))
+func test_a_lost_campaign_duel_offers_retry_and_the_campaign() -> void:
+	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_2"))
 	var duel: Control = await _open("res://scenes/screens/duel.tscn")
 	var state: GameState = (duel.get("_match") as Match).get_state()
 	state.phase = GameState.Phase.GAME_OVER
@@ -156,23 +187,27 @@ func test_a_lost_campaign_duel_offers_retry_and_the_map() -> void:
 	assert_object(duel.find_child("RetryButton", true, false)).is_not_null()
 	assert_object(duel.find_child("BackToCampaignButton", true, false)).is_not_null()
 	assert_object(duel.find_child("ContinueButton", true, false)).is_null()
-	assert_bool(CampaignProgress.is_done(CardDatabase.get_stage(&"rg_1"))).is_false()
+	assert_bool(CampaignProgress.is_done(CardDatabase.get_stage(&"rg_2"))).is_false()
 	duel.queue_free()
 	await get_tree().process_frame
 
 
 func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
-	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	CampaignProgress.record_ending(interlude, interlude.endings[0])
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	assert_object(map.find_child("Chapter_rheingold", true, false)).is_not_null()
-	assert_str((map.find_child("ChapterProgress", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_PROGRESS").format({"done": 1, "total": 6}))
+	assert_str((map.find_child("ChapterProgress", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_PROGRESS").format({"done": 1, "total": 9}))
 	# Das Rheingold has no acts: its four scenes head the stages.
 	for scene: int in [1, 2, 3, 4]:
 		assert_object(map.find_child("Scene_rheingold_0_%d" % scene, true, false)).is_not_null()
 	assert_object(map.find_child("Act_rheingold_*", true, false)).is_null()
 	for stage: CampaignStageData in CardDatabase.chapters()[0].stages:
 		assert_object(map.find_child("Stage_%s" % stage.id, true, false)).is_not_null()
-	assert_str((map.find_child("Stage_rg_1", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_STAGE_DONE"))
+	# A played Interlude shows its endings found.
+	assert_str((map.find_child("Stage_rg_1", true, false).find_child("StageState", true, false) as Label).text).is_equal(
+		tr("UI_CAMPAIGN_ENDINGS_FOUND").format({"found": 1, "total": interlude.endings.size()})
+	)
 	assert_str((map.find_child("Stage_rg_2", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_NEXT"))
 	map.call("show_stage", CardDatabase.get_stage(&"rg_3"))
 	assert_bool((map.find_child("PlayStageButton", true, false) as Button).disabled).is_true()
@@ -187,63 +222,138 @@ func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 	await get_tree().process_frame
 
 
-func test_a_duel_is_introduced_full_screen() -> void:
+func test_an_interlude_panel_lists_the_endings_found_and_missing() -> void:
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	CampaignProgress.record_ending(interlude, interlude.endings[0])
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
-	map.call("play_stage", CardDatabase.get_stage(&"rg_1"))
+	map.call("show_stage", interlude)
+	var found: Label = map.find_child("Ending_%s" % interlude.endings[0].id, true, false) as Label
+	var missing: Label = map.find_child("Ending_%s" % interlude.endings[1].id, true, false) as Label
+	assert_str(found.text).starts_with(tr(interlude.endings[0].name_key()))
+	assert_str(missing.text).starts_with(tr("UI_INTERLUDE_UNKNOWN_ENDING"))
+	assert_str((map.find_child("StageReward", true, false) as Label).text).is_equal(
+		tr("UI_INTERLUDE_ENDINGS").format({"found": 1, "total": interlude.endings.size()})
+	)
+	map.queue_free()
+	await get_tree().process_frame
+
+
+func test_a_duel_is_introduced_full_screen() -> void:
+	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	map.call("play_stage", CardDatabase.get_stage(&"rg_2"))
 	await get_tree().process_frame
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
 	assert_bool(dialogue.fullscreen).is_true()
-	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_1_BEFORE_1"))
+	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_BEFORE_1"))
 	dialogue.queue_free()
 	map.queue_free()
 	await get_tree().process_frame
 
 
-func test_an_interlude_is_done_once_its_story_is_told() -> void:
-	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
-	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))
+func test_an_interlude_plays_the_hero_s_chosen_reply_then_the_next_step() -> void:
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
-	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_3")
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
 	map.call("play_stage", interlude)
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
-	# An Interlude is told full screen.
 	assert_bool(dialogue.fullscreen).is_true()
-	assert_object(dialogue.find_child("DialogueColumn", true, false)).is_not_null()
-	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_MIME_NAME"))
-	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr(interlude.before[0].text))
+	var start: InterludeNodeData = interlude.nodes[0]
+	assert_str(_line(dialogue)).is_equal(tr(start.lines[0].text))
+	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_WOGLINDE_NAME"))
+	# Taps go through the step's lines, then the hero's replies show (taps no longer go on).
+	for index: int in range(1, start.lines.size()):
+		dialogue.next_line()
+		assert_str(_line(dialogue)).is_equal(tr(start.lines[index].text))
 	dialogue.next_line()
-	assert_int(dialogue.line_index()).is_equal(1)
+	assert_bool(dialogue.is_choosing()).is_true()
+	assert_object(dialogue.find_child("ChoiceButton_%d" % (start.choices.size() + 1), true, false)).is_null()
+	dialogue.next_line()
+	assert_bool(dialogue.is_choosing()).is_true()
+	# The chosen reply is said by the hero, then the story goes on to its step.
+	var choice: InterludeChoiceData = start.choices[1]
+	(dialogue.find_child("ChoiceButton_2", true, false) as Button).pressed.emit()
+	assert_bool(dialogue.is_choosing()).is_false()
+	assert_str(_line(dialogue)).is_equal(tr(choice.text))
+	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_ALBERICH_NAME"))
+	dialogue.next_line()
+	assert_str(_line(dialogue)).is_equal(tr(interlude.node(choice.next).lines[0].text))
 	assert_bool(CampaignProgress.is_done(interlude)).is_false()
-	(dialogue.find_child("SkipButton", true, false) as Button).pressed.emit()
+	map.queue_free()
+	await get_tree().process_frame
+
+
+func test_skip_stops_at_the_next_choice_and_an_ending_pays_once() -> void:
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	map.call("play_stage", interlude)
+	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
+	var skip: Button = dialogue.find_child("SkipButton", true, false) as Button
+	skip.pressed.emit()
+	assert_bool(dialogue.is_choosing()).is_true()
+	assert_str(_line(dialogue)).is_equal(tr(interlude.nodes[0].lines[-1].text))
+	# Skip never jumps past a choice.
+	skip.pressed.emit()
+	assert_bool(dialogue.is_choosing()).is_true()
+	# Straight to the gold, then the canon reply: Love forsworn.
+	(dialogue.find_child("ChoiceButton_2", true, false) as Button).pressed.emit()
+	skip.pressed.emit()
+	assert_bool(dialogue.is_choosing()).is_true()
+	(dialogue.find_child("ChoiceButton_1", true, false) as Button).pressed.emit()
+	skip.pressed.emit()
+	await get_tree().process_frame
+	var ending: InterludeEndingData = interlude.ending(&"love_forsworn")
+	var screen: Control = map.find_child("InterludeEnding", true, false) as Control
+	assert_object(screen).is_not_null()
+	assert_str((screen.find_child("EndingName", true, false) as Label).text).is_equal(tr(ending.name_key()))
+	assert_object(screen.find_child("WhatIf", true, false)).is_null()
+	assert_str((screen.find_child("EndingReward", true, false) as Label).text).is_equal("%s · %s" % [
+		tr("UI_REWARD").format({"amount": ending.rhinegold}), tr("UI_XP_GAINED").format({"amount": ending.xp}),
+	])
 	assert_bool(CampaignProgress.is_done(interlude)).is_true()
-	assert_bool(CampaignProgress.is_open(CardDatabase.get_stage(&"rg_4"))).is_true()
+	assert_bool(CampaignProgress.is_open(CardDatabase.get_stage(&"rg_2"))).is_true()
+	assert_int(SaveManager.rhinegold()).is_equal(ending.rhinegold)
+	assert_int(PlayerLevel.total_xp()).is_equal(ending.xp)
+	(screen.find_child("ContinueButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_object(map.find_child("InterludeEnding", true, false)).is_null()
+	# The same ending again: already found, no new reward.
+	var again: Dictionary = CampaignProgress.record_ending(interlude, ending)
+	assert_bool(again["new"]).is_false()
+	assert_int(SaveManager.rhinegold()).is_equal(ending.rhinegold)
+	assert_int(PlayerLevel.total_xp()).is_equal(ending.xp)
+	assert_array(CampaignProgress.endings_found(interlude)).is_equal(["love_forsworn"])
 	map.queue_free()
 	await get_tree().process_frame
 
 
 func test_the_campaign_tells_what_follows_a_won_duel() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
-	CampaignProgress.pending_after = &"rg_1"
+	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))
+	CampaignProgress.pending_after = &"rg_2"
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
 	assert_bool(dialogue.fullscreen).is_false()
-	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_1_AFTER_1"))
+	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_AFTER_1"))
 	assert_str(String(CampaignProgress.pending_after)).is_equal("")
 	map.queue_free()
 	await get_tree().process_frame
 
 
 func test_a_saved_campaign_duel_resumes_as_a_campaign_duel() -> void:
-	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
 	var record: MatchRecord = MatchRecord.create(stage.player_deck, stage.opponent_deck, 7)
 	record.campaign_stage = stage.id
 	var copy: MatchRecord = MatchRecord.from_dict(record.to_dict())
-	assert_str(String(copy.campaign_stage)).is_equal("rg_1")
+	assert_str(String(copy.campaign_stage)).is_equal("rg_2")
 	assert_str(str(record.to_dict()["mode"])).is_equal("campaign")
 	assert_str(String(copy.rebuild_decks(CardDatabase)[1].leader.id)).is_equal("woglinde")
+
+
+func _line(dialogue: DialogueBox) -> String:
+	return (dialogue.find_child("LineText", true, false) as Label).text
 
 
 func _open(scene_path: String) -> Control:

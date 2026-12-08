@@ -44,6 +44,8 @@ Who talks in the dialogues; the portrait is the faction icon until character art
 | mime | Mime | nibelungs |
 | wotan | Wotan | gods |
 | fricka | Fricka | gods |
+| freia | Freia | gods |
+| donner | Donner | gods |
 | loge | Loge | gods |
 | woglinde | Woglinde | neutral |
 | wellgunde | Wellgunde | neutral |
@@ -55,51 +57,189 @@ Who talks in the dialogues; the portrait is the faction icon until character art
 ## Stages
 
 In story order: each opens once the previous one is done. `act` is 0 when the opera has no acts
-(*Das Rheingold* has four scenes). `kind`: tutorial, duel, boss or interlude. `rhinegold` is paid on
-the first win.
+(*Das Rheingold* has four scenes). `kind`: tutorial, duel, boss or interlude. An Interlude opens each
+scene (each act in the operas that have acts). `rhinegold` is paid on the first win of a duel; an
+Interlude pays per ending (Interlude endings).
 
 | id | act | scene | kind | name | player_deck | opponent_deck | rhinegold |
 |----|-----|-------|------|------|-------------|---------------|-----------|
-| rg_1 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 |
-| rg_2 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 |
-| rg_3 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 |
-| rg_4 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 |
-| rg_5 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 |
-| rg_6 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 |
+| rg_1 | 0 | 1 | interlude | The Rhine's Depths | | | 0 |
+| rg_2 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 |
+| rg_3 | 0 | 2 | interlude | The Price of Valhalla | | | 0 |
+| rg_4 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 |
+| rg_5 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 |
+| rg_6 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 |
+| rg_7 | 0 | 4 | interlude | The Giants' Wage | | | 0 |
+| rg_8 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 |
+| rg_9 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 |
 
 ## Dialogues
 
-Lines in order; `when` is before or after the stage (after: only once it is won).
+Lines in order; `when` is before or after the stage (after: only once it is won). Duels only: an
+Interlude tells its story in its steps.
 
 | stage | when | speaker | text |
 |-------|------|---------|------|
-| rg_1 | before | woglinde | Weia! Waga! Wave, you billow, roll to the cradle! |
-| rg_1 | before | alberich | Hey, you nixies! How lovely you are down here… |
-| rg_1 | before | flosshilde | Guard the gold, sisters! Father warned us of such a foe. |
-| rg_1 | before | wellgunde | Only he who forswears the power of love could forge a ring from the gold. |
-| rg_1 | before | alberich | Then hear me, flood: love I curse forever! |
-| rg_1 | after | woglinde | Stop the thief! Save the gold! |
-| rg_1 | after | alberich | Laugh in the dark, you watery brood: the gold is mine. |
-| rg_2 | before | fricka | Wake, Wotan! The castle is finished — and what did you promise the Giants for it? |
-| rg_2 | before | wotan | Freia's hand was only a jest. Loge will find another price. |
-| rg_2 | before | fasolt | We built your hall, stone on stone. Pay what you swore, or your spear's runes mean nothing! |
-| rg_2 | after | loge | Down in Nibelheim, Alberich forges a ring from the Rhine's gold. Its master would rule the world. |
-| rg_2 | after | fafner | Then the gold will be our wage. Freia stays with us until evening. |
-| rg_2 | after | wotan | Come, Loge. We go down to Nibelheim. |
-| rg_3 | before | mime | Alberich made me forge the Tarnhelm… and now his whip drives us all to dig his hoard. |
-| rg_3 | before | loge | Trust us, little smith. We have come to set you free. |
-| rg_4 | before | alberich | Who comes to Nibelheim? Bow before the lord of the Ring! |
-| rg_4 | before | loge | They say you can turn into anything. A giant serpent — but a toad, surely not? |
-| rg_4 | before | alberich | Nothing easier. Watch! |
-| rg_4 | after | wotan | Bind him, Loge! The toad is ours. |
-| rg_4 | after | alberich | Free me, and I will pay. My hoard for my life! |
-| rg_5 | before | alberich | Since a curse gave me the Ring, a curse be on it! Whoever has it, care consumes him; whoever lacks it, envy gnaws him! |
-| rg_5 | before | fafner | The hoard hides Freia — but I still see her eye through a crack. The Ring on your finger must fill it! |
-| rg_5 | before | wotan | Ask what you will — the Ring I keep! |
-| rg_5 | after | erda | Yield, Wotan, yield! Flee the curse of the Ring. |
-| rg_5 | after | wotan | Take it, then — and give Freia back. |
-| rg_6 | before | fasolt | Stop, greedy one! The Ring is mine: I gave up Freia for it. |
-| rg_6 | before | fafner | Hold it tight, you fool, so it doesn't fall! |
-| rg_6 | after | wotan | Fearsome, I find, is the power of the curse. |
-| rg_6 | after | loge | To Valhalla, then! Though I am tempted to burn them all. |
-| rg_6 | after | woglinde | Rhinegold! Pure gold! Give us back our gold! |
+| rg_2 | before | alberich | Then hear me, flood: love I curse forever! |
+| rg_2 | before | woglinde | Save yourselves! He has gone mad! |
+| rg_2 | before | flosshilde | Guard the gold, sisters! Father warned us of such a foe. |
+| rg_2 | after | woglinde | Stop the thief! Save the gold! |
+| rg_2 | after | alberich | Laugh in the dark, you watery brood: the gold is mine. |
+| rg_4 | before | fasolt | Enough talk! Freia comes with us, as was sworn! |
+| rg_4 | before | wotan | Not while my spear stands, Giant! |
+| rg_4 | after | fafner | Then bring us the Nibelung's gold by evening, or Freia stays ours. |
+| rg_4 | after | freia | Help me, Wotan! Sisters, help! |
+| rg_4 | after | wotan | Come, Loge. We go down to Nibelheim. |
+| rg_6 | before | alberich | You think a toad is easy prey? The Ring still serves me! |
+| rg_6 | before | loge | Quickly, Wotan, before he slips away! |
+| rg_6 | after | wotan | Bind him, Loge! The toad is ours. |
+| rg_6 | after | alberich | Free me, and I will pay. My hoard for my life! |
+| rg_8 | before | fafner | The Ring, Wotan, or Freia stays with us forever! |
+| rg_8 | before | wotan | Then come and take it from my hand! |
+| rg_8 | after | erda | Yield, Wotan, yield! Flee the curse of the Ring. |
+| rg_8 | after | erda | All that is, ends. A dark day dawns for the gods: shun the Ring! |
+| rg_8 | after | wotan | Take it, then — and give Freia back. |
+| rg_9 | before | fasolt | Stop, greedy one! The Ring is mine: I gave up Freia for it. |
+| rg_9 | before | fafner | Hold it tight, you fool, so it doesn't fall! |
+| rg_9 | after | wotan | Fearsome, I find, is the power of the curse. |
+| rg_9 | after | loge | To Valhalla, then! Though I am tempted to burn them all. |
+| rg_9 | after | woglinde | Rhinegold! Pure gold! Give us back our gold! |
+
+## Interlude endings
+
+Each ending found the first time pays its Rhinegold and XP. `canon` no: a "What if…" that never
+changes the story that follows.
+
+| stage | id | name | canon | rhinegold | xp |
+|-------|----|------|-------|-----------|----|
+| rg_1 | love_forsworn | Love Forsworn | yes | 20 | 20 |
+| rg_1 | heart_kept | A Heart Kept | no | 15 | 15 |
+| rg_1 | endless_chase | The Endless Chase | no | 15 | 15 |
+| rg_3 | gold_for_freia | Gold for Freia | yes | 20 | 20 |
+| rg_3 | spear_raised | The Spear Raised | no | 15 | 15 |
+| rg_5 | toad_caught | The Toad Caught | yes | 20 | 20 |
+| rg_5 | no_bargain | No Bargain | no | 15 | 15 |
+| rg_7 | ring_withheld | The Ring Withheld | yes | 20 | 20 |
+| rg_7 | ring_given | The Ring Given | no | 15 | 15 |
+| rg_7 | freia_abandoned | Freia Abandoned | no | 15 | 15 |
+
+## Interlude lines
+
+An Interlude's steps (`node`), in order; the first step starts it. `next` (on a step's last line)
+leads to another step or to an ending (`end:<ending>`); empty when the step ends with the hero's
+replies (Interlude choices).
+
+| stage | node | speaker | text | next |
+|-------|------|---------|------|------|
+| rg_1 | start | woglinde | Weia! Waga! Wave, you billow, roll to the cradle! Wagalaweia! | |
+| rg_1 | start | wellgunde | Woglinde, are you keeping watch alone? | |
+| rg_1 | start | flosshilde | Sisters, look! Something is climbing the rocks down there. | |
+| rg_1 | start | alberich | Hey, hey! You nixies! How lovely you are, you dainty brood! | |
+| rg_1 | start | woglinde | A gnome from Nibelheim, all black and bristling. Let us hear what he wants. | |
+| rg_1 | woo | wellgunde | Come up to me, then, dear one — if you can climb. | |
+| rg_1 | woo | alberich | Slippery, slimy rock! I slide, I fall… | |
+| rg_1 | woo | flosshilde | Ha ha! Look how he sneezes and splutters! | |
+| rg_1 | woo | woglinde | Wallala! Catch us if you can! | |
+| rg_1 | chase | alberich | Fire burns in my limbs! If only one of you would stay… | |
+| rg_1 | chase | flosshilde | Your stinging glance, your bristly beard… let me hold you forever! | |
+| rg_1 | chase | flosshilde | Ha ha ha! Did you believe me, you hairy hunchback? | |
+| rg_1 | chase | wellgunde | Swim away, sisters! He will never catch us. | |
+| rg_1 | gold | woglinde | Look, sisters! The waking sun smiles into the deep. | |
+| rg_1 | gold | wellgunde | Through the green billows it greets the sleeping gold. | |
+| rg_1 | gold | alberich | What is it that gleams and glitters up there? | |
+| rg_1 | gold | flosshilde | Don't you know the Rhinegold? Whoever forges a ring from it would win the wealth of the world. | |
+| rg_1 | gold | wellgunde | Only he who forswears the power of love can master the magic to forge it. | |
+| rg_1 | gold | woglinde | So we are safe: all that lives wants to love — and this lustful gnome least of all would give it up! | |
+| rg_1 | forsworn | alberich | Love I cannot win — but by cunning I can win power. | |
+| rg_1 | forsworn | flosshilde | Sisters, beware! He is climbing towards the gold! | end:love_forsworn |
+| rg_1 | kept | alberich | The world's wealth? Keep it, then. I would rather be laughed at than never love. | |
+| rg_1 | kept | woglinde | Then swim with us a while, gnome — the gold will sleep in peace tonight. | end:heart_kept |
+| rg_1 | endless | wellgunde | Then chase us, little gnome, until the Rhine runs dry! | |
+| rg_1 | endless | woglinde | Wagalaweia! The gold sleeps on, and no one remembers it. | end:endless_chase |
+| rg_3 | start | fricka | Wotan, husband, wake up! Wake! | |
+| rg_3 | start | wotan | The eternal work is finished! On the mountain peak stands the fortress of the gods. | |
+| rg_3 | start | fricka | And Freia, my sister, is the price you promised the Giants. Have you forgotten? | |
+| rg_3 | quarrel | fricka | I wanted a home to keep you by my side, not a fortress paid for with my sister! | |
+| rg_3 | quarrel | wotan | To win you as my wife, I gave one of my eyes. Do not reproach me now. | |
+| rg_3 | quarrel | fricka | Power and rule are all you love, Wotan. | giants |
+| rg_3 | trust | fricka | Loge, the cunning one? He has deceived you before. | giants |
+| rg_3 | giants | freia | Help me, sister! Protect me, brother-in-law! The Giant threatens to take me! | |
+| rg_3 | giants | fasolt | Gently you slept while we built the walls. Now pay us: Freia is our wage. | |
+| rg_3 | giants | fafner | Without her golden apples the gods grow old and grey. Give her to us! | |
+| rg_3 | hammer | donner | Here is your wage, Giants: the weight of my hammer! | |
+| rg_3 | hammer | fasolt | Treaty-breaker! Your spear's runes mean nothing if you strike! | |
+| rg_3 | hammer | wotan | Stop, Donner! My spear guards every treaty… even this one. | loge |
+| rg_3 | bargain | fasolt | Another wage? We built you a hall, stone on stone — we want a woman, sweet and gentle! | |
+| rg_3 | bargain | fafner | Let him talk, brother. Without Freia the gods are lost. | loge |
+| rg_3 | loge | loge | At last! I searched the whole world for something worth more than a woman's love. | |
+| rg_3 | loge | loge | In the depths of the Rhine, Alberich has stolen the gold. He forswore love and forged a ring that makes him lord of the world. | |
+| rg_3 | loge | fafner | The Nibelung's gold… I would take it instead of Freia. | |
+| rg_3 | loge | fasolt | Until evening, Freia stays with us as a hostage. Bring the gold by then! | |
+| rg_3 | offered | fafner | Agreed — but Freia comes with us until the gold is ours. | |
+| rg_3 | offered | freia | Wotan! Will you let them take me? | end:gold_for_freia |
+| rg_3 | raised | loge | As you wish, lord of the spear. But the Giants are stronger than your pride. | |
+| rg_3 | raised | fricka | Then fight, husband — and pray your spear holds. | end:spear_raised |
+| rg_5 | start | mime | Ohe! Ohe! Ow! Ow! Let me go! | |
+| rg_5 | start | loge | Nibelheim lies here, Wotan. What is all this wailing, little smith? | |
+| rg_5 | start | mime | My brother Alberich made me forge him a helm… with it he vanishes, and whips us unseen! | |
+| rg_5 | helm | mime | The Tarnhelm: put it on and you are no one — or anyone you wish. | |
+| rg_5 | helm | mime | I wanted to keep it, to escape his rule. But he tore it out of my hands. | |
+| rg_5 | helm | loge | A master of disguise, then. Remember that, Wotan: cunning, not force. | alberich |
+| rg_5 | ring | mime | On his finger, always. With it he drives us all to dig his hoard. | |
+| rg_5 | ring | mime | Once we smiths forged trinkets for our wives. Now we toil for him alone. | |
+| rg_5 | ring | loge | The Ring, then. We will need cunning to take it. | alberich |
+| rg_5 | alberich | alberich | Who comes to Nibelheim? Bow before the lord of the Ring! | |
+| rg_5 | alberich | alberich | Up there you live and laugh and love. With this golden fist I will seize you all! | |
+| rg_5 | alberich | loge | Mighty indeed. But I have heard of a helm that changes your shape. Surely that is just a tale? | |
+| rg_5 | alberich | alberich | A tale? Watch, then! | |
+| rg_5 | alberich | alberich | A giant serpent, coiling and hissing! Are you afraid? | |
+| rg_5 | toad | alberich | Nothing easier. Look at me! | |
+| rg_5 | toad | loge | There, Wotan! Seize the toad! | |
+| rg_5 | toad | alberich | Ohe! Damnation! I am caught! | end:toad_caught |
+| rg_5 | bargain | alberich | Bargain? Nothing in your heaven is worth my Ring! | |
+| rg_5 | bargain | alberich | Go back up to your gods and tell them: their night is coming. | end:no_bargain |
+| rg_7 | start | alberich | Since a curse gave me the Ring, a curse be on it! Whoever has it, care consumes him; whoever lacks it, envy gnaws him! | |
+| rg_7 | start | loge | Did you hear his tender farewell? | |
+| rg_7 | start | fasolt | We bring back Freia. Is the ransom ready? | |
+| rg_7 | start | fafner | Pile up the gold until she is hidden from my sight! | |
+| rg_7 | helm | fafner | The helm too, on top of the pile — or Freia stays with us! | |
+| rg_7 | helm | loge | Let it go, Wotan. It cannot stay with us. | hoard |
+| rg_7 | hoard | fasolt | Freia, the lovely one… must I give her up? | |
+| rg_7 | hoard | fafner | I still see her eye shining through a crack. The Ring on your finger must fill it! | |
+| rg_7 | withheld | fafner | Then we fight for it! | |
+| rg_7 | withheld | fricka | Wotan, the Ring is not worth Freia! | end:ring_withheld |
+| rg_7 | given | fasolt | Freia is free. The Ring is ours. | |
+| rg_7 | given | loge | So quickly? The curse must have whispered to you, Wotan. | end:ring_given |
+| rg_7 | abandoned | freia | Wotan! You would leave me to them? | |
+| rg_7 | abandoned | fricka | Shame on you! The gods will wither without her apples. | end:freia_abandoned |
+
+## Interlude choices
+
+The hero's replies (2–3) after a step's last line; the chosen one is said, then `next` leads to a
+step or an ending.
+
+| stage | node | speaker | text | next |
+|-------|------|---------|------|------|
+| rg_1 | start | alberich | Let me play with you, sweet maidens! I mean no harm. | woo |
+| rg_1 | start | alberich | What is that light up there, gleaming on the rock? | gold |
+| rg_1 | woo | alberich | Laugh, then! But one of you will be mine. | chase |
+| rg_1 | woo | alberich | Keep your games. Tell me what gleams up there instead. | gold |
+| rg_1 | chase | alberich | Enough of love. Show me something worth having. | gold |
+| rg_1 | chase | alberich | I will chase you forever, then! | endless |
+| rg_1 | gold | alberich | Hear me, flood: love I forswear — the gold is mine! | forsworn |
+| rg_1 | gold | alberich | A world without love? No gold is worth that. | kept |
+| rg_3 | start | wotan | Loge will find another price. I trust him. | trust |
+| rg_3 | start | wotan | Did you not want the hall too, to keep me at home? | quarrel |
+| rg_3 | giants | wotan | Ask for another wage. Freia I cannot give. | bargain |
+| rg_3 | giants | wotan | Donner! Drive them off! | hammer |
+| rg_3 | loge | wotan | Giants, hear me: you shall have the Nibelung's gold. | offered |
+| rg_3 | loge | wotan | Leave the gold in the dark. I will defend Freia myself. | raised |
+| rg_5 | start | loge | Tell me about this helm, friend Mime. | helm |
+| rg_5 | start | loge | And the Ring? Where does he keep it? | ring |
+| rg_5 | alberich | loge | Terrifying! But can you also become something small? | toad |
+| rg_5 | alberich | loge | Let us bargain instead: what would you take for the Ring? | bargain |
+| rg_7 | start | wotan | The helm stays with me. Pile the gold, Loge. | helm |
+| rg_7 | start | wotan | Pile the hoard, Loge. Hide her well. | hoard |
+| rg_7 | start | wotan | Keep Freia. Valhalla is worth more than her. | abandoned |
+| rg_7 | hoard | wotan | Ask what you will — the Ring I keep! | withheld |
+| rg_7 | hoard | wotan | Take it. Freia is worth more than any ring. | given |

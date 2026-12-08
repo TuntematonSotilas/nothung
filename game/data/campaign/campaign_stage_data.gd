@@ -19,10 +19,28 @@ enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
 ## Dialogue before the stage, and after it once it is won.
 @export var before: Array[DialogueLineData] = []
 @export var after: Array[DialogueLineData] = []
+## An Interlude's steps (the first one starts it) and endings; empty for a duel.
+@export var nodes: Array[InterludeNodeData] = []
+@export var endings: Array[InterludeEndingData] = []
 
 
 func is_duel() -> bool:
 	return kind != Kind.INTERLUDE
+
+
+## The Interlude step with this id, or null.
+func node(node_id: StringName) -> InterludeNodeData:
+	for step: InterludeNodeData in nodes:
+		if step.id == node_id:
+			return step
+	return null
+
+
+func ending(ending_id: StringName) -> InterludeEndingData:
+	for end: InterludeEndingData in endings:
+		if end.id == ending_id:
+			return end
+	return null
 
 
 ## Translation key of its name.
