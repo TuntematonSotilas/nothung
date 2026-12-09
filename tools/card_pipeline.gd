@@ -57,9 +57,9 @@ const ART_DIRECTORY: String = "res://assets/art/cards"
 const CHAPTER_HEADER: PackedStringArray = ["id", "order", "name", "difficulty"]
 const SPEAKER_HEADER: PackedStringArray = ["id", "name", "faction"]
 const STAGE_HEADER: PackedStringArray = [
-	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold",
+	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold", "backdrop",
 ]
-const DIALOGUE_HEADER: PackedStringArray = ["stage", "when", "speaker", "text"]
+const DIALOGUE_HEADER: PackedStringArray = ["stage", "speaker", "text"]
 ## Interludes: the steps' lines and the hero's replies (same columns), and the endings.
 const INTERLUDE_LINE_HEADER: PackedStringArray = ["stage", "node", "speaker", "text", "next"]
 const INTERLUDE_ENDING_HEADER: PackedStringArray = ["stage", "id", "name", "canon", "rhinegold", "xp"]
@@ -317,19 +317,18 @@ func _load_chapter(path: String, speakers: Dictionary) -> void:
 		var dialogue_line: int = int(dialogue_row["line"])
 		var stage_id: String = String(dialogue_row["stage"])
 		var speaker_id: String = String(dialogue_row["speaker"])
-		var when: String = String(dialogue_row["when"])
-		if not stages.has(stage_id) or not speakers.has(speaker_id) or not when in ["before", "after"]:
-			_error(path, dialogue_line, "A dialogue line needs a stage of this chapter, a known speaker and before / after.")
+		if not stages.has(stage_id) or not speakers.has(speaker_id):
+			_error(path, dialogue_line, "A dialogue line needs a stage of this chapter and a known speaker.")
 			continue
 		if String(dialogue_row["text"]).strip_edges().is_empty():
 			_error(path, dialogue_line, "A dialogue line needs a text.")
 			continue
 		var stage: CampaignStageData = stages[stage_id]
-		var lines: Array[DialogueLineData] = stage.before if when == "before" else stage.after
+		var lines: Array[DialogueLineData] = stage.before
 		var dialogue := DialogueLineData.new()
 		dialogue.speaker = StringName(speaker_id)
 		dialogue.faction = speakers[speaker_id]
-		dialogue.text = "CAMPAIGN_%s_%s_%d" % [stage_id.to_upper(), when.to_upper(), lines.size() + 1]
+		dialogue.text = "CAMPAIGN_%s_BEFORE_%d" % [stage_id.to_upper(), lines.size() + 1]
 		lines.append(dialogue)
 		_translation_entries[dialogue.text] = String(dialogue_row["text"])
 	_load_interludes(path, stages, speakers)
@@ -450,7 +449,7 @@ func _check_interlude(stage: CampaignStageData, path: String, node_lines: Dictio
 	if stage.nodes.is_empty() or stage.endings.size() < 2 or stage.endings.size() > 3:
 		_error(path, 0, "Interlude %s needs steps and 2–3 endings." % stage.id)
 		return
-	if not stage.before.is_empty() or not stage.after.is_empty():
+	if not stage.before.is_empty():
 		_error(path, 0, "Interlude %s tells its story in its steps, not in Dialogues." % stage.id)
 	for node: InterludeNodeData in stage.nodes:
 		var line: int = node_lines.get("%s/%s" % [stage.id, node.id], 0)
@@ -515,6 +514,10 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 	stage.scene = _required_int(row, "scene", 1, 9, path, line)
 	stage.kind = STAGE_KINDS[String(row["kind"])]
 	stage.rhinegold = _required_int(row, "rhinegold", 0, 9999, path, line)
+	stage.backdrop = String(row["backdrop"])
+	if not stage.backdrop.is_empty() and stage.backdrop_texture() == null:
+		_error(path, line, "Unknown backdrop (assets/art/dialogues/<id>.png): %s" % stage.backdrop)
+		return null
 	var player_id: String = String(row["player_deck"])
 	var opponent_id: String = String(row["opponent_deck"])
 	if stage.kind == CampaignStageData.Kind.INTERLUDE:

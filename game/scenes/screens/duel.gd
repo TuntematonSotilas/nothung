@@ -18,8 +18,8 @@ const ARTIFACT_SLOTS: int = 3
 ## The long-press zoom: the card at this scale (as CardDetail in the menus).
 const ZOOM_CARD_SCALE: float = 2.6
 const ARTIFACT_CARD_SCALE: float = 0.6
-## Pause between the last floating text and the results (seconds at speed 1).
-const RESULTS_PAUSE: float = 0.4
+## Pause before and after the last floating text, before the results (seconds at speed 1).
+const RESULTS_PAUSE: float = 1.0
 const MAIN_MENU_SCENE: String = "res://scenes/screens/main_menu.tscn"
 const CAMPAIGN_SCENE: String = "res://scenes/screens/campaign.tscn"
 
@@ -1467,18 +1467,22 @@ func _find_attack_action(attacker_uid: int, target_uid: int, target_player: int)
 	return null
 
 
-## The results come once the last floating text has faded, then a short pause: the damage that ended
-## the match (a start-of-turn artifact, the Ring's curse…) is seen before them.
+## The results come once the animations and the last floating text are over, then a pause: the
+## damage that ended the match (a start-of-turn artifact, the Ring's curse…) is seen before them. A
+## floating text may start a moment after the match ends, so the pause also comes first.
 func _show_results_after_fx() -> void:
 	if _results_shown or _results_waiting:
 		return
-	var wait: float = _fx.floats_remaining()
-	if wait <= 0.0:
+	if Settings.animation_speed <= 0.0:
 		_show_results()
 		return
 	_results_waiting = true
 	var engine: Match = _match
-	await get_tree().create_timer(wait + RESULTS_PAUSE / maxf(Settings.animation_speed, 0.01)).timeout
+	var pause: float = RESULTS_PAUSE / Settings.animation_speed
+	await get_tree().create_timer(pause).timeout
+	while is_instance_valid(_fx) and (_fx.is_busy() or _fx.floats_remaining() > 0.0):
+		await get_tree().create_timer(maxf(_fx.floats_remaining(), 0.1)).timeout
+	await get_tree().create_timer(pause).timeout
 	_results_waiting = false
 	if engine != _match or _match.get_state().phase != GameState.Phase.GAME_OVER:
 		return
@@ -1879,7 +1883,7 @@ func _show_results() -> void:
 	content.add_child(home)
 
 
-## A campaign duel: Continue (back to the campaign, which tells what follows) after a win; Retry
+## A campaign duel: Continue (back to the campaign) after a win; Retry
 ## and Back to the campaign otherwise (no penalty).
 func _campaign_result_buttons(content: VBoxContainer) -> void:
 	var won: bool = _match.get_state().winner == HUMAN_PLAYER
@@ -1887,10 +1891,7 @@ func _campaign_result_buttons(content: VBoxContainer) -> void:
 		var next: Button = _button("UI_CONTINUE", 250)
 		next.name = "ContinueButton"
 		next.theme_type_variation = &"ButtonPrimary"
-		next.pressed.connect(func() -> void:
-			CampaignProgress.pending_after = _setup.campaign_stage.id
-			_go_to_main_menu()
-		)
+		next.pressed.connect(_go_to_main_menu)
 		content.add_child(next)
 		return
 	var retry: Button = _button("UI_RETRY", 250)

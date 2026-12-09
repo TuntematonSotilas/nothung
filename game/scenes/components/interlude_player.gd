@@ -3,9 +3,9 @@ extends Node
 
 ## Plays an Interlude (docs/functional/05-game-modes.md#interludes-non-combat-stages) in a full-screen
 ## DialogueBox: each step's lines, then the hero's replies to choose from; the chosen reply is said,
-## then the story goes on to its step or ending. Skip jumps to the next choice (never past one), or to
-## the ending. The ending is recorded (CampaignProgress.record_ending()) and shown full screen:
-## its name, "What if…" when it leaves the libretto, its reward (or "Already found"), the endings
+## then the story goes on to its step or ending. Back closes it without an ending (it starts over next
+## time). The ending is recorded (CampaignProgress.record_ending()) and shown full screen:
+## its name, its reward (or "Already found"), the endings
 ## found; Continue calls `done`.
 
 var stage: CampaignStageData
@@ -15,7 +15,6 @@ var _done: Callable
 var _node: InterludeNodeData
 ## After the lines being played: the step's lines (null) or the chosen reply.
 var _reply: InterludeChoiceData
-var _skipping: bool = false
 
 
 ## Plays `stage` over `parent`, then calls `done` once its ending is shown and closed.
@@ -25,34 +24,23 @@ static func play(parent: Control, interlude: CampaignStageData, done: Callable =
 	player.stage = interlude
 	player._parent = parent
 	player._done = done
-	player._box = DialogueBox.open(parent, true)
-	player._box.on_skip = player.skip
+	player._box = DialogueBox.open(parent, interlude)
+	player._box.cancelled.connect(player.queue_free)
 	parent.add_child(player)
 	player._enter(interlude.nodes[0])
 	return player
-
-
-## Skip: through the steps up to the next choice, or to the ending.
-func skip() -> void:
-	if _box.is_choosing():
-		return
-	_skipping = true
-	_box.end_lines()
 
 
 func _enter(node: InterludeNodeData) -> void:
 	_node = node
 	_reply = null
 	_box.play_lines(node.lines, _after_lines)
-	if _skipping:
-		_box.end_lines()
 
 
 func _after_lines() -> void:
 	if _reply != null:
 		_go_to(_reply.next, _reply.ending)
 	elif not _node.choices.is_empty():
-		_skipping = false
 		_box.show_choices(_node.choices, _choose)
 	else:
 		_go_to(_node.next, _node.ending)
@@ -72,14 +60,13 @@ func _go_to(next: StringName, ending: StringName) -> void:
 
 
 func _end(ending: InterludeEndingData) -> void:
-	_skipping = false
 	var change: Dictionary = CampaignProgress.record_ending(stage, ending)
 	var screen: Control = _ending_screen(ending, change)
 	_parent.add_child(screen)
 	_box.close()
 
 
-## Full screen: "Ending found", its name, "What if…", the reward, "Endings: 2 / 3", Continue.
+## Full screen: "Ending found", its name, the reward, "Endings: 2 / 3", Continue.
 func _ending_screen(ending: InterludeEndingData, change: Dictionary) -> Control:
 	var screen := ColorRect.new()
 	screen.name = "InterludeEnding"
@@ -110,10 +97,6 @@ func _ending_screen(ending: InterludeEndingData, change: Dictionary) -> Control:
 	title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	title.text = tr(ending.name_key())
 	column.add_child(title)
-	if not ending.canon:
-		var what_if: Label = _centered("UI_INTERLUDE_WHAT_IF", 26, Palette.TEXT_MUTED)
-		what_if.name = "WhatIf"
-		column.add_child(what_if)
 	var reward: Label = _centered("", 30, Palette.ACCENT if change["new"] else Palette.TEXT_MUTED)
 	reward.name = "EndingReward"
 	reward.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED

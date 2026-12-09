@@ -5,7 +5,6 @@ extends Control
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
 ## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
 ## Interlude plays with its choices (InterludePlayer) up to one of its endings.
-## Coming back from a won duel plays its "after" dialogue (CampaignProgress.pending_after).
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
 const KIND_ICONS: Dictionary = {
@@ -41,11 +40,6 @@ func _ready() -> void:
 	_list.add_theme_constant_override("separation", 12)
 	_scroll.add_child(_list)
 	_refresh()
-	if CampaignProgress.pending_after != &"":
-		var stage: CampaignStageData = CardDatabase.get_stage(CampaignProgress.pending_after)
-		CampaignProgress.pending_after = &""
-		if stage != null:
-			DialogueBox.play(self, stage.after, _on_stage_finished.bind(stage))
 
 
 func _refresh() -> void:
@@ -278,7 +272,7 @@ func play_stage(stage: CampaignStageData) -> void:
 	if not stage.is_duel():
 		InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
 		return
-	DialogueBox.play(self, stage.before, _start_stage.bind(stage), true)
+	DialogueBox.play(self, stage.before, _start_stage.bind(stage), stage)
 
 
 func _on_interlude_done(_ending: StringName, stage: CampaignStageData) -> void:
@@ -298,7 +292,16 @@ func _on_stage_finished(stage: CampaignStageData) -> void:
 		MenuUI.toast(self, tr("UI_CAMPAIGN_CHAPTER_DONE").format({"chapter": tr(chapter.name_key())}), "victory")
 
 
+## Back closes, in order: an Interlude's ending (as Continue), a dialogue, the stage panel.
 func handle_back() -> bool:
+	var ending: Node = find_child("InterludeEnding", false, false)
+	if ending != null and not ending.is_queued_for_deletion():
+		(ending.find_child("ContinueButton", true, false) as Button).pressed.emit()
+		return true
+	var box: DialogueBox = find_child("DialogueBox", false, false) as DialogueBox
+	if box != null and not box.is_queued_for_deletion():
+		box.back()
+		return true
 	if _overlay != null and is_instance_valid(_overlay):
 		_close_overlay()
 		return true
@@ -311,7 +314,7 @@ func _close_overlay() -> void:
 	_overlay = null
 
 
-## An Interlude's endings: the ones found by name ("What if…" when not canon), the others "???";
+## An Interlude's endings: the ones found by name, the others "???";
 ## each with its reward.
 func _endings(stage: CampaignStageData) -> VBoxContainer:
 	var found: Array = CampaignProgress.endings_found(stage)
@@ -324,8 +327,6 @@ func _endings(stage: CampaignStageData) -> VBoxContainer:
 		row.name = "Ending_%s" % ending.id
 		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		var title: String = tr(ending.name_key()) if known else tr("UI_INTERLUDE_UNKNOWN_ENDING")
-		if known and not ending.canon:
-			title += " (%s)" % tr("UI_INTERLUDE_WHAT_IF")
 		var reward: String = "%s · %s" % [
 			tr("UI_REWARD").format({"amount": ending.rhinegold}),
 			tr("UI_XP_GAINED").format({"amount": ending.xp}),

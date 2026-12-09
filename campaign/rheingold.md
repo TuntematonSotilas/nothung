@@ -59,56 +59,44 @@ Who talks in the dialogues; the portrait is the faction icon until character art
 In story order: each opens once the previous one is done. `act` is 0 when the opera has no acts
 (*Das Rheingold* has four scenes). `kind`: tutorial, duel, boss or interlude. An Interlude opens each
 scene (each act in the operas that have acts). `rhinegold` is paid on the first win of a duel; an
-Interlude pays per ending (Interlude endings).
+Interlude pays per ending (Interlude endings). `backdrop`: the art behind the stage's dialogues,
+`game/assets/art/dialogues/<backdrop>.png` (empty: a plain background, until it is painted).
 
-| id | act | scene | kind | name | player_deck | opponent_deck | rhinegold |
-|----|-----|-------|------|------|-------------|---------------|-----------|
-| rg_1 | 0 | 1 | interlude | The Rhine's Depths | | | 0 |
-| rg_2 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 |
-| rg_3 | 0 | 2 | interlude | The Price of Valhalla | | | 0 |
-| rg_4 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 |
-| rg_5 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 |
-| rg_6 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 |
-| rg_7 | 0 | 4 | interlude | The Giants' Wage | | | 0 |
-| rg_8 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 |
-| rg_9 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 |
+| id | act | scene | kind | name | player_deck | opponent_deck | rhinegold | backdrop |
+|----|-----|-------|------|------|-------------|---------------|-----------|----------|
+| rg_1 | 0 | 1 | interlude | The Rhine's Depths | | | 0 | |
+| rg_2 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 | |
+| rg_3 | 0 | 2 | interlude | The Price of Valhalla | | | 0 | |
+| rg_4 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 | |
+| rg_5 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 | |
+| rg_6 | 0 | 3 | boss | The Lord of the Ring | gods_starter | nibelungs_starter | 50 | |
+| rg_7 | 0 | 4 | interlude | The Giants' Wage | | | 0 | |
+| rg_8 | 0 | 4 | duel | The Ransom | gods_starter | rg_fafner | 30 | |
+| rg_9 | 0 | 4 | duel | Fafner against Fasolt | rg_fafner | rg_fasolt | 40 | |
 
 ## Dialogues
 
-Lines in order; `when` is before or after the stage (after: only once it is won). Duels only: an
-Interlude tells its story in its steps.
+A duel's introduction, lines in order, told before it. Duels only: an Interlude tells its story in
+its steps. Nothing is told after a duel.
 
-| stage | when | speaker | text |
-|-------|------|---------|------|
-| rg_2 | before | alberich | Then hear me, flood: love I curse forever! |
-| rg_2 | before | woglinde | Save yourselves! He has gone mad! |
-| rg_2 | before | flosshilde | Guard the gold, sisters! Father warned us of such a foe. |
-| rg_2 | after | woglinde | Stop the thief! Save the gold! |
-| rg_2 | after | alberich | Laugh in the dark, you watery brood: the gold is mine. |
-| rg_4 | before | fasolt | Enough talk! Freia comes with us, as was sworn! |
-| rg_4 | before | wotan | Not while my spear stands, Giant! |
-| rg_4 | after | fafner | Then bring us the Nibelung's gold by evening, or Freia stays ours. |
-| rg_4 | after | freia | Help me, Wotan! Sisters, help! |
-| rg_4 | after | wotan | Come, Loge. We go down to Nibelheim. |
-| rg_6 | before | alberich | You think a toad is easy prey? The Ring still serves me! |
-| rg_6 | before | loge | Quickly, Wotan, before he slips away! |
-| rg_6 | after | wotan | Bind him, Loge! The toad is ours. |
-| rg_6 | after | alberich | Free me, and I will pay. My hoard for my life! |
-| rg_8 | before | fafner | The Ring, Wotan, or Freia stays with us forever! |
-| rg_8 | before | wotan | Then come and take it from my hand! |
-| rg_8 | after | erda | Yield, Wotan, yield! Flee the curse of the Ring. |
-| rg_8 | after | erda | All that is, ends. A dark day dawns for the gods: shun the Ring! |
-| rg_8 | after | wotan | Take it, then — and give Freia back. |
-| rg_9 | before | fasolt | Stop, greedy one! The Ring is mine: I gave up Freia for it. |
-| rg_9 | before | fafner | Hold it tight, you fool, so it doesn't fall! |
-| rg_9 | after | wotan | Fearsome, I find, is the power of the curse. |
-| rg_9 | after | loge | To Valhalla, then! Though I am tempted to burn them all. |
-| rg_9 | after | woglinde | Rhinegold! Pure gold! Give us back our gold! |
+| stage | speaker | text |
+|-------|---------|------|
+| rg_2 | alberich | Then hear me, flood: love I curse forever! |
+| rg_2 | woglinde | Save yourselves! He has gone mad! |
+| rg_2 | flosshilde | Guard the gold, sisters! Father warned us of such a foe. |
+| rg_4 | fasolt | Enough talk! Freia comes with us, as was sworn! |
+| rg_4 | wotan | Not while my spear stands, Giant! |
+| rg_6 | alberich | You think a toad is easy prey? The Ring still serves me! |
+| rg_6 | loge | Quickly, Wotan, before he slips away! |
+| rg_8 | fafner | The Ring, Wotan, or Freia stays with us forever! |
+| rg_8 | wotan | Then come and take it from my hand! |
+| rg_9 | fasolt | Stop, greedy one! The Ring is mine: I gave up Freia for it. |
+| rg_9 | fafner | Hold it tight, you fool, so it doesn't fall! |
 
 ## Interlude endings
 
-Each ending found the first time pays its Rhinegold and XP. `canon` no: a "What if…" that never
-changes the story that follows.
+Each ending found the first time pays its Rhinegold and XP. `canon` no: it leaves the libretto and
+never changes the story that follows (nothing marks it on screen).
 
 | stage | id | name | canon | rhinegold | xp |
 |-------|----|------|-------|-----------|----|
@@ -149,7 +137,7 @@ replies (Interlude choices).
 | rg_1 | gold | alberich | What is it that gleams and glitters up there? | |
 | rg_1 | gold | flosshilde | Don't you know the Rhinegold? Whoever forges a ring from it would win the wealth of the world. | |
 | rg_1 | gold | wellgunde | Only he who forswears the power of love can master the magic to forge it. | |
-| rg_1 | gold | woglinde | So we are safe: all that lives wants to love — and this lustful gnome least of all would give it up! | |
+| rg_1 | gold | woglinde | So we are safe: all that lives wants to love — and this lovesick gnome least of all would give it up! | |
 | rg_1 | forsworn | alberich | Love I cannot win — but by cunning I can win power. | |
 | rg_1 | forsworn | flosshilde | Sisters, beware! He is climbing towards the gold! | end:love_forsworn |
 | rg_1 | kept | alberich | The world's wealth? Keep it, then. I would rather be laughed at than never love. | |
@@ -220,9 +208,9 @@ step or an ending.
 
 | stage | node | speaker | text | next |
 |-------|------|---------|------|------|
-| rg_1 | start | alberich | Let me play with you, sweet maidens! I mean no harm. | woo |
+| rg_1 | start | alberich | Wait for me, fair maidens! I only want to be your friend. | woo |
 | rg_1 | start | alberich | What is that light up there, gleaming on the rock? | gold |
-| rg_1 | woo | alberich | Laugh, then! But one of you will be mine. | chase |
+| rg_1 | woo | alberich | Laugh, then! I won't give up so easily. | chase |
 | rg_1 | woo | alberich | Keep your games. Tell me what gleams up there instead. | gold |
 | rg_1 | chase | alberich | Enough of love. Show me something worth having. | gold |
 | rg_1 | chase | alberich | I will chase you forever, then! | endless |

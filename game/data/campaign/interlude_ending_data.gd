@@ -2,8 +2,8 @@ class_name InterludeEndingData
 extends Resource
 
 ## An ending of an Interlude (docs/functional/05-game-modes.md#interludes-non-combat-stages): found
-## the first time, it pays its Rhinegold and XP. A non-canon ending is a "What if…" that never changes
-## the story that follows. Source: campaign/<chapter>.md.
+## the first time, it pays its Rhinegold and XP. A non-canon ending never changes the story that
+## follows (nothing marks it on screen). Source: campaign/<chapter>.md.
 
 @export var id: StringName
 ## Follows the libretto.

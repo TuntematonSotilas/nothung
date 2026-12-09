@@ -7,9 +7,6 @@ extends RefCounted
 ## first win; every finished duel gives the XP of a Quick match at the chapter's difficulty (a loss
 ## too). An Interlude is done once an ending is found; each ending pays its Rhinegold and XP once.
 
-## Set when a stage is won, so the campaign screen plays its "after" dialogue when it comes back.
-static var pending_after: StringName = &""
-
 
 static func is_done(stage: CampaignStageData) -> bool:
 	return _done(CardDatabase.chapter_of(stage)).has(String(stage.id))

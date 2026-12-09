@@ -1,22 +1,21 @@
 class_name DialogueBox
 extends Control
 
-## A campaign dialogue (docs/functional/05-game-modes.md#campaign) over the current screen: the
-## speaker's portrait (the faction icon framed in the faction colour, until character art exists),
-## name and line — full screen (a stage's introduction, an Interlude), or in a box at the bottom
-## (after a won duel). A tap shows the next line; Skip jumps to the end. An Interlude
-## (InterludePlayer) drives it step by step: play_lines() chains the lines of each step,
-## show_choices() offers the hero's replies.
+## A campaign dialogue (docs/functional/05-game-modes.md#campaign), full screen, told like a visual
+## novel: the stage's backdrop (if painted), a black band across the bottom with the speaker's name
+## and line, and the speaker standing on it — against the left edge for the hero, the right edge for
+## the others (the faction icon framed in the faction colour, until character art exists). A tap
+## shows the next line; Back (top left, or the device's back) closes it. An Interlude (InterludePlayer) drives
+## it step by step: play_lines() chains the lines of each step, show_choices() offers the hero's
+## replies in the band.
 
 signal finished
+## Back closed the dialogue before its end.
+signal cancelled
 
-const PORTRAIT_SIZE: int = 150
-const FULLSCREEN_PORTRAIT_SIZE: int = 360
+## A standing figure: tall, like a visual novel's characters.
+const PORTRAIT_SIZE: Vector2 = Vector2(440, 700)
 
-## Full screen (an Interlude): opaque background, large portrait, the line centred under it.
-var fullscreen: bool = false
-## Called by Skip instead of ending the dialogue (an Interlude stops at its next choice).
-var on_skip: Callable = Callable()
 var _lines: Array[DialogueLineData] = []
 var _index: int = -1
 ## Called once the lines of play_lines() are shown, instead of closing.
@@ -24,20 +23,23 @@ var _lines_done: Callable = Callable()
 ## Driven by an InterludePlayer: no line until play_lines().
 var _manual: bool = false
 var _choosing: bool = false
+## Who stands on the left (the stage's hero; else the first speaker); the others on the right.
+var _hero: StringName = &""
+var _backdrop: Texture2D
+var _left: PanelContainer
+var _right: PanelContainer
 var _hint: Label
 var _choices: VBoxContainer
-var _portrait_frame: PanelContainer
-var _portrait: TextureRect
 var _name: Label
 var _text: Label
 
 
-## Shows `lines` over `parent`, then calls `done` (also when there is no line).
-static func play(parent: Control, lines: Array[DialogueLineData], done: Callable = Callable(), full: bool = false) -> DialogueBox:
+## Shows `lines` over `parent`, then calls `done` (also when there is no line). `stage` gives the
+## backdrop and the hero.
+static func play(parent: Control, lines: Array[DialogueLineData], done: Callable = Callable(), stage: CampaignStageData = null) -> DialogueBox:
 	var box := DialogueBox.new()
-	box.name = "DialogueBox"
 	box._lines = lines
-	box.fullscreen = full
+	box._set_stage(stage)
 	if done.is_valid():
 		box.finished.connect(done)
 	parent.add_child(box)
@@ -45,137 +47,144 @@ static func play(parent: Control, lines: Array[DialogueLineData], done: Callable
 
 
 ## An empty box over `parent`, for play_lines() and show_choices().
-static func open(parent: Control, full: bool = true) -> DialogueBox:
+static func open(parent: Control, stage: CampaignStageData = null) -> DialogueBox:
 	var box := DialogueBox.new()
-	box.name = "DialogueBox"
-	box.fullscreen = full
 	box._manual = true
+	box._set_stage(stage)
 	parent.add_child(box)
 	return box
+
+
+func _set_stage(stage: CampaignStageData) -> void:
+	name = "DialogueBox"
+	if stage == null:
+		return
+	var hero: DialogueLineData = stage.hero()
+	if hero != null:
+		_hero = hero.speaker
+	_backdrop = stage.backdrop_texture()
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var dim := ColorRect.new()
-	dim.color = Palette.BG if fullscreen else Color(Palette.BG, 0.55)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(dim)
+	var background := ColorRect.new()
+	background.color = Palette.BG
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	if _backdrop != null:
+		var backdrop := TextureRect.new()
+		backdrop.name = "Backdrop"
+		backdrop.texture = _backdrop
+		backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(backdrop)
 
-	var skip: Button = MenuUI.button("UI_SKIP", 88, 26)
-	skip.name = "SkipButton"
-	skip.anchor_left = 1.0
-	skip.anchor_right = 1.0
-	skip.offset_left = -MenuUI.SCREEN_MARGIN - 200
-	skip.offset_right = -MenuUI.SCREEN_MARGIN
-	skip.offset_top = MenuUI.SCREEN_MARGIN
-	skip.offset_bottom = MenuUI.SCREEN_MARGIN + 88
-	skip.pressed.connect(_on_skip_pressed)
-	add_child(skip)
-
-	_portrait_frame = PanelContainer.new()
-	_portrait_frame.name = "Portrait"
-	_portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var portrait_size: int = FULLSCREEN_PORTRAIT_SIZE if fullscreen else PORTRAIT_SIZE
-	_portrait_frame.custom_minimum_size = Vector2(portrait_size, portrait_size)
-	_portrait = TextureRect.new()
-	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait_frame.add_child(_portrait)
-	_name = MenuUI.label("", 40 if fullscreen else 32, Palette.ACCENT)
-	_name.name = "SpeakerName"
-	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_text = MenuUI.label("", 34 if fullscreen else 30, Palette.TEXT)
-	_text.name = "LineText"
-	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var hint: Label = MenuUI.label("UI_DIALOGUE_TAP", 20 if not fullscreen else 24, Palette.TEXT_MUTED)
-	hint.name = "TapHint"
-	_hint = hint
-	_choices = VBoxContainer.new()
-	_choices.name = "Choices"
-	_choices.add_theme_constant_override("separation", 16)
-	_choices.visible = false
-	if fullscreen:
-		_build_fullscreen(hint)
-	else:
-		_build_box(hint)
-	if not _manual:
-		next_line()
-
-
-## After a won duel, over the campaign list: a box at the bottom, the portrait on the left of the name and line.
-func _build_box(hint: Label) -> void:
-	var panel := PanelContainer.new()
-	panel.name = "DialoguePanel"
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE, Palette.ACCENT, 3)
-	style.set_content_margin_all(28)
-	panel.add_theme_stylebox_override("panel", style)
-	panel.anchor_left = 0.0
-	panel.anchor_right = 1.0
-	panel.anchor_top = 1.0
-	panel.anchor_bottom = 1.0
-	panel.offset_left = MenuUI.SCREEN_MARGIN
-	panel.offset_right = -MenuUI.SCREEN_MARGIN
-	panel.offset_bottom = -MenuUI.SCREEN_MARGIN - 40
-	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(panel)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 28)
-	panel.add_child(row)
-	_portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	row.add_child(_portrait_frame)
-	var texts := VBoxContainer.new()
-	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texts.add_theme_constant_override("separation", 10)
-	row.add_child(texts)
-	texts.add_child(_name)
-	_text.custom_minimum_size = Vector2(0, 150)
-	texts.add_child(_text)
-	texts.add_child(_choices)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	texts.add_child(hint)
-
-
-## A stage's introduction (before a duel, an Interlude): full screen, the large portrait, the name and the line centred under it, the tap
-## hint at the bottom.
-func _build_fullscreen(hint: Label) -> void:
-	var margin := MarginContainer.new()
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right"]:
-		margin.add_theme_constant_override("margin_" + side, MenuUI.SCREEN_MARGIN + 24)
-	margin.add_theme_constant_override("margin_top", MenuUI.SCREEN_MARGIN + 120)
-	margin.add_theme_constant_override("margin_bottom", MenuUI.SCREEN_MARGIN + 40)
-	add_child(margin)
 	var column := VBoxContainer.new()
-	column.name = "DialogueColumn"
+	column.name = "DialogueScene"
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 28)
-	margin.add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.add_theme_constant_override("separation", 0)
+	add_child(column)
 	var top := Control.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(top)
-	_portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(_portrait_frame)
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(_name)
-	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_text.custom_minimum_size = Vector2(0, 260)
-	column.add_child(_text)
-	column.add_child(_choices)
-	var bottom := Control.new()
-	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(bottom)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(hint)
+	# The speaker stands on the band, against the screen's edge on their side.
+	var stage_row := HBoxContainer.new()
+	stage_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(stage_row)
+	_left = _make_portrait("LeftPortrait")
+	stage_row.add_child(_left)
+	var gap := Control.new()
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stage_row.add_child(gap)
+	_right = _make_portrait("RightPortrait")
+	stage_row.add_child(_right)
+	column.add_child(_build_text_box())
+
+	var back_button: Button = MenuUI.button("UI_BACK", 88, 26)
+	back_button.name = "DialogueBackButton"
+	back_button.offset_left = MenuUI.SCREEN_MARGIN
+	back_button.offset_right = MenuUI.SCREEN_MARGIN + 200
+	back_button.offset_top = MenuUI.SCREEN_MARGIN
+	back_button.offset_bottom = MenuUI.SCREEN_MARGIN + 88
+	back_button.pressed.connect(back)
+	add_child(back_button)
+
+	_left.modulate.a = 0.0
+	_right.modulate.a = 0.0
+	if not _manual:
+		next_line()
+
+
+## The black band across the bottom: the speaker's name, the line (or the hero's replies), the tap hint.
+func _build_text_box() -> PanelContainer:
+	var box := PanelContainer.new()
+	box.name = "TextBox"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color.BLACK
+	style.content_margin_left = MenuUI.SCREEN_MARGIN
+	style.content_margin_right = MenuUI.SCREEN_MARGIN
+	style.content_margin_top = 32
+	style.content_margin_bottom = MenuUI.SCREEN_MARGIN
+	box.add_theme_stylebox_override("panel", style)
+	var content := VBoxContainer.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_theme_constant_override("separation", 14)
+	box.add_child(content)
+	_name = MenuUI.label("", 36, Palette.ACCENT)
+	_name.name = "SpeakerName"
+	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	content.add_child(_name)
+	_text = MenuUI.label("", 32, Palette.TEXT)
+	_text.name = "LineText"
+	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.custom_minimum_size = Vector2(0, 190)
+	content.add_child(_text)
+	_choices = VBoxContainer.new()
+	_choices.name = "Choices"
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_choices.add_theme_constant_override("separation", 14)
+	_choices.visible = false
+	content.add_child(_choices)
+	_hint = MenuUI.label("UI_DIALOGUE_TAP", 22, Palette.TEXT_MUTED)
+	_hint.name = "TapHint"
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	content.add_child(_hint)
+	return box
+
+
+## A portrait frame (styled per speaker by _style_portrait()), its icon as only child.
+static func _make_portrait(node_name: String) -> PanelContainer:
+	var frame := PanelContainer.new()
+	frame.name = node_name
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.custom_minimum_size = PORTRAIT_SIZE
+	frame.size_flags_vertical = Control.SIZE_SHRINK_END
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	frame.add_child(icon)
+	return frame
+
+
+## The speaker's faction icon in a frame of the faction colour.
+static func _style_portrait(frame: PanelContainer, faction: StringName) -> void:
+	var colors: Dictionary = CardPalette.FACTIONS.get(faction, CardPalette.FACTIONS[&"neutral"])
+	var style: StyleBoxFlat = MenuUI._tile_style(Color(Palette.SURFACE, 0.85), colors["frame"], 6)
+	style.set_content_margin_all(70)
+	frame.add_theme_stylebox_override("panel", style)
+	var icon: TextureRect = frame.get_child(0) as TextureRect
+	icon.texture = load("res://ui/icons/faction_%s.svg" % faction) as Texture2D
+	icon.modulate = colors["frame"]
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -202,34 +211,29 @@ func play_lines(lines: Array[DialogueLineData], done: Callable) -> void:
 	_lines = lines
 	_index = -1
 	_lines_done = done
-	_hint.visible = true
 	next_line()
 
 
-## Jumps to the last line of play_lines() and goes on (Skip).
-func end_lines() -> void:
-	if _choosing:
-		return
-	if not _lines.is_empty():
-		_index = _lines.size() - 1
-		_show_line(_lines[_index])
-	_lines_end()
-
-
-## The hero's replies, as buttons under the line; `chosen` gets the index of the one tapped.
+## The hero's replies, as buttons in the band under their name (the hero standing on the left); `chosen` gets the index of the one tapped.
 func show_choices(choices: Array[InterludeChoiceData], chosen: Callable) -> void:
 	_choosing = true
-	_hint.visible = false
 	for child: Node in _choices.get_children():
 		_choices.remove_child(child)
 		child.queue_free()
+	if not choices.is_empty():
+		_speak(choices[0].speaker, choices[0].faction)
+	_text.visible = false
+	_hint.visible = false
 	for index: int in choices.size():
-		var button: Button = MenuUI.button(choices[index].text, 100, 28)
+		var button: Button = MenuUI.button(choices[index].text, 96, 28)
 		button.name = "ChoiceButton_%d" % (index + 1)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.add_theme_stylebox_override("normal", MenuUI._tile_style(Palette.SURFACE, Palette.ACCENT, 3))
-		button.add_theme_stylebox_override("hover", MenuUI._tile_style(Palette.SURFACE_RAISED, Palette.ACCENT, 3))
-		button.add_theme_stylebox_override("pressed", MenuUI._tile_style(Palette.SURFACE_RAISED, Palette.ACCENT, 6))
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		for state: String in ["normal", "hover", "pressed", "focus"]:
+			var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE_RAISED if state != "normal" else Palette.BG, Palette.ACCENT, 6 if state == "pressed" else 2)
+			style.content_margin_left = 28
+			style.content_margin_right = 28
+			button.add_theme_stylebox_override(state, style)
 		button.pressed.connect(_choose.bind(index, chosen))
 		_choices.add_child(button)
 	_choices.visible = true
@@ -262,22 +266,38 @@ func _lines_end() -> void:
 		_finish()
 
 
-func _on_skip_pressed() -> void:
-	if on_skip.is_valid():
-		on_skip.call()
-	else:
-		_finish()
+## Closes the dialogue before its end: `cancelled`, not `finished` (a duel's introduction does not
+## start the duel; an Interlude ends without an ending).
+func back() -> void:
+	if is_queued_for_deletion():
+		return
+	queue_free()
+	cancelled.emit()
 
 
 func _show_line(line: DialogueLineData) -> void:
-	var colors: Dictionary = CardPalette.FACTIONS.get(line.faction, CardPalette.FACTIONS[&"neutral"])
-	var frame: StyleBoxFlat = MenuUI._tile_style(Palette.BG if not fullscreen else Palette.SURFACE, colors["frame"], 6 if fullscreen else 4)
-	frame.set_content_margin_all(60 if fullscreen else 22)
-	_portrait_frame.add_theme_stylebox_override("panel", frame)
-	_portrait.texture = load("res://ui/icons/faction_%s.svg" % line.faction) as Texture2D
-	_portrait.modulate = colors["frame"]
-	_name.text = tr("CAMPAIGN_SPEAKER_%s_NAME" % String(line.speaker).to_upper())
+	_speak(line.speaker, line.faction)
 	_text.text = tr(line.text)
+	_text.visible = true
+	_hint.visible = true
+
+
+## Shows `speaker` alone, on their side (the hero left, the others right), and their name.
+func _speak(speaker: StringName, faction: StringName) -> void:
+	if _hero == &"":
+		_hero = speaker
+	var on_left: bool = speaker == _hero
+	var shown: PanelContainer = _left if on_left else _right
+	_style_portrait(shown, faction)
+	shown.modulate.a = 1.0
+	(_right if on_left else _left).modulate.a = 0.0
+	_name.text = tr("CAMPAIGN_SPEAKER_%s_NAME" % String(speaker).to_upper())
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on_left else HORIZONTAL_ALIGNMENT_RIGHT
+
+
+## The side the current speaker stands on ("left" for the hero).
+func speaker_side() -> String:
+	return "left" if _left.modulate.a > 0.0 else "right"
 
 
 func line_index() -> int:

@@ -21,7 +21,6 @@ func before_test() -> void:
 	SaveManager.reset_profile()
 	Settings.animation_speed = 0.0
 	DuelSetup.next = null
-	CampaignProgress.pending_after = &""
 
 
 func after_test() -> void:
@@ -31,7 +30,6 @@ func after_test() -> void:
 	SaveManager.match_path = _saved["match_path"]
 	SaveManager.profile = _saved["profile"]
 	DuelSetup.next = null
-	CampaignProgress.pending_after = &""
 
 
 func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:
@@ -245,8 +243,12 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	await get_tree().process_frame
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
-	assert_bool(dialogue.fullscreen).is_true()
+	assert_object(dialogue.find_child("TextBox", true, false)).is_not_null()
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_BEFORE_1"))
+	# The hero (the stage's Leader) stands on the left, the one they talk to on the right.
+	assert_str(dialogue.speaker_side()).is_equal("left")
+	dialogue.next_line()
+	assert_str(dialogue.speaker_side()).is_equal("right")
 	dialogue.queue_free()
 	map.queue_free()
 	await get_tree().process_frame
@@ -258,7 +260,7 @@ func test_an_interlude_plays_the_hero_s_chosen_reply_then_the_next_step() -> voi
 	map.call("play_stage", interlude)
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	assert_object(dialogue).is_not_null()
-	assert_bool(dialogue.fullscreen).is_true()
+	assert_object(dialogue.find_child("TextBox", true, false)).is_not_null()
 	var start: InterludeNodeData = interlude.nodes[0]
 	assert_str(_line(dialogue)).is_equal(tr(start.lines[0].text))
 	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_WOGLINDE_NAME"))
@@ -269,6 +271,10 @@ func test_an_interlude_plays_the_hero_s_chosen_reply_then_the_next_step() -> voi
 	dialogue.next_line()
 	assert_bool(dialogue.is_choosing()).is_true()
 	assert_object(dialogue.find_child("ChoiceButton_%d" % (start.choices.size() + 1), true, false)).is_null()
+	# The hero, lit on the left, answers: their name over the replies in the text box.
+	assert_str((dialogue.find_child("SpeakerName", true, false) as Label).text).is_equal(tr("CAMPAIGN_SPEAKER_ALBERICH_NAME"))
+	assert_str(dialogue.speaker_side()).is_equal("left")
+	assert_object(dialogue.find_child("TextBox", true, false).find_child("ChoiceButton_1", true, false)).is_not_null()
 	dialogue.next_line()
 	assert_bool(dialogue.is_choosing()).is_true()
 	# The chosen reply is said by the hero, then the story goes on to its step.
@@ -284,30 +290,48 @@ func test_an_interlude_plays_the_hero_s_chosen_reply_then_the_next_step() -> voi
 	await get_tree().process_frame
 
 
-func test_skip_stops_at_the_next_choice_and_an_ending_pays_once() -> void:
+func test_back_leaves_an_interlude_without_an_ending() -> void:
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
 	map.call("play_stage", interlude)
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
-	var skip: Button = dialogue.find_child("SkipButton", true, false) as Button
-	skip.pressed.emit()
-	assert_bool(dialogue.is_choosing()).is_true()
-	assert_str(_line(dialogue)).is_equal(tr(interlude.nodes[0].lines[-1].text))
-	# Skip never jumps past a choice.
-	skip.pressed.emit()
-	assert_bool(dialogue.is_choosing()).is_true()
+	assert_object(dialogue.find_child("SkipButton", true, false)).is_null()
+	_tap_to_choice(dialogue)
+	(dialogue.find_child("DialogueBackButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_object(map.find_child("DialogueBox", true, false)).is_null()
+	assert_object(map.find_child("InterludePlayer", true, false)).is_null()
+	assert_bool(CampaignProgress.is_done(interlude)).is_false()
+	assert_array(CampaignProgress.endings_found(interlude)).is_empty()
+	# The device's back closes a duel's introduction without starting the duel.
+	CampaignProgress.complete(interlude)
+	map.call("play_stage", CardDatabase.get_stage(&"rg_2"))
+	assert_object(map.find_child("DialogueBox", true, false)).is_not_null()
+	assert_bool(map.call("handle_back")).is_true()
+	await get_tree().process_frame
+	assert_object(map.find_child("DialogueBox", true, false)).is_null()
+	assert_object(DuelSetup.next).is_null()
+	map.queue_free()
+	await get_tree().process_frame
+
+
+func test_an_ending_pays_once_and_completes_the_interlude() -> void:
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	map.call("play_stage", interlude)
+	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	# Straight to the gold, then the canon reply: Love forsworn.
+	_tap_to_choice(dialogue)
 	(dialogue.find_child("ChoiceButton_2", true, false) as Button).pressed.emit()
-	skip.pressed.emit()
-	assert_bool(dialogue.is_choosing()).is_true()
+	_tap_to_choice(dialogue)
 	(dialogue.find_child("ChoiceButton_1", true, false) as Button).pressed.emit()
-	skip.pressed.emit()
+	while is_instance_valid(dialogue) and not dialogue.is_queued_for_deletion():
+		dialogue.next_line()
 	await get_tree().process_frame
 	var ending: InterludeEndingData = interlude.ending(&"love_forsworn")
 	var screen: Control = map.find_child("InterludeEnding", true, false) as Control
 	assert_object(screen).is_not_null()
 	assert_str((screen.find_child("EndingName", true, false) as Label).text).is_equal(tr(ending.name_key()))
-	assert_object(screen.find_child("WhatIf", true, false)).is_null()
 	assert_str((screen.find_child("EndingReward", true, false) as Label).text).is_equal("%s · %s" % [
 		tr("UI_REWARD").format({"amount": ending.rhinegold}), tr("UI_XP_GAINED").format({"amount": ending.xp}),
 	])
@@ -328,16 +352,13 @@ func test_skip_stops_at_the_next_choice_and_an_ending_pays_once() -> void:
 	await get_tree().process_frame
 
 
-func test_the_campaign_tells_what_follows_a_won_duel() -> void:
+func test_nothing_is_told_after_a_won_duel() -> void:
+	for stage: CampaignStageData in CardDatabase.chapters()[0].stages:
+		assert_bool("after" in stage).is_false()
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))
-	CampaignProgress.pending_after = &"rg_2"
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
-	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
-	assert_object(dialogue).is_not_null()
-	assert_bool(dialogue.fullscreen).is_false()
-	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_AFTER_1"))
-	assert_str(String(CampaignProgress.pending_after)).is_equal("")
+	assert_object(map.find_child("DialogueBox", true, false)).is_null()
 	map.queue_free()
 	await get_tree().process_frame
 
@@ -350,6 +371,14 @@ func test_a_saved_campaign_duel_resumes_as_a_campaign_duel() -> void:
 	assert_str(String(copy.campaign_stage)).is_equal("rg_2")
 	assert_str(str(record.to_dict()["mode"])).is_equal("campaign")
 	assert_str(String(copy.rebuild_decks(CardDatabase)[1].leader.id)).is_equal("woglinde")
+
+
+## Taps through the lines up to the hero's replies.
+func _tap_to_choice(dialogue: DialogueBox) -> void:
+	var taps: int = 0
+	while not dialogue.is_choosing() and taps < 50:
+		dialogue.next_line()
+		taps += 1
 
 
 func _line(dialogue: DialogueBox) -> String:

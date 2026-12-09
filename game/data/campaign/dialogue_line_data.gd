@@ -8,5 +8,5 @@ extends Resource
 ## Speaker ID: its name is CAMPAIGN_SPEAKER_<ID>_NAME.
 @export var speaker: StringName
 @export var faction: StringName = &"neutral"
-## Translation key of the line (CAMPAIGN_<STAGE>_BEFORE_<n> / _AFTER_<n>).
+## Translation key of the line (CAMPAIGN_<STAGE>_BEFORE_<n>).
 @export var text: String = ""
