@@ -17,7 +17,7 @@ Usable by every faction (one faction + Neutral per deck). The Rhinemaidens and t
 | hagen | Hagen | unit | gibichung | legendary | 5 | 5 | 4 | | | on_play: damage(selected_unit, 2) | curse | "I have avenged perjury!" — Hagen, Götterdämmerung |
 | fasolt | Fasolt | unit | giant | epic | 6 | 6 | 6 | guard | | | valhalla | |
 | fafner | Fafner | unit | giant | epic | 7 | 7 | 7 | | | on_play: steal_ring() | curse | "I lie here and I possess." — Fafner, Siegfried |
-| rhinegold_lament | Rhinegold! | spell | | common | 2 | | | | | on_play: heal(friendly_leader, 4) | rhinegold | "Rhinegold! Pure gold!" — The Rhinemaidens, Das Rheingold |
+| rhinegold_lament | Rhinemaidens' Lament | spell | | common | 2 | | | | | on_play: heal(friendly_leader, 4) | rhinegold | "Rhinegold! Pure gold!" — The Rhinemaidens, Das Rheingold |
 | giants_wage | The Giants' Wage | spell | | rare | 3 | | | | | on_play: gain_energy(2); on_play: draw(1) | ring | |
 | the_norns | The Norns | spell | | rare | 3 | | | | | on_play: draw(2) | | "Do you know what will come of it?" — The Norns, Götterdämmerung |
 | hagens_call | Hoiho! Hagen's Call | spell | | common | 4 | | | | | on_play: summon(gibichung_vassal); on_play: summon(gibichung_vassal) | | "Hoiho! Hoihohoho!" — Hagen, Götterdämmerung |

@@ -14,7 +14,7 @@
 
 ## Tutorial
 
-- The **first duel of the *Rheingold* prologue** (scene 1, *The theft of the gold*, right after the Interlude *The Rhine's depths*), in Campaign: the player plays **Alberich against the Rhinemaidens** and steals the gold. The Rhinemaidens play a Neutral deck of their own cards (Woglinde, Wellgunde, Flosshilde, *Rhinegold!*).
+- The **first duel of the *Rheingold* prologue** (scene 1, *The theft of the gold*, right after the Interlude *The Rhine's depths*), in Campaign: the player plays **Alberich against the Rhinemaidens** and steals the gold. The Rhinemaidens play a Neutral deck of their own cards (Woglinde, Wellgunde, Flosshilde, *Rhinemaidens' Lament*).
 - **Optional**: nothing opens at the first launch, and nothing waits for it — Quick match, the deck builder and Nibelheim are open from the start. A player who knows the rules can **Skip** it: the stage counts as done and the next one opens.
 - Teaches step by step: playing a unit, Energy, attacking, Leader ability, traits, the Ring.
 - Scripted hands and AI moves (deterministic).
