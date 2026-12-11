@@ -111,6 +111,85 @@ func test_hard_stays_within_its_time_budget_and_plays_legal_actions() -> void:
 		decisions += 1
 
 
+func test_facing_survive_the_enemy_life_weighs_more_near_the_last_turn() -> void:
+	var engine: Match = _main_phase_match(906)
+	var state: GameState = engine.get_state()
+	var profile: AIProfile = AIProfile.preset(AIProfile.Difficulty.NORMAL)
+	var gains: Array[float] = []
+	for turns_taken: int in [-1, 0, 5]:
+		if turns_taken < 0:
+			state.rules = null
+		else:
+			state.rules = MatchRules.new()
+			state.rules.objective = MatchRules.Objective.SURVIVE
+			state.rules.turns = 6
+			state.player(0).turns_taken = turns_taken
+		state.player(0).life = 10
+		var hurt: float = StateEvaluator.evaluate(state, 1, profile)
+		state.player(0).life = 20
+		gains.append(hurt - StateEvaluator.evaluate(state, 1, profile))
+	assert_float(gains[1]).is_greater(gains[0])
+	assert_float(gains[2]).is_greater(gains[1])
+
+
+func test_easy_facing_survive_hits_the_leader_on_the_last_turn() -> void:
+	var engine: Match = _main_phase_match(907)
+	var state: GameState = engine.get_state()
+	var attacker := CardInstance.new(_unit(&"test_attacker", 3, 3), 1, 721)
+	attacker.can_attack = true
+	state.player(1).board.add(attacker)
+	state.player(0).board.add(CardInstance.new(_unit(&"test_small", 2, 2), 0, 722))
+	var before: Dictionary = EasyAI.choose_action(EasyAI.prepare_actions(state, engine.get_legal_actions(1)))
+	assert_int(int(before["target_uid"])).is_equal(722)
+
+	state.rules = MatchRules.new()
+	state.rules.objective = MatchRules.Objective.SURVIVE
+	state.rules.turns = 6
+	state.player(0).turns_taken = 5
+	var selected: Dictionary = EasyAI.choose_action(EasyAI.prepare_actions(state, engine.get_legal_actions(1)))
+	assert_str(String(selected["type"])).is_equal("attack")
+	assert_int(int(selected["target_player"])).is_equal(0)
+
+
+func test_normal_facing_destroy_kills_the_threat_to_its_target() -> void:
+	var picks: Array[Dictionary] = []
+	for with_rules: bool in [false, true]:
+		var engine: Match = _main_phase_match(908)
+		var state: GameState = engine.get_state()
+		var target_data: CardData = _unit(&"test_target", 1, 2)
+		state.player(1).board.add(CardInstance.new(target_data, 1, 731))
+		var attacker := CardInstance.new(_unit(&"test_striker", 4, 1), 1, 732)
+		attacker.can_attack = true
+		state.player(1).board.add(attacker)
+		state.player(0).board.add(CardInstance.new(_unit(&"test_threat", 3, 2), 0, 733))
+		if with_rules:
+			state.rules = MatchRules.new()
+			state.rules.objective = MatchRules.Objective.DESTROY
+			state.rules.target = target_data
+		var profile: AIProfile = AIProfile.preset(AIProfile.Difficulty.NORMAL)
+		profile.noise = 0.0
+		picks.append(AIPlayer.choose(AIPlayer.prepare(engine, 1, profile, 5)))
+	assert_bool(String(picks[0]["type"]) == "attack" and int(picks[0]["target_uid"]) == 733).is_false()
+	assert_str(String(picks[1]["type"])).is_equal("attack")
+	assert_int(int(picks[1]["target_uid"])).is_equal(733)
+
+
+func test_easy_never_trades_away_its_destroy_target() -> void:
+	var engine: Match = _main_phase_match(909)
+	var state: GameState = engine.get_state()
+	var target_data: CardData = _unit(&"test_target", 3, 2)
+	var target := CardInstance.new(target_data, 1, 741)
+	target.can_attack = true
+	state.player(1).board.add(target)
+	state.player(0).board.add(CardInstance.new(_unit(&"test_wall", 3, 3), 0, 742))
+	state.rules = MatchRules.new()
+	state.rules.objective = MatchRules.Objective.DESTROY
+	state.rules.target = target_data
+	for record: Dictionary in EasyAI.prepare_actions(state, engine.get_legal_actions(1)):
+		if String(record["type"]) == "attack" and int(record.get("target_uid", -1)) == 742:
+			assert_float(float(record["ai_score"])).is_less(0.0)
+
+
 func _choose(engine: Match, level: AIProfile.Difficulty) -> Dictionary:
 	var profile: AIProfile = AIProfile.preset(level)
 	profile.max_iterations = 150

@@ -195,7 +195,7 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	return row
 
 
-## The stage's panel: scene, name, kind, the duel (hero against opponent, difficulty) or the
+## The stage's panel: scene, name, kind, the duel (hero against opponent, difficulty, special rules) or the
 ## Interlude, the reward, then Play (greyed while locked) and Close.
 func show_stage(stage: CampaignStageData) -> void:
 	_close_overlay()
@@ -233,6 +233,14 @@ func show_stage(stage: CampaignStageData) -> void:
 		var difficulty: Label = _centered("", 24, Palette.TEXT_MUTED)
 		difficulty.text = tr("UI_CAMPAIGN_DIFFICULTY").format({"difficulty": tr(DIFFICULTY_KEYS[CardDatabase.chapter_of(stage).difficulty]).capitalize()})
 		content.add_child(difficulty)
+		var rules: PackedStringArray = PackedStringArray(CampaignProgress.rule_texts(stage))
+		if not rules.is_empty():
+			var rules_label: Label = _centered("", 26, Palette.TEXT)
+			rules_label.name = "StageRules"
+			rules_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			rules_label.text = "\n".join(rules)
+			content.add_child(rules_label)
 	else:
 		content.add_child(_endings(stage))
 	var reward: Label = _centered("", 26, Palette.ACCENT if not done else Palette.TEXT_MUTED)

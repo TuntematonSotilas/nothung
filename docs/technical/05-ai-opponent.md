@@ -45,7 +45,7 @@ Measured ladder (AI vs AI, Gods and Nibelungs starters, alternating decks and fi
 
 ### Easy — action heuristic
 
-Scores each legal action using own-card value, board trades, lethal attacks, play effects and Ring value; selects the highest score. Effects are scored only when their condition will be met, buffs on enemy units and damage to own units count as losses, Charge on a unit that could not attack is valued as an attack, and faction damage bonuses (Spear-breaker) are counted. *Resurrect* is worth something only when a Valhalla unit waits in the graveyard and the board has room; *destroy the Ring* (`return_ring`) and *take the Ring* only when the opponent holds it (taking never creates it). It plays every useful action and attacks with every ready unit.
+Scores each legal action using own-card value, board trades, lethal attacks, play effects and Ring value; selects the highest score. Effects are scored only when their condition will be met, buffs on enemy units and damage to own units count as losses, Charge on a unit that could not attack is valued as an attack, and faction damage bonuses (Spear-breaker) are counted. *Resurrect* is worth something only when a Valhalla unit waits in the graveyard and the board has room; *destroy the Ring* (`return_ring`) and *take the Ring* only when the opponent holds it (taking never creates it). It plays every useful action and attacks with every ready unit. Campaign objectives: facing *survive*, an attack on the Leader gains `(20 + 6 × damage) × urgency`; facing *destroy*, an attack that loses the target scores −1000 (one that kills it, for the player, +1000) and killing a unit while the target is exposed gains 20.
 
 > **Decision (2026-11-12, playtest):** Easy was too strong for a beginner. As an opponent it now **blunders**: with `AIProfile.blunder_chance` (0.35 for Easy) it plays a random other action (End turn included, Concede never) instead of the best one — except when the best one wins the match (score ≥ 1000). The plain heuristic (`blunder_chance` 0) still serves Hard's playouts and Normal / Hard's opening redraw.
 
@@ -77,7 +77,12 @@ score = own_life_weight   * life_value(my_life)
       + ring_weight       * ring value                                # next bonus − next curse, for the holder
       − 30 if the enemy board can kill me next turn (Guard soaks the smallest attackers, Flying ignores Guard)
       + 10 if my board can kill the enemy next turn
+      + objective value                                           # campaign duels only, see below
 ```
+
+**Campaign objectives** (`state.rules`, always player 0's; scored for player 1, who faces them, and negated for player 0):
+- *Survive* n turns: `− 1.5 × urgency × life_value(enemy_life)`, with `urgency = (player 0's turns taken + 1) / n` (`MatchRules.survive_urgency`, 1 on the last turn) — the enemy Leader's Life weighs up to 2.5 times as much, so the AI races for the kill instead of trading.
+- *Destroy* a unit: the target on the board is worth `12 + 2 × health`, minus 15 while player 0's units could kill it next turn (`StateEvaluator.target_exposed`: Flying always reaches it, other attackers only when no other Guard covers it; hidden, it is safe) — the AI keeps it alive, covers it and kills its threats. Destroying it ends the match, so it already scores −10000.
 
 - `life_value(l) = 2·l`, minus 1.5 per point below 8 (the last points lose the match).
 - Unit value = `1.8 × attack + 1.2 × health` (current stats, relic included) + 2 Guard, + 2 Flying, + 1 Valhalla, + 2 while hidden (Invisible).
@@ -98,7 +103,7 @@ The AI never reads the opponent's hand or either deck order. `prepare()` hands t
 | Aggressive | Enemy Life 1.6, own Life 0.7 |
 | Defensive | Own Life 1.5, board 1.2 |
 
-Campaign bosses (milestone 8) will pick one, e.g.:
+Each campaign duel sets its opponent's personality (`ai` in the stage's special rules, `DuelSetup.personality`, `AIProfile.preset(difficulty, personality)`); Quick match is Balanced. The player's objective (survive, destroy) is weighed by every level ([evaluation](#evaluation-function), [Easy](#easy--action-heuristic)). Later ideas:
 - *Alberich*: prioritises Energy and the Ring (higher `ring_weight`).
 - *Fafner*: defensive, keeps Guard units.
 - *Hagen*: aggressive, targets the strongest enemy unit.

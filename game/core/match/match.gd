@@ -23,10 +23,11 @@ var _resolution_count: int = 0
 
 
 ## Creates a match, shuffles both decks with the supplied seed and deals opening hands.
-## Without decks, creates an empty match for from_state().
-func _init(deck_a: DeckData = null, deck_b: DeckData = null, seed: int = 0) -> void:
+## Without decks, creates an empty match for from_state(). `rules`: a campaign duel's special rules.
+func _init(deck_a: DeckData = null, deck_b: DeckData = null, seed: int = 0, rules: MatchRules = null) -> void:
 	_state = GameState.new()
 	_state.rng.seed = seed
+	_state.rules = rules
 	if deck_a == null and deck_b == null:
 		return
 	if not _valid_deck(deck_a) or not _valid_deck(deck_b):
@@ -38,6 +39,7 @@ func _init(deck_a: DeckData = null, deck_b: DeckData = null, seed: int = 0) -> v
 		_create_player(0, deck_a),
 		_create_player(1, deck_b),
 	]
+	_apply_rules(rules)
 	_state.active_player = _state.rng.randi_range(0, 1)
 	_state.redraw_player = 0
 	for player: PlayerState in _state.players:
@@ -342,6 +344,26 @@ func _create_player(player_id: int, deck_data: DeckData) -> PlayerState:
 	return player
 
 
+## A campaign duel's special rules at the start: Life, Energy, cards in play, the Ring.
+func _apply_rules(rules: MatchRules) -> void:
+	if rules == null:
+		return
+	for player_id: int in 2:
+		var player := _state.player(player_id)
+		if rules.life[player_id] > 0:
+			player.life = rules.life[player_id]
+		player.max_energy = mini(player.max_energy + rules.energy[player_id], MAX_ENERGY - 1)
+		for data: CardData in rules.cards_of(player_id):
+			if data.is_unit():
+				if player.board.size() < MAX_BOARD_SIZE:
+					player.board.add(_new_instance(data, player_id))
+			elif data.type == CardData.Type.ARTIFACT and not data.is_relic():
+				if player.artifacts.size() < MAX_ARTIFACTS:
+					player.artifacts.add(_new_instance(data, player_id))
+	if rules.ring_holder >= 0:
+		_state.ring_holder = rules.ring_holder
+
+
 func _new_instance(data: CardData, owner: int) -> CardInstance:
 	var card := CardInstance.new(data, owner, _state.next_uid)
 	_state.next_uid += 1
@@ -577,6 +599,12 @@ func _end_turn(player_id: int) -> void:
 	if _state.phase == GameState.Phase.GAME_OVER:
 		return
 	_emit(&"turn_ended", player_id)
+	# Survive: player 0 wins once they end their last turn.
+	var rules: MatchRules = _state.rules
+	if rules != null and rules.objective == MatchRules.Objective.SURVIVE and player_id == 0 \
+			and _state.player(0).turns_taken >= rules.turns:
+		_finish_match(0)
+		return
 	_state.active_player = 1 - player_id
 	_begin_turn(_state.active_player)
 
@@ -865,6 +893,10 @@ func _check_deaths() -> void:
 			_state.player(player_id).graveyard.add(unit)
 			_emit(&"unit_destroyed", player_id, unit.uid)
 			_queue_card_trigger(&"on_death", unit, player_id, null)
+			# Destroy: player 0 wins when the enemy unit to destroy dies.
+			var rules: MatchRules = _state.rules
+			if rules != null and rules.is_target(unit):
+				_finish_match(0)
 
 
 func _resurrect(player_id: int, requested_card: CardData) -> void:

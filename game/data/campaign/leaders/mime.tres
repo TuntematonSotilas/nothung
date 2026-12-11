@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="LeaderData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/effect_data.gd" id="1_vg18h"]
+[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="2_iq3vc"]
+[ext_resource type="Script" path="res://data/leaders/leader_power_data.gd" id="3_xcdca"]
+[ext_resource type="Script" path="res://data/leaders/leader_data.gd" id="4_uw1ub"]
+
+[sub_resource type="Resource" id="Resource_2b6f3"]
+script = ExtResource("1_vg18h")
+amount = 1
+
+[sub_resource type="Resource" id="Resource_rxjyj"]
+script = ExtResource("2_iq3vc")
+cost = 2
+effects = Array[ExtResource("1_vg18h")]([SubResource("Resource_2b6f3")])
+
+[resource]
+script = ExtResource("4_uw1ub")
+id = &"mime"
+faction = &"nibelungs"
+ability = SubResource("Resource_rxjyj")

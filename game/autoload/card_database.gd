@@ -60,6 +60,14 @@ func chapters() -> Array[CampaignChapterData]:
 	return result
 
 
+## A campaign chapter by ID, or null.
+func get_chapter(chapter_id: StringName) -> CampaignChapterData:
+	for chapter: CampaignChapterData in _chapters.values():
+		if chapter.id == chapter_id:
+			return chapter
+	return null
+
+
 ## A campaign stage by ID, or null.
 func get_stage(stage_id: StringName) -> CampaignStageData:
 	for chapter: CampaignChapterData in _chapters.values():

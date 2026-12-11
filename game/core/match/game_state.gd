@@ -15,6 +15,8 @@ var next_uid: int = 1
 var ring_holder: int = -1
 var ring_turns_held: int = 0
 var winner: int = -1
+## A campaign duel's special rules (shared, never changed), or null.
+var rules: MatchRules
 
 
 ## Returns a deep copy suitable for deterministic simulations.
@@ -30,6 +32,7 @@ func duplicate_state() -> GameState:
 	copy.ring_holder = ring_holder
 	copy.ring_turns_held = ring_turns_held
 	copy.winner = winner
+	copy.rules = rules
 	for player: PlayerState in players:
 		copy.players.append(player.duplicate_state())
 	return copy

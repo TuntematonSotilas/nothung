@@ -31,6 +31,7 @@ stage can also use a starter deck (`cards/starter_decks.md`).
 | id | leader | cards |
 |----|--------|-------|
 | rg_rhinemaidens | woglinde | wellgunde, wellgunde, flosshilde, flosshilde, woglinde, woglinde, rhinegold_lament, rhinegold_lament, the_rhinegold, the_rhinegold, woodbird, woodbird, hundings_kinsmen, hundings_kinsmen, gibichung_vassal, gibichung_vassal, giants_wage, giants_wage, the_norns, the_norns |
+| rg_alberich | alberich | nibelung_miner, nibelung_miner, mime, mime, hoard_bearers, hoard_bearers, nibelung_host, nibelung_host, smiths_of_nibelheim, smiths_of_nibelheim, renunciation_of_love, renunciation_of_love, nibelung_hoard, alberichs_whip, alberichs_curse, mimes_brew, alberich_toad, tarnhelm, anvils_of_nibelheim, the_rhinegold |
 | rg_fasolt | fasolt | fasolt, fafner, erda, giants_wage, giants_wage, the_rhinegold, the_rhinegold, rhinegold_lament, rhinegold_lament, the_norns, the_norns, woodbird, woodbird, flosshilde, flosshilde, wellgunde, wellgunde, gibichung_vassal, gibichung_vassal, hundings_kinsmen |
 | rg_fafner | fafner | fasolt, fafner, erda, giants_wage, giants_wage, the_rhinegold, the_rhinegold, rhinegold_lament, rhinegold_lament, the_norns, the_norns, woodbird, woodbird, flosshilde, flosshilde, wellgunde, wellgunde, gibichung_vassal, gibichung_vassal, hundings_kinsmen |
 
@@ -65,7 +66,7 @@ Interlude pays per ending (Interlude endings). `backdrop`: the art behind the st
 | id | act | scene | kind | name | player_deck | opponent_deck | rhinegold | backdrop |
 |----|-----|-------|------|------|-------------|---------------|-----------|----------|
 | rg_1 | 0 | 1 | interlude | The Rhine's Depths | | | 0 | |
-| rg_2 | 0 | 1 | tutorial | The Theft of the Gold | nibelungs_starter | rg_rhinemaidens | 20 | |
+| rg_2 | 0 | 1 | tutorial | The Theft of the Gold | rg_alberich | rg_rhinemaidens | 20 | |
 | rg_3 | 0 | 2 | interlude | The Price of Valhalla | | | 0 | |
 | rg_4 | 0 | 2 | duel | On the Heights | gods_starter | rg_fasolt | 30 | |
 | rg_5 | 0 | 3 | interlude | The Nibelheim Hoard | | | 0 | |
@@ -92,6 +93,26 @@ its steps. Nothing is told after a duel.
 | rg_8 | wotan | Then come and take it from my hand! |
 | rg_9 | fasolt | Stop, greedy one! The Ring is mine: I gave up Freia for it. |
 | rg_9 | fafner | Hold it tight, you fool, so it doesn't fall! |
+
+## Special rules
+
+Optional, per duel: `life` / `energy` (a side's starting Life, extra maximum Energy), `card` (a unit
+or an artifact, not a relic, in play at the start; one row per card), `ring` (holds the Ring at the
+start), `survive` (the player also wins at the end of their n-th turn), `destroy` (the player also
+wins by destroying that enemy unit), `ai` (the opponent's personality: balanced, aggressive or
+defensive). `side`: player or opponent.
+
+| stage | rule | side | value |
+|-------|------|------|-------|
+| rg_4 | survive | player | 6 |
+| rg_4 | ai | opponent | aggressive |
+| rg_6 | ring | opponent | |
+| rg_6 | life | opponent | 25 |
+| rg_6 | ai | opponent | aggressive |
+| rg_8 | life | opponent | 30 |
+| rg_8 | ai | opponent | defensive |
+| rg_9 | ring | opponent | |
+| rg_9 | ai | opponent | aggressive |
 
 ## Interlude endings
 

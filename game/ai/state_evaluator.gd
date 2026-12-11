@@ -9,6 +9,12 @@ const WIN_SCORE: float = 10000.0
 const DANGER_LIFE: int = 8
 const LETHAL_THREAT_PENALTY: float = 30.0
 const LETHAL_THREAT_BONUS: float = 10.0
+## Campaign objectives (state.rules, player 0's): facing "survive", the enemy Leader's Life weighs up to
+## this much more on the last turn; facing "destroy", the target on the board is worth this much plus
+## its Health, minus the penalty while the enemy could kill it next turn.
+const SURVIVE_PRESSURE: float = 1.5
+const TARGET_VALUE: float = 12.0
+const TARGET_EXPOSED_PENALTY: float = 15.0
 
 
 static func evaluate(state: GameState, player_id: int, profile: AIProfile) -> float:
@@ -32,6 +38,7 @@ static func evaluate(state: GameState, player_id: int, profile: AIProfile) -> fl
 		score -= LETHAL_THREAT_PENALTY * profile.own_life_weight
 	if _threat(own, enemy) >= enemy.life:
 		score += LETHAL_THREAT_BONUS * profile.enemy_life_weight
+	score += _objective_value(state, player_id)
 	return score
 
 
@@ -80,6 +87,41 @@ static func _ring_value(state: GameState, player_id: int, profile: AIProfile) ->
 	var curse: float = float(mini(state.ring_turns_held + 1, Match.RING_MAX_CURSE)) * 2.0 * profile.own_life_weight
 	var value: float = bonus - curse
 	return value if state.ring_holder == player_id else -value
+
+
+## A campaign objective, scored for player 1 (who faces it) and negated for player 0. Survive: the AI must
+## bring player 0's Life down before their last turn. Destroy: the AI keeps the target alive and covered.
+static func _objective_value(state: GameState, player_id: int) -> float:
+	var rules: MatchRules = state.rules
+	if rules == null:
+		return 0.0
+	var value: float = 0.0
+	match rules.objective:
+		MatchRules.Objective.SURVIVE:
+			value = -_life_value(state.player(0).life) * SURVIVE_PRESSURE * rules.survive_urgency(state)
+		MatchRules.Objective.DESTROY:
+			for unit: CardInstance in state.player(1).board.cards:
+				if rules.is_target(unit):
+					value += TARGET_VALUE + float(maxi(unit.health, 0)) * 2.0
+					if target_exposed(unit, state.player(0), state.player(1)):
+						value -= TARGET_EXPOSED_PENALTY
+	return value if player_id == 1 else -value
+
+
+## Whether the attacker's units could kill `unit` next turn: Flying ignores Guard, other attackers are
+## stopped by another of the defender's Guard units; a hidden unit cannot be attacked.
+static func target_exposed(unit: CardInstance, attacker: PlayerState, defender: PlayerState) -> bool:
+	if unit.is_hidden():
+		return false
+	var guarded: bool = false
+	for other: CardInstance in defender.board.cards:
+		if other != unit and other.has_keyword(&"guard") and not other.is_hidden():
+			guarded = true
+	var damage: int = 0
+	for enemy_unit: CardInstance in attacker.board.cards:
+		if not guarded or enemy_unit.has_keyword(&"flying"):
+			damage += maxi(enemy_unit.attack, 0)
+	return damage >= unit.health
 
 
 ## Damage the attacker's units could deal to the defender's Leader next turn; Guard units soak up attacks.

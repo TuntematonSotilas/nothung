@@ -210,3 +210,47 @@ func test_match_stats_count_the_players_artifacts_and_forget_an_undone_play() ->
 	assert_int(stats.artifacts_played).is_equal(0)
 	stats.before_action(engine, UseLeaderAbilityAction.new(1))
 	assert_int(stats.leader_abilities_used).is_equal(0)
+
+
+func test_campaign_achievements_follow_the_boss_and_the_chapter() -> void:
+	var boss: CampaignStageData = CardDatabase.get_stage(&"rg_6")
+	var chapter: CampaignChapterData = CardDatabase.chapter_of(boss)
+	for stage: CampaignStageData in chapter.stages:
+		if stage == boss:
+			break
+		CampaignProgress.complete(stage)
+	# Beating the boss makes its achievement claimable; undoing the winning play takes it back.
+	var change: Dictionary = CampaignProgress.record_duel(boss, true)
+	assert_array(change["reached"]).contains_exactly(["toad_caught"])
+	assert_bool(Achievements.is_claimable("toad_caught")).is_true()
+	CampaignProgress.revert(change)
+	assert_bool(Achievements.is_reached("toad_caught")).is_false()
+	# Finishing every stage of the prologue: its own achievement.
+	CampaignProgress.record_duel(boss, true)
+	var last: Dictionary = {}
+	for stage: CampaignStageData in chapter.stages:
+		if not CampaignProgress.is_done(stage):
+			last = CampaignProgress.record_duel(stage, true)
+	assert_array(last["reached"]).contains_exactly(["entry_into_valhalla"])
+	assert_int(Achievements.claim("entry_into_valhalla")["reward"]).is_equal(100)
+
+
+func test_every_campaign_achievement_follows_a_boss_or_a_chapter() -> void:
+	var bosses: Array[StringName] = []
+	var chapters: Array[StringName] = []
+	for entry: Dictionary in Achievements.LIST:
+		var stat: String = String(entry["stat"])
+		if stat.begins_with("stage:"):
+			var stage: CampaignStageData = CardDatabase.get_stage(StringName(stat.trim_prefix("stage:")))
+			assert_int(stage.kind).is_equal(CampaignStageData.Kind.BOSS)
+			bosses.append(stage.id)
+		elif stat.begins_with("chapter:"):
+			var chapter: CampaignChapterData = CardDatabase.get_chapter(StringName(stat.trim_prefix("chapter:")))
+			assert_object(chapter).is_not_null()
+			chapters.append(chapter.id)
+	# Every boss and every chapter written so far has one.
+	for chapter: CampaignChapterData in CardDatabase.chapters():
+		assert_array(chapters).contains([chapter.id])
+		for stage: CampaignStageData in chapter.stages:
+			if stage.kind == CampaignStageData.Kind.BOSS:
+				assert_array(bosses).contains([stage.id])

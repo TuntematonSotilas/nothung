@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_y5u25"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="2_265ml"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hunding.tres" id="3_mucf4"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="4_ud8p2"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gunther.tres" id="5_6o3j1"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_call.tres" id="6_iu4et"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_spear.tres" id="7_oj8x5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="8_giocg"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="9_g38if"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woodbird.tres" id="10_ovm1e"]
+[ext_resource type="Resource" path="res://data/cards/neutral/erda.tres" id="11_337bn"]
+[ext_resource type="Resource" path="res://data/cards/neutral/valhalla_in_flames.tres" id="12_nwr03"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/hunding.tres" id="13_26ogv"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="14_d1a6r"]
+
+[resource]
+script = ExtResource("14_d1a6r")
+id = &"wk_hunding"
+leader = ExtResource("13_26ogv")
+cards = Array[ExtResource("1_y5u25")]([ExtResource("2_265ml"), ExtResource("2_265ml"), ExtResource("3_mucf4"), ExtResource("3_mucf4"), ExtResource("4_ud8p2"), ExtResource("4_ud8p2"), ExtResource("5_6o3j1"), ExtResource("5_6o3j1"), ExtResource("6_iu4et"), ExtResource("6_iu4et"), ExtResource("7_oj8x5"), ExtResource("7_oj8x5"), ExtResource("8_giocg"), ExtResource("8_giocg"), ExtResource("9_g38if"), ExtResource("9_g38if"), ExtResource("10_ovm1e"), ExtResource("10_ovm1e"), ExtResource("11_337bn"), ExtResource("12_nwr03")])

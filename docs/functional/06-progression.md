@@ -19,7 +19,7 @@
 
 | Source | Reward |
 |--------|--------|
-| Campaign duel | Rhinegold on the first win (set per stage: 20–50 in the prologue); every finished duel gives the XP of a Quick match at the chapter's difficulty, a loss too ([campaign](05-game-modes.md#campaign)) |
+| Campaign duel | Rhinegold on the first win (set per stage: 20–50 in the prologue, 40–80 in *Die Walküre*, 50–90 in *Siegfried*); every finished duel gives the XP of a Quick match at the chapter's difficulty, a loss too ([campaign](05-game-modes.md#campaign)) |
 | Campaign Interlude (each ending, first time) | Rhinegold and XP, set per ending (prologue: 20 + 20 for the canon ending, 15 + 15 for the others — [Interludes](05-game-modes.md#interludes-non-combat-stages)) |
 | Campaign chapter finished, campaign boss defeated | An achievement each ([achievements](#achievements)) |
 | Quick match win | Rhinegold: 10 (Easy) / 20 (Normal) / 40 (Hard); nothing for a loss, a draw or leaving |
@@ -39,7 +39,7 @@
 
 ## Achievements
 
-Quick matches count (a duel without rewards, or a campaign duel, does not): wins, artifacts, spells and Leader ability uses. Crafting, unlocking Leader powers and unlocking backgrounds in Nibelheim count too. Reaching a target makes an achievement available to claim in the Achievements screen; its Rhinegold and 25 XP are paid only after the player claims it. Undoing the winning play from the results takes back the match's statistics and any achievements it newly made available.
+Quick matches count (a duel without rewards, or a campaign duel, does not): wins, artifacts, spells and Leader ability uses. Crafting, unlocking Leader powers and unlocking backgrounds in Nibelheim count too, and so does the campaign (a boss defeated, a chapter finished). Reaching a target makes an achievement available to claim in the Achievements screen; its Rhinegold and 25 XP are paid only after the player claims it. Undoing the winning play from the results takes back the match's statistics and any achievements it newly made available.
 
 | Achievement | To do | Rhinegold |
 |-------------|-------|-----------|
@@ -76,8 +76,16 @@ Quick matches count (a duel without rewards, or a campaign duel, does not): wins
 | *World Wanderer* | Unlock a background in Nibelheim | 20 |
 | *Realm Explorer* | Unlock 2 backgrounds in Nibelheim | 40 |
 | *Across All Realms* | Unlock every available background in Nibelheim | 100 |
+| *The Toad Caught* | Defeat Alberich, the Lord of the Ring, in the campaign (prologue boss) | 50 |
+| *Entry into Valhalla* | Finish the prologue, *Das Rheingold* | 100 |
+| *Nothung!* | Defeat Hunding in *The Fight* (*Die Walküre* boss) | 75 |
+| *Wotan's Farewell* | Stand up to Wotan in his farewell (*Die Walküre* final boss) | 75 |
+| *The Magic Fire* | Finish *Die Walküre* | 150 |
+| *Dragon Slayer* | Defeat Fafner in *The Dragon* (*Siegfried* boss) | 75 |
+| *The Broken Spear* | Defeat the Wanderer and break his spear (*Siegfried* final boss) | 75 |
+| *Brünnhilde Awakened* | Finish *Siegfried* | 150 |
 
-With the campaign come **campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03).
+**Campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03) — the prologue's two above (2026-12-11): a boss 50 Rhinegold, a chapter 100; *Die Walküre*'s and *Siegfried*'s three each: a boss 75, the chapter 150. They become claimable when the duel is won (shown in its results; undoing the winning play takes them back) or the chapter's last stage done.
 
 > **Decision (2026-11-20):** the initial set paid Rhinegold (and, since the [player level](#player-level), 25 XP each); *Renunciation of Love* means "win holding the Ring, the opponent never having had it" (the Ring does not exist at the start of a match). Bronze / silver / gold badges were dropped on 2026-11-26; cumulative milestone achievements were added on 2026-11-27.
 

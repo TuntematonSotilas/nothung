@@ -3,7 +3,9 @@ extends RefCounted
 
 ## Achievements (docs/functional/06-progression.md#achievements): reaching a target makes it claimable;
 ## a manual claim pays Rhinegold and XP. Reached IDs are in profile["achievements"], claimed IDs in
-## profile["claimed_achievements"]. Only Quick matches count (DuelSetup.rewards), plus Nibelheim crafting.
+## profile["claimed_achievements"]. Only Quick matches count (DuelSetup.rewards), plus Nibelheim crafting
+## and unlocks, and the campaign: a stat "chapter:<id>" is 1 once the chapter is finished, "stage:<id>"
+## once the stage is done (a boss defeated).
 
 ## id, statistic counted, target, Rhinegold reward. Order = estimated unlock order on the Achievements screen.
 const LIST: Array[Dictionary] = [
@@ -13,6 +15,14 @@ const LIST: Array[Dictionary] = [
 	{"id": "power_unlock_1", "stat": "powers_unlocked", "target": 1, "reward": 20},
 	{"id": "background_unlock_1", "stat": "backgrounds_unlocked", "target": 1, "reward": 20},
 	{"id": "five_wins", "stat": "wins", "target": 5, "reward": 30},
+	{"id": "toad_caught", "stat": "stage:rg_6", "target": 1, "reward": 50},
+	{"id": "entry_into_valhalla", "stat": "chapter:rheingold", "target": 1, "reward": 100},
+	{"id": "nothung_strikes", "stat": "stage:wk_6", "target": 1, "reward": 75},
+	{"id": "wotans_farewell", "stat": "stage:wk_9", "target": 1, "reward": 75},
+	{"id": "magic_fire", "stat": "chapter:walkure", "target": 1, "reward": 150},
+	{"id": "dragon_slayer", "stat": "stage:sf_4", "target": 1, "reward": 75},
+	{"id": "broken_spear", "stat": "stage:sf_8", "target": 1, "reward": 75},
+	{"id": "brunnhilde_awakened", "stat": "chapter:siegfried", "target": 1, "reward": 150},
 	{"id": "artifacts_10", "stat": "artifacts_played", "target": 10, "reward": 20},
 	{"id": "spells_10", "stat": "spells_played", "target": 10, "reward": 20},
 	{"id": "leader_ability_10", "stat": "leader_abilities_used", "target": 10, "reward": 20},
@@ -128,6 +138,15 @@ static func revert(change: Dictionary) -> void:
 	SaveManager.profile_changed.emit()
 
 
+## Takes back achievements made available by a change that is undone (a campaign duel's winning play).
+static func unreach(reached: Array) -> void:
+	for achievement_id: Variant in reached:
+		(SaveManager.profile["achievements"] as Array).erase(achievement_id)
+	if not reached.is_empty():
+		SaveManager.save_profile()
+		SaveManager.profile_changed.emit()
+
+
 ## Current value of an achievement's statistic, capped at its target.
 static func progress(achievement: Dictionary) -> int:
 	return mini(stat(achievement["stat"]), target(achievement))
@@ -148,6 +167,12 @@ static func target(achievement: Dictionary) -> int:
 
 
 static func stat(stat_id: String) -> int:
+	if stat_id.begins_with("chapter:"):
+		var chapter: CampaignChapterData = CardDatabase.get_chapter(StringName(stat_id.trim_prefix("chapter:")))
+		return 1 if chapter != null and CampaignProgress.is_chapter_finished(chapter) else 0
+	if stat_id.begins_with("stage:"):
+		var stage: CampaignStageData = CardDatabase.get_stage(StringName(stat_id.trim_prefix("stage:")))
+		return 1 if stage != null and CampaignProgress.is_done(stage) else 0
 	if stat_id == "leaders_won":
 		return _leaders_won().size()
 	if stat_id == "powers_unlocked":

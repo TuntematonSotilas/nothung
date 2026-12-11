@@ -16,6 +16,9 @@ enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
 @export var opponent_deck: DeckData
 ## The art behind its dialogues: res://assets/art/dialogues/<id>.png; "" for none (plain background).
 @export var backdrop: String = ""
+## A duel's special rules (MatchRules), or null; the AI's personality (AIProfile.Personality).
+@export var rules: MatchRules
+@export var ai_personality: int = 0
 ## Paid on the first win.
 @export var rhinegold: int = 0
 ## A duel's introduction, told before it.

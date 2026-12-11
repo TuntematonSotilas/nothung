@@ -67,7 +67,7 @@ func replay(database: Object, stats: MatchStats = null) -> Match:
 	var rebuilt: Array[DeckData] = rebuild_decks(database)
 	if rebuilt.size() != 2 or content_hash_of(rebuilt) != content_hash:
 		return null
-	var engine := Match.new(rebuilt[0], rebuilt[1], seed)
+	var engine := Match.new(rebuilt[0], rebuilt[1], seed, _rules(database))
 	if engine.get_state().phase == GameState.Phase.GAME_OVER:
 		return null
 	if stats != null:
@@ -91,6 +91,14 @@ func replay(database: Object, stats: MatchStats = null) -> Match:
 			return null
 		before_play = snapshot
 	return engine
+
+
+## The special rules of the campaign stage played, or null (Quick match, unknown stage).
+func _rules(database: Object) -> MatchRules:
+	if campaign_stage == &"" or not database.has_method("get_stage"):
+		return null
+	var stage: CampaignStageData = database.call("get_stage", campaign_stage) as CampaignStageData
+	return stage.rules if stage != null else null
 
 
 ## The two decks from their snapshots (a rematch after resuming plays them again); empty when a card

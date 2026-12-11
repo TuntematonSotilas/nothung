@@ -46,6 +46,8 @@ var _selected_attacker_uid: int = -1
 var _selected_ability: bool = false
 var _log_lines: Array[String] = []
 var _turn_label: Label
+## A campaign duel's objective besides winning (survive, destroy), under the turn.
+var _objective_label: Label
 var _status_label: Label
 var _enemy_leader_button: Button
 var _enemy_leader_label: Label
@@ -105,6 +107,8 @@ var _reward: int = 0
 var _achievements_change: Dictionary = {}
 ## The Götterdämmerung explanation pops up once per match.
 var _doom_explained: bool = false
+## The tutorial duel's explanations (TutorialGuide); null in every other duel.
+var _tutorial: TutorialGuide
 
 
 func _ready() -> void:
@@ -196,6 +200,13 @@ func _build_ui() -> void:
 	info_box.add_child(_status_label)
 	_turn_label = _label("UI_TURN", 15, Palette.TEXT_MUTED)
 	info_box.add_child(_turn_label)
+	_objective_label = _label("", 15, Palette.ACCENT)
+	_objective_label.name = "ObjectiveLabel"
+	_objective_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective_label.custom_minimum_size.x = 1
+	_objective_label.visible = false
+	info_box.add_child(_objective_label)
 	var back_button: Button = _button("UI_PAUSE", 120)
 	_set_button_icon(back_button, "pause", Palette.TEXT)
 	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -308,12 +319,14 @@ func _build_ui() -> void:
 func _start_match() -> void:
 	_results_shown = false
 	_doom_explained = false
+	_tutorial = TutorialGuide.new() if _setup.campaign_stage != null \
+			and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL else null
 	_reward = 0
 	_achievements_change = {}
 	_clear_undo()
 	_log_lines.clear()
 	_pending_events.clear()
-	_ai_profile = AIProfile.preset(_setup.difficulty)
+	_ai_profile = AIProfile.preset(_setup.difficulty, _setup.personality)
 	_match = null
 	var resumed: MatchRecord = _setup.resume
 	_setup.resume = null
@@ -325,7 +338,8 @@ func _start_match() -> void:
 		var player_deck: DeckData = _setup.player_deck
 		var opponent_deck: DeckData = _setup.opponent_deck
 		var match_seed: int = int(Time.get_unix_time_from_system())
-		_match = Match.new(player_deck, opponent_deck, match_seed)
+		var rules: MatchRules = _setup.campaign_stage.rules if _setup.campaign_stage != null else null
+		_match = Match.new(player_deck, opponent_deck, match_seed, rules)
 		_record = MatchRecord.create(player_deck, opponent_deck, match_seed)
 		_record.difficulty = _setup.difficulty
 		if _setup.campaign_stage != null:
@@ -426,6 +440,8 @@ func _refresh() -> void:
 		state.phase == GameState.Phase.MAIN and state.active_player == HUMAN_PLAYER
 	)
 	_turn_label.text = _turn_text(state)
+	_objective_label.text = _objective_text(state)
+	_objective_label.visible = not _objective_label.text.is_empty()
 	# Greyed out when the ability cannot be used now (Energy, already used, no target): no message needed.
 	_ability_button.disabled = true
 	if state.phase == GameState.Phase.MAIN and state.active_player == HUMAN_PLAYER:
@@ -464,6 +480,17 @@ func _refresh() -> void:
 
 ## Turn number of the active player (each player counts their own turns, like the Götterdämmerung rule).
 ## The countdown appears 3 turns before the Götterdämmerung, then the clock stays shown once it burns.
+## "Objective: survive 6 turns (2 / 6)" or "Objective: destroy Fasolt"; "" without one.
+func _objective_text(state: GameState) -> String:
+	var text: String = CampaignProgress.objective_text(state.rules)
+	if not text.is_empty() and state.rules.objective == MatchRules.Objective.SURVIVE:
+		text += " (%s)" % tr("UI_OBJECTIVE_PROGRESS").format({
+			"done": state.player(HUMAN_PLAYER).turns_taken,
+			"turns": state.rules.turns,
+		})
+	return text
+
+
 func _turn_text(state: GameState) -> String:
 	var turn: int = maxi(state.player(state.active_player).turns_taken, 1)
 	var text: String = "%s %d" % [tr("UI_TURN"), turn]
@@ -1605,6 +1632,7 @@ func _play_fx(action: Action) -> void:
 		_refresh()
 		if _doom_popup_due(events):
 			await _show_doom_popup()
+		await _show_tutorial_tips()
 		return
 	_fx.begin()
 	for event: GameEvent in events:
@@ -1646,6 +1674,7 @@ func _play_fx(action: Action) -> void:
 		for event: GameEvent in drawn:
 			await _fx_draw(event)
 	_fx.end()
+	await _show_tutorial_tips()
 
 
 ## The name of the card whose automatic effect dealt a damage (an artifact at the start of a turn, a
@@ -1736,6 +1765,146 @@ func _show_doom_popup() -> void:
 	await close.pressed
 	overlay.queue_free()
 	_fx.end()
+
+
+## Tutorial: shows every explanation now due, one after the other (TutorialGuide).
+func _show_tutorial_tips() -> void:
+	if _tutorial == null or not is_inside_tree():
+		return
+	while _match.get_state().phase != GameState.Phase.GAME_OVER:
+		var tip: Dictionary = _tutorial.next_tip(
+			_match.get_state(), HUMAN_PLAYER, _undo_snapshot != null, not _ability_button.disabled
+		)
+		if tip.is_empty():
+			return
+		_tutorial.mark_seen(tip["id"])
+		await _show_tutorial_tip(tip)
+
+
+## Pauses the duel on one explanation: the rest dimmed, the thing framed in gold, the panel above or
+## below it with Skip the explanations and Got it. Counts as an animation, so the AI waits.
+func _show_tutorial_tip(tip: Dictionary) -> void:
+	_fx.begin()
+	# Let the containers place new cards first.
+	await get_tree().process_frame
+	var hole: Rect2 = _tutorial_anchor_rect(tip)
+	if hole.size != Vector2.ZERO:
+		hole = hole.grow(8.0 * _ui_scale)
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var overlay := Control.new()
+	overlay.name = "TutorialOverlay"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_modal_layer.add_child(overlay)
+	# Four dimmed bands around the hole (the whole screen without one).
+	var bands: Array[Rect2] = [Rect2(Vector2.ZERO, viewport_size)]
+	if hole.size != Vector2.ZERO:
+		bands = [
+			Rect2(0, 0, viewport_size.x, hole.position.y),
+			Rect2(0, hole.end.y, viewport_size.x, viewport_size.y - hole.end.y),
+			Rect2(0, hole.position.y, hole.position.x, hole.size.y),
+			Rect2(hole.end.x, hole.position.y, viewport_size.x - hole.end.x, hole.size.y),
+		]
+	for band: Rect2 in bands:
+		var dim := ColorRect.new()
+		dim.color = Color(Palette.BG, 0.82)
+		dim.position = band.position
+		dim.size = band.size
+		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(dim)
+	if hole.size != Vector2.ZERO:
+		var frame := Panel.new()
+		frame.name = "TutorialFrame"
+		frame.position = hole.position
+		frame.size = hole.size
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.draw_center = false
+		style.border_color = Palette.ACCENT
+		style.set_border_width_all(maxi(3, roundi(4 * _ui_scale)))
+		style.set_corner_radius_all(roundi(10 * _ui_scale))
+		frame.add_theme_stylebox_override("panel", style)
+		overlay.add_child(frame)
+	# The panel goes on the side of the screen with more room.
+	var below: bool = hole.size == Vector2.ZERO or hole.get_center().y < viewport_size.y * 0.5
+	var column := VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_theme_constant_override("separation", 0)
+	overlay.add_child(column)
+	var gap: float = 24.0 * _ui_scale
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if hole.size == Vector2.ZERO:
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+	elif below:
+		spacer.custom_minimum_size.y = hole.end.y + gap
+		column.add_child(spacer)
+	else:
+		column.alignment = BoxContainer.ALIGNMENT_END
+	var panel: PanelContainer = _framed_panel(Palette.SURFACE, Palette.ACCENT)
+	panel.name = "TutorialPanel"
+	panel.custom_minimum_size.x = viewport_size.x - 60.0 * _ui_scale
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(24 * _ui_scale))
+	column.add_child(panel)
+	if hole.size != Vector2.ZERO and not below:
+		spacer.custom_minimum_size.y = viewport_size.y - hole.position.y + gap
+		column.add_child(spacer)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", roundi(14 * _ui_scale))
+	panel.add_child(content)
+	var title: Label = _label(TutorialGuide.title_key(tip["id"]), 26, Palette.ACCENT)
+	title.name = "TutorialTitle"
+	content.add_child(title)
+	var text: Label = _label(TutorialGuide.text_key(tip["id"]), 19, Palette.TEXT)
+	text.name = "TutorialText"
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = panel.custom_minimum_size.x - 48.0 * _ui_scale
+	content.add_child(text)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	buttons.add_theme_constant_override("separation", roundi(16 * _ui_scale))
+	content.add_child(buttons)
+	var skip: Button = _button("UI_TUTORIAL_SKIP", 300)
+	skip.name = "TutorialSkipButton"
+	buttons.add_child(skip)
+	var next: Button = _button("UI_TUTORIAL_NEXT", 220)
+	next.name = "TutorialNextButton"
+	next.theme_type_variation = &"ButtonPrimary"
+	buttons.add_child(next)
+	skip.pressed.connect(func() -> void:
+		_tutorial.enabled = false
+		next.pressed.emit()
+	)
+	await next.pressed
+	overlay.queue_free()
+	_fx.end()
+
+
+## Screen rect of what a tutorial tip points at; empty when it is not shown.
+func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
+	var target: Control = null
+	match int(tip["anchor"]):
+		TutorialGuide.Anchor.CARD:
+			target = _find_view(int(tip["uid"]))
+		TutorialGuide.Anchor.ENEMY_LEADER:
+			target = _enemy_leader_panel
+		TutorialGuide.Anchor.OWN_LEADER:
+			target = _own_leader_panel
+		TutorialGuide.Anchor.ABILITY:
+			target = _ability_button
+		TutorialGuide.Anchor.END_TURN:
+			target = _end_turn_button
+		TutorialGuide.Anchor.UNDO:
+			target = _undo_play_button
+		TutorialGuide.Anchor.RING:
+			target = _own_artifacts.find_child("RingTile", true, false) as Control
+			if target == null:
+				target = _enemy_artifacts.find_child("RingTile", true, false) as Control
+	if target == null or not target.is_visible_in_tree():
+		return Rect2()
+	return target.get_global_rect()
 
 
 func _fx_spell(event: GameEvent, action: Action) -> void:

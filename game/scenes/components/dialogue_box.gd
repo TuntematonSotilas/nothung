@@ -2,10 +2,11 @@ class_name DialogueBox
 extends Control
 
 ## A campaign dialogue (docs/functional/05-game-modes.md#campaign), full screen, told like a visual
-## novel: the stage's backdrop (if painted), a black band across the bottom with the speaker's name
-## and line, and the speaker standing on it — against the left edge for the hero, the right edge for
-## the others (the faction icon framed in the faction colour, until character art exists). A tap
-## shows the next line; Back (top left, or the device's back) closes it. An Interlude (InterludePlayer) drives
+## novel: the stage's backdrop (if painted), a black band across the bottom, raised a little, and the
+## speaker alone, half over the band — against the left edge for the hero, the right edge for the
+## others: their cut-out portrait (assets/art/portraits/<speaker>.png), else their faction icon
+## framed in the faction colour. Their name and line (or the hero's replies) are centred in the band
+## beside them. A tap shows the next line; Back (top left, or the device's back) closes it. An Interlude (InterludePlayer) drives
 ## it step by step: play_lines() chains the lines of each step, show_choices() offers the hero's
 ## replies in the band.
 
@@ -13,8 +14,15 @@ signal finished
 ## Back closed the dialogue before its end.
 signal cancelled
 
-## A standing figure: tall, like a visual novel's characters.
-const PORTRAIT_SIZE: Vector2 = Vector2(440, 700)
+## The band's height (it starts about two thirds down the screen; empty black under the text).
+const BAND_HEIGHT: int = 680
+## The speaker's height; half of it is over the band.
+const PORTRAIT_HEIGHT: int = 640
+## The width of a faction icon frame (a speaker without a portrait).
+const ICON_FRAME_WIDTH: int = 400
+## Between the speaker and the text column.
+const TEXT_GAP: int = 24
+const PORTRAIT_PATH: String = "res://assets/art/portraits/%s.png"
 
 var _lines: Array[DialogueLineData] = []
 var _index: int = -1
@@ -28,6 +36,8 @@ var _hero: StringName = &""
 var _backdrop: Texture2D
 var _left: PanelContainer
 var _right: PanelContainer
+## The text column, beside the speaker.
+var _column: MarginContainer
 var _hint: Label
 var _choices: VBoxContainer
 var _name: Label
@@ -83,29 +93,12 @@ func _ready() -> void:
 		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(backdrop)
 
-	var column := VBoxContainer.new()
-	column.name = "DialogueScene"
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	column.add_theme_constant_override("separation", 0)
-	add_child(column)
-	var top := Control.new()
-	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(top)
-	# The speaker stands on the band, against the screen's edge on their side.
-	var stage_row := HBoxContainer.new()
-	stage_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(stage_row)
-	_left = _make_portrait("LeftPortrait")
-	stage_row.add_child(_left)
-	var gap := Control.new()
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stage_row.add_child(gap)
-	_right = _make_portrait("RightPortrait")
-	stage_row.add_child(_right)
-	column.add_child(_build_text_box())
+	add_child(_build_text_box())
+	# The speaker stands half over the band, against the screen's edge on their side.
+	_left = _make_portrait("LeftPortrait", false)
+	add_child(_left)
+	_right = _make_portrait("RightPortrait", true)
+	add_child(_right)
 
 	var back_button: Button = MenuUI.button("UI_BACK", 88, 26)
 	back_button.name = "DialogueBackButton"
@@ -122,31 +115,43 @@ func _ready() -> void:
 		next_line()
 
 
-## The black band across the bottom: the speaker's name, the line (or the hero's replies), the tap hint.
+## The black band across the bottom: the speaker's name, the line (or the hero's replies) centred
+## in a column beside the speaker, the tap hint at the bottom of it.
 func _build_text_box() -> PanelContainer:
 	var box := PanelContainer.new()
 	box.name = "TextBox"
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color.BLACK
-	style.content_margin_left = MenuUI.SCREEN_MARGIN
-	style.content_margin_right = MenuUI.SCREEN_MARGIN
-	style.content_margin_top = 32
-	style.content_margin_bottom = MenuUI.SCREEN_MARGIN
 	box.add_theme_stylebox_override("panel", style)
+	box.anchor_left = 0.0
+	box.anchor_right = 1.0
+	box.anchor_top = 1.0
+	box.anchor_bottom = 1.0
+	box.offset_top = -BAND_HEIGHT
+	_column = MarginContainer.new()
+	_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_column.add_theme_constant_override("margin_top", 32)
+	_column.add_theme_constant_override("margin_bottom", MenuUI.SCREEN_MARGIN)
+	box.add_child(_column)
 	var content := VBoxContainer.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_theme_constant_override("separation", 14)
-	box.add_child(content)
+	_column.add_child(content)
+	var above := Control.new()
+	above.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	above.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(above)
 	_name = MenuUI.label("", 36, Palette.ACCENT)
 	_name.name = "SpeakerName"
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_name)
 	_text = MenuUI.label("", 32, Palette.TEXT)
 	_text.name = "LineText"
 	_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size = Vector2(0, 190)
+	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_text)
 	_choices = VBoxContainer.new()
 	_choices.name = "Choices"
@@ -154,20 +159,29 @@ func _build_text_box() -> PanelContainer:
 	_choices.add_theme_constant_override("separation", 14)
 	_choices.visible = false
 	content.add_child(_choices)
+	var below := Control.new()
+	below.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	below.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(below)
 	_hint = MenuUI.label("UI_DIALOGUE_TAP", 22, Palette.TEXT_MUTED)
 	_hint.name = "TapHint"
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_hint)
 	return box
 
 
-## A portrait frame (styled per speaker by _style_portrait()), its icon as only child.
-static func _make_portrait(node_name: String) -> PanelContainer:
+## A speaker's place: bottom at the band's middle, against the left (or right) edge; its picture
+## (portrait or faction icon) as only child. _style_portrait() sets its width.
+static func _make_portrait(node_name: String, on_right: bool) -> PanelContainer:
 	var frame := PanelContainer.new()
 	frame.name = node_name
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.custom_minimum_size = PORTRAIT_SIZE
-	frame.size_flags_vertical = Control.SIZE_SHRINK_END
+	frame.anchor_left = 1.0 if on_right else 0.0
+	frame.anchor_right = frame.anchor_left
+	frame.anchor_top = 1.0
+	frame.anchor_bottom = 1.0
+	frame.offset_bottom = -(BAND_HEIGHT - PORTRAIT_HEIGHT / 2)
+	frame.offset_top = frame.offset_bottom - PORTRAIT_HEIGHT
 	var icon := TextureRect.new()
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -176,15 +190,32 @@ static func _make_portrait(node_name: String) -> PanelContainer:
 	return frame
 
 
-## The speaker's faction icon in a frame of the faction colour.
-static func _style_portrait(frame: PanelContainer, faction: StringName) -> void:
-	var colors: Dictionary = CardPalette.FACTIONS.get(faction, CardPalette.FACTIONS[&"neutral"])
-	var style: StyleBoxFlat = MenuUI._tile_style(Color(Palette.SURFACE, 0.85), colors["frame"], 6)
-	style.set_content_margin_all(70)
-	frame.add_theme_stylebox_override("panel", style)
+## The speaker's cut-out portrait, or their faction icon in a frame of the faction colour; returns
+## the width it takes.
+static func _style_portrait(frame: PanelContainer, speaker: StringName, faction: StringName) -> int:
 	var icon: TextureRect = frame.get_child(0) as TextureRect
-	icon.texture = load("res://ui/icons/faction_%s.svg" % faction) as Texture2D
-	icon.modulate = colors["frame"]
+	var path: String = PORTRAIT_PATH % speaker
+	var width: int = ICON_FRAME_WIDTH
+	if ResourceLoader.exists(path):
+		var art: Texture2D = load(path) as Texture2D
+		width = roundi(PORTRAIT_HEIGHT * float(art.get_width()) / art.get_height())
+		frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		icon.texture = art
+		icon.modulate = Color.WHITE
+	else:
+		var colors: Dictionary = CardPalette.FACTIONS.get(faction, CardPalette.FACTIONS[&"neutral"])
+		var style: StyleBoxFlat = MenuUI._tile_style(Color(Palette.SURFACE, 0.85), colors["frame"], 6)
+		style.set_content_margin_all(70)
+		frame.add_theme_stylebox_override("panel", style)
+		icon.texture = load("res://ui/icons/faction_%s.svg" % faction) as Texture2D
+		icon.modulate = colors["frame"]
+	if frame.anchor_left == 1.0:
+		frame.offset_left = -width
+		frame.offset_right = 0
+	else:
+		frame.offset_left = 0
+		frame.offset_right = width
+	return width
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -228,7 +259,6 @@ func show_choices(choices: Array[InterludeChoiceData], chosen: Callable) -> void
 		var button: Button = MenuUI.button(choices[index].text, 96, 28)
 		button.name = "ChoiceButton_%d" % (index + 1)
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE_RAISED if state != "normal" else Palette.BG, Palette.ACCENT, 6 if state == "pressed" else 2)
 			style.content_margin_left = 28
@@ -288,11 +318,13 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 		_hero = speaker
 	var on_left: bool = speaker == _hero
 	var shown: PanelContainer = _left if on_left else _right
-	_style_portrait(shown, faction)
+	var width: int = _style_portrait(shown, speaker, faction)
 	shown.modulate.a = 1.0
 	(_right if on_left else _left).modulate.a = 0.0
+	# The text column takes the band beside the speaker.
+	_column.add_theme_constant_override("margin_left", width + TEXT_GAP if on_left else MenuUI.SCREEN_MARGIN)
+	_column.add_theme_constant_override("margin_right", MenuUI.SCREEN_MARGIN if on_left else width + TEXT_GAP)
 	_name.text = tr("CAMPAIGN_SPEAKER_%s_NAME" % String(speaker).to_upper())
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on_left else HORIZONTAL_ALIGNMENT_RIGHT
 
 
 ## The side the current speaker stands on ("left" for the hero).

@@ -22,7 +22,7 @@ extends RefCounted
 signal event_emitted(event: GameEvent)
 signal match_ended(winner: int)
 
-func _init(deck_a: DeckData, deck_b: DeckData, seed: int) -> void
+func _init(deck_a: DeckData, deck_b: DeckData, seed: int, rules: MatchRules = null) -> void  # rules: a campaign duel's
 func get_state() -> GameState                 # read-only usage by views
 func get_legal_actions(player: int) -> Array[Action]
 func is_legal(action: Action) -> bool

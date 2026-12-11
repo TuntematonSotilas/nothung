@@ -6,6 +6,10 @@ extends RefCounted
 
 ## A winning action (it ends the match) scores at least this much.
 const LETHAL_SCORE: float = 1000.0
+## Campaign objectives (state.rules): facing "survive", an attack on the Leader gains up to this much
+## on the player's last turn; facing "destroy", killing a unit while the target is exposed gains this.
+const SURVIVE_FACE_BONUS: float = 20.0
+const TARGET_GUARD_BONUS: float = 20.0
 
 
 ## Picks a legal action record on a worker thread: the best-scored one, or — with `blunder_chance`
@@ -111,6 +115,10 @@ static func _evaluate_attack(state: GameState, action: AttackAction) -> float:
 		var score: float = 70.0 + float(damage) * 5.0
 		if damage >= opponent.life:
 			score += 1000.0
+		# Facing "survive", hitting the Leader matters more as the player's last turn nears.
+		if state.rules != null and action.player == 1:
+			var urgency: float = state.rules.survive_urgency(state)
+			score += (SURVIVE_FACE_BONUS + float(damage) * 6.0) * urgency
 		return score
 
 	var target: CardInstance = opponent.board.find(action.target_uid)
@@ -125,6 +133,17 @@ static func _evaluate_attack(state: GameState, action: AttackAction) -> float:
 		score -= _unit_value(attacker.data) * 2.5
 	elif received > 0:
 		score -= float(received) * 1.5
+	var rules: MatchRules = state.rules
+	if rules != null and rules.objective == MatchRules.Objective.DESTROY:
+		# Destroy: killing the target wins; losing it loses; facing it, a kill that frees the target helps.
+		if dealt >= target.health and rules.is_target(target):
+			score += LETHAL_SCORE
+		if received >= attacker.health and rules.is_target(attacker):
+			score -= LETHAL_SCORE
+		if action.player == 1 and dealt >= target.health:
+			for unit: CardInstance in player.board.cards:
+				if rules.is_target(unit) and StateEvaluator.target_exposed(unit, opponent, player):
+					score += TARGET_GUARD_BONUS
 	return score
 
 

@@ -360,6 +360,7 @@ func _resume(record: MatchRecord) -> void:
 	if stage != null:
 		# A campaign duel: its rewards, and leaving goes back to the campaign.
 		setup.campaign_stage = stage
+		setup.personality = stage.ai_personality as AIProfile.Personality
 	else:
 		setup.player_board = Cosmetics.board_of(SaveManager.find_deck(String(record.player_deck_id)))
 		setup.rewards = true

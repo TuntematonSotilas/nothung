@@ -10,6 +10,8 @@ static var next: DuelSetup
 var player_deck: DeckData
 var opponent_deck: DeckData
 var difficulty: AIProfile.Difficulty = AIProfile.Difficulty.NORMAL
+## The AI's style (a campaign opponent's; Balanced in Quick match).
+var personality: AIProfile.Personality = AIProfile.Personality.BALANCED
 ## An interrupted match to resume (main menu prompt); used once, a rematch starts a new match.
 var resume: MatchRecord
 ## Whether a win pays Rhinegold (Quick match: Progression.quick_match_reward()).

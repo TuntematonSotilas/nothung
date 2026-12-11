@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_l0sl3"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/wolfing.tres" id="2_8n7dy"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/forest_wolf.tres" id="3_4knte"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/siegfrieds_bear.tres" id="4_p7mgs"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/grane.tres" id="5_n0hfc"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/winterstuerme.tres" id="6_02cri"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/sword_in_the_ash_tree.tres" id="7_lyfkj"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/horn_call.tres" id="8_5i5o3"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/dragons_blood.tres" id="9_hdaos"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/sieglinde.tres" id="10_m6w08"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/walse.tres" id="11_5ggmo"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/brunnhilde_protector.tres" id="12_bds47"]
+[ext_resource type="Resource" path="res://data/cards/neutral/woodbird.tres" id="13_qcops"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/siegmund.tres" id="14_58rfm"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="15_v4sae"]
+
+[resource]
+script = ExtResource("15_v4sae")
+id = &"wk_siegmund"
+leader = ExtResource("14_58rfm")
+cards = Array[ExtResource("1_l0sl3")]([ExtResource("2_8n7dy"), ExtResource("2_8n7dy"), ExtResource("3_4knte"), ExtResource("3_4knte"), ExtResource("4_p7mgs"), ExtResource("4_p7mgs"), ExtResource("5_n0hfc"), ExtResource("5_n0hfc"), ExtResource("6_02cri"), ExtResource("6_02cri"), ExtResource("7_lyfkj"), ExtResource("7_lyfkj"), ExtResource("8_5i5o3"), ExtResource("8_5i5o3"), ExtResource("9_hdaos"), ExtResource("9_hdaos"), ExtResource("10_m6w08"), ExtResource("11_5ggmo"), ExtResource("12_bds47"), ExtResource("13_qcops")])

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_354v0"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/mime.tres" id="2_h5l78"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_miner.tres" id="3_ravnl"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/hoard_bearers.tres" id="4_hprca"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_host.tres" id="5_h2jai"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/smiths_of_nibelheim.tres" id="6_iwayw"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/mimes_brew.tres" id="7_0bwhy"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/mimes_cave.tres" id="8_dkyfr"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_hoard.tres" id="9_0g6tx"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/alberichs_curse.tres" id="10_awo6c"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/tarnhelm.tres" id="11_r0c2q"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/anvils_of_nibelheim.tres" id="12_oiad7"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/mime.tres" id="13_xjar6"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="14_s6bc5"]
+
+[resource]
+script = ExtResource("14_s6bc5")
+id = &"sf_mime"
+leader = ExtResource("13_xjar6")
+cards = Array[ExtResource("1_354v0")]([ExtResource("2_h5l78"), ExtResource("2_h5l78"), ExtResource("3_ravnl"), ExtResource("3_ravnl"), ExtResource("4_hprca"), ExtResource("4_hprca"), ExtResource("5_h2jai"), ExtResource("5_h2jai"), ExtResource("6_iwayw"), ExtResource("6_iwayw"), ExtResource("7_0bwhy"), ExtResource("7_0bwhy"), ExtResource("8_dkyfr"), ExtResource("8_dkyfr"), ExtResource("9_0g6tx"), ExtResource("9_0g6tx"), ExtResource("10_awo6c"), ExtResource("10_awo6c"), ExtResource("11_r0c2q"), ExtResource("12_oiad7")])

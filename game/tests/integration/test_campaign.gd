@@ -61,8 +61,75 @@ func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:
 	assert_str(String(tutorial.before[0].faction)).is_equal("nibelungs")
 
 
-func test_every_interlude_offers_choices_that_lead_to_its_endings() -> void:
+func test_chapter_one_follows_the_three_acts_of_die_walkure() -> void:
+	var chapter: CampaignChapterData = CardDatabase.get_chapter(&"walkure")
+	assert_object(chapter).is_same(CardDatabase.chapters()[1])
+	assert_int(chapter.difficulty).is_equal(AIProfile.Difficulty.NORMAL)
+	assert_str(tr(chapter.name_key())).is_not_equal(chapter.name_key())
+	var acts: Array[int] = []
+	var kinds: Array[int] = []
+	for stage: CampaignStageData in chapter.stages:
+		acts.append(stage.act)
+		kinds.append(stage.kind)
+		assert_str(tr(stage.name_key())).is_not_equal(stage.name_key())
+		assert_bool(stage.before.is_empty()).is_equal(not stage.is_duel())
+	assert_array(acts).is_equal([1, 1, 1, 2, 2, 2, 3, 3, 3])
+	# An Interlude opens each act; a boss ends acts II and III.
+	for index: int in [0, 3, 6]:
+		assert_int(kinds[index]).is_equal(CampaignStageData.Kind.INTERLUDE)
+	assert_int(kinds[5]).is_equal(CampaignStageData.Kind.BOSS)
+	assert_int(kinds[8]).is_equal(CampaignStageData.Kind.BOSS)
+	# Siegmund in acts I and II, Brünnhilde in act III; the Interludes' heroes follow.
+	assert_str(String(chapter.stages[1].player_deck.leader.id)).is_equal("siegmund")
+	assert_str(String(chapter.stages[1].opponent_deck.leader.id)).is_equal("hunding")
+	assert_str(String(chapter.stages[8].player_deck.leader.id)).is_equal("brunnhilde")
+	assert_str(String(chapter.stages[8].opponent_deck.leader.id)).is_equal("wotan")
+	assert_str(String(chapter.stages[0].hero().speaker)).is_equal("siegmund")
+	assert_str(String(chapter.stages[6].hero().speaker)).is_equal("brunnhilde")
+	# Special rules: survive the night against Hunding and a kinsman; Wotan with 30 Life.
+	var challenge: MatchRules = chapter.stages[1].rules
+	assert_int(challenge.objective).is_equal(MatchRules.Objective.SURVIVE)
+	assert_str(String(challenge.cards_1[0].id)).is_equal("hundings_kinsmen")
+	assert_int(chapter.stages[8].rules.life[1]).is_equal(30)
+	# It opens once the prologue is finished.
+	assert_bool(CampaignProgress.is_open(chapter.stages[0])).is_false()
 	for stage: CampaignStageData in CardDatabase.chapters()[0].stages:
+		CampaignProgress.complete(stage)
+	assert_bool(CampaignProgress.is_open(chapter.stages[0])).is_true()
+
+
+func test_chapter_two_follows_the_three_acts_of_siegfried() -> void:
+	var chapter: CampaignChapterData = CardDatabase.get_chapter(&"siegfried")
+	assert_object(chapter).is_same(CardDatabase.chapters()[2])
+	assert_int(chapter.difficulty).is_equal(AIProfile.Difficulty.NORMAL)
+	var acts: Array[int] = []
+	var kinds: Array[int] = []
+	for stage: CampaignStageData in chapter.stages:
+		acts.append(stage.act)
+		kinds.append(stage.kind)
+		assert_str(tr(stage.name_key())).is_not_equal(stage.name_key())
+		assert_bool(stage.before.is_empty()).is_equal(not stage.is_duel())
+		# Siegfried in every duel.
+		if stage.is_duel():
+			assert_str(String(stage.player_deck.leader.id)).is_equal("siegfried")
+	assert_array(acts).is_equal([1, 1, 2, 2, 2, 2, 3, 3])
+	for index: int in [0, 2, 6]:
+		assert_int(kinds[index]).is_equal(CampaignStageData.Kind.INTERLUDE)
+	assert_int(kinds[3]).is_equal(CampaignStageData.Kind.BOSS)
+	assert_int(kinds[7]).is_equal(CampaignStageData.Kind.BOSS)
+	# The Wanderer's wager is his; Fafner holds the Ring in his lair; the forging starts with the broken sword.
+	assert_str(String(chapter.stages[0].hero().speaker)).is_equal("wanderer")
+	assert_str(String(chapter.stages[2].hero().speaker)).is_equal("siegfried")
+	assert_int(chapter.stages[3].rules.ring_holder).is_equal(1)
+	assert_str(String(chapter.stages[1].rules.cards_0[0].id)).is_equal("nothung_broken")
+	assert_str(String(chapter.stages[1].opponent_deck.leader.id)).is_equal("mime")
+
+
+func test_every_interlude_offers_choices_that_lead_to_its_endings() -> void:
+	var stages: Array[CampaignStageData] = []
+	for chapter: CampaignChapterData in CardDatabase.chapters():
+		stages.append_array(chapter.stages)
+	for stage: CampaignStageData in stages:
 		if stage.is_duel():
 			assert_bool(stage.nodes.is_empty()).is_true()
 			continue
@@ -94,7 +161,8 @@ func test_campaign_leaders_and_decks_stay_out_of_quick_match_and_nibelheim() -> 
 	assert_array(CardDatabase.leader_ids()).not_contains([&"woglinde", &"fasolt", &"fafner"])
 	assert_array(CardDatabase.deck_ids()).not_contains([&"rg_rhinemaidens", &"rg_fasolt", &"rg_fafner"])
 	# Campaign decks follow the engine's deck rules.
-	for deck_id: StringName in [&"rg_rhinemaidens", &"rg_fasolt", &"rg_fafner"]:
+	assert_array(CardDatabase.leader_ids()).not_contains([&"siegmund", &"hunding", &"mime"])
+	for deck_id: StringName in [&"rg_rhinemaidens", &"rg_alberich", &"rg_fasolt", &"rg_fafner", &"wk_siegmund", &"wk_hunding", &"sf_mime"]:
 		var deck: DeckData = CardDatabase.get_deck(deck_id)
 		assert_bool(Match.new(deck, CardDatabase.get_deck(&"gods_starter"), 1).call("_valid_deck", deck)).is_true()
 		assert_int(deck.cards.size()).is_equal(20)
@@ -247,8 +315,13 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_BEFORE_1"))
 	# The hero (the stage's Leader) stands on the left, the one they talk to on the right.
 	assert_str(dialogue.speaker_side()).is_equal("left")
+	# Alberich has a cut-out portrait; Woglinde, none yet: her faction icon.
+	var left: TextureRect = dialogue.find_child("LeftPortrait", true, false).get_child(0) as TextureRect
+	assert_str(left.texture.resource_path).is_equal("res://assets/art/portraits/alberich.png")
 	dialogue.next_line()
 	assert_str(dialogue.speaker_side()).is_equal("right")
+	var right: TextureRect = dialogue.find_child("RightPortrait", true, false).get_child(0) as TextureRect
+	assert_str(right.texture.resource_path).is_equal("res://ui/icons/faction_neutral.svg")
 	dialogue.queue_free()
 	map.queue_free()
 	await get_tree().process_frame
@@ -371,6 +444,72 @@ func test_a_saved_campaign_duel_resumes_as_a_campaign_duel() -> void:
 	assert_str(String(copy.campaign_stage)).is_equal("rg_2")
 	assert_str(str(record.to_dict()["mode"])).is_equal("campaign")
 	assert_str(String(copy.rebuild_decks(CardDatabase)[1].leader.id)).is_equal("woglinde")
+
+
+func test_campaign_duels_play_their_special_rules() -> void:
+	# On the Heights: survive 6 turns against an aggressive Fasolt; the boss: Alberich holds the Ring.
+	var heights: CampaignStageData = CardDatabase.get_stage(&"rg_4")
+	assert_int(heights.rules.objective).is_equal(MatchRules.Objective.SURVIVE)
+	assert_int(heights.rules.turns).is_equal(6)
+	assert_int(CampaignProgress.setup_for(heights).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
+	var boss: CampaignStageData = CardDatabase.get_stage(&"rg_6")
+	assert_int(boss.rules.ring_holder).is_equal(1)
+	assert_object(CardDatabase.get_stage(&"rg_2").rules).is_null()
+	# The panel lists them, the objective first.
+	for done: StringName in [&"rg_1", &"rg_2", &"rg_3"]:
+		CampaignProgress.complete(CardDatabase.get_stage(done))
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	map.call("show_stage", heights)
+	var rules: Label = map.find_child("StageRules", true, false) as Label
+	assert_str(rules.text.get_slice("\n", 0)).is_equal(tr("UI_OBJECTIVE_SURVIVE").format({"turns": 6}))
+	map.queue_free()
+	# The duel plays them and shows the objective with its progress; a resume replays them.
+	DuelSetup.next = CampaignProgress.setup_for(heights)
+	var duel: Control = await _open("res://scenes/screens/duel.tscn")
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	assert_object(state.rules).is_same(heights.rules)
+	assert_int((duel.get("_ai_profile") as AIProfile).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
+	var objective: Label = duel.find_child("ObjectiveLabel", true, false) as Label
+	assert_bool(objective.visible).is_true()
+	assert_str(objective.text).starts_with(tr("UI_OBJECTIVE_SURVIVE").format({"turns": 6}))
+	var record: MatchRecord = MatchRecord.from_dict(SaveManager.load_match())
+	assert_object(record.replay(CardDatabase).get_state().rules).is_same(heights.rules)
+	duel.queue_free()
+	await get_tree().process_frame
+
+
+func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() -> void:
+	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_2"))
+	var duel: Control = await _open("res://scenes/screens/duel.tscn")
+	var guide: TutorialGuide = duel.get("_tutorial") as TutorialGuide
+	assert_object(guide).is_not_null()
+	duel.call("_confirm_redraw")
+	var overlay: Node = await _tutorial_overlay(duel)
+	assert_object(overlay).is_not_null()
+	# The duel waits (an animation is running) and frames what is explained.
+	assert_bool((duel.get("_fx") as DuelFx).is_busy()).is_true()
+	var title: Label = overlay.find_child("TutorialTitle", true, false) as Label
+	assert_str(title.text).is_not_empty()
+	(overlay.find_child("TutorialSkipButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_bool(guide.enabled).is_false()
+	duel.queue_free()
+	await get_tree().process_frame
+	# Other duels explain nothing.
+	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_4"))
+	var other: Control = await _open("res://scenes/screens/duel.tscn")
+	assert_object(other.get("_tutorial")).is_null()
+	other.queue_free()
+	await get_tree().process_frame
+
+
+func _tutorial_overlay(duel: Control) -> Node:
+	for frame: int in 900:
+		await get_tree().process_frame
+		var overlay: Node = duel.find_child("TutorialOverlay", true, false)
+		if overlay != null and not overlay.is_queued_for_deletion():
+			return overlay
+	return null
 
 
 ## Taps through the lines up to the hero's replies.

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_nhlb0"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_miner.tres" id="2_tukdh"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/mime.tres" id="3_iueuc"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/hoard_bearers.tres" id="4_05enc"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_host.tres" id="5_q0pnh"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/smiths_of_nibelheim.tres" id="6_4bflo"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/renunciation_of_love.tres" id="7_vfx4i"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/nibelung_hoard.tres" id="8_76do4"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/alberichs_whip.tres" id="9_21xin"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/alberichs_curse.tres" id="10_0uiug"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/mimes_brew.tres" id="11_dnyk2"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/alberich_toad.tres" id="12_asfrd"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/tarnhelm.tres" id="13_xs12e"]
+[ext_resource type="Resource" path="res://data/cards/nibelungs/anvils_of_nibelheim.tres" id="14_wxu3g"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_rhinegold.tres" id="15_apw4i"]
+[ext_resource type="Resource" path="res://data/leaders/alberich.tres" id="16_ta22v"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="17_q1dpr"]
+
+[resource]
+script = ExtResource("17_q1dpr")
+id = &"rg_alberich"
+leader = ExtResource("16_ta22v")
+cards = Array[ExtResource("1_nhlb0")]([ExtResource("2_tukdh"), ExtResource("2_tukdh"), ExtResource("3_iueuc"), ExtResource("3_iueuc"), ExtResource("4_05enc"), ExtResource("4_05enc"), ExtResource("5_q0pnh"), ExtResource("5_q0pnh"), ExtResource("6_4bflo"), ExtResource("6_4bflo"), ExtResource("7_vfx4i"), ExtResource("7_vfx4i"), ExtResource("8_76do4"), ExtResource("9_21xin"), ExtResource("10_0uiug"), ExtResource("11_dnyk2"), ExtResource("12_asfrd"), ExtResource("13_xs12e"), ExtResource("14_wxu3g"), ExtResource("15_apw4i")])

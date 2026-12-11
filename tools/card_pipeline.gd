@@ -60,6 +60,14 @@ const STAGE_HEADER: PackedStringArray = [
 	"id", "act", "scene", "kind", "name", "player_deck", "opponent_deck", "rhinegold", "backdrop",
 ]
 const DIALOGUE_HEADER: PackedStringArray = ["stage", "speaker", "text"]
+## A duel's special rules (MatchRules) and AI personality, one per row.
+const RULE_HEADER: PackedStringArray = ["stage", "rule", "side", "value"]
+const RULE_SIDES: Dictionary = {"player": 0, "opponent": 1}
+const PERSONALITIES: Dictionary = {
+	"balanced": AIProfile.Personality.BALANCED,
+	"aggressive": AIProfile.Personality.AGGRESSIVE,
+	"defensive": AIProfile.Personality.DEFENSIVE,
+}
 ## Interludes: the steps' lines and the hero's replies (same columns), and the endings.
 const INTERLUDE_LINE_HEADER: PackedStringArray = ["stage", "node", "speaker", "text", "next"]
 const INTERLUDE_ENDING_HEADER: PackedStringArray = ["stage", "id", "name", "canon", "rhinegold", "xp"]
@@ -331,6 +339,7 @@ func _load_chapter(path: String, speakers: Dictionary) -> void:
 		dialogue.text = "CAMPAIGN_%s_BEFORE_%d" % [stage_id.to_upper(), lines.size() + 1]
 		lines.append(dialogue)
 		_translation_entries[dialogue.text] = String(dialogue_row["text"])
+	_load_rules(path, stages)
 	_load_interludes(path, stages, speakers)
 	_chapters[chapter_id] = chapter
 	var chapter_path: String = "res://data/campaign/chapters/%s.tres" % chapter_id
@@ -531,6 +540,65 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 		_error(path, line, "Unknown player or opponent deck: %s / %s" % [player_id, opponent_id])
 		return null
 	return stage
+
+
+## The "Special rules" table: life / energy (a side's start), card (in play at the start, repeatable),
+## ring (held at the start), survive / destroy (the player's objective), ai (the opponent's
+## personality). Duels only.
+func _load_rules(path: String, stages: Dictionary) -> void:
+	for row: Dictionary in _read_table(path, RULE_HEADER, "Special rules", true):
+		var line: int = int(row["line"])
+		var stage: CampaignStageData = stages.get(String(row["stage"]), null)
+		var rule: String = String(row["rule"])
+		var value: String = String(row["value"])
+		if stage == null or not stage.is_duel() or not RULE_SIDES.has(String(row["side"])):
+			_error(path, line, "A special rule needs a duel of this chapter and a side (player / opponent).")
+			continue
+		var side: int = RULE_SIDES[String(row["side"])]
+		if rule == "ai":
+			if side != 1 or not PERSONALITIES.has(value):
+				_error(path, line, "ai: the opponent's personality (balanced, aggressive, defensive).")
+				continue
+			stage.ai_personality = PERSONALITIES[value]
+			continue
+		if stage.rules == null:
+			stage.rules = MatchRules.new()
+		var rules: MatchRules = stage.rules
+		match rule:
+			"life":
+				rules.life[side] = _required_int(row, "value", 1, 99, path, line)
+			"energy":
+				rules.energy[side] = _required_int(row, "value", 1, 5, path, line)
+			"card":
+				var card: CardData = _cards.get(value, null)
+				if card == null or not (card.is_unit() or (card.type == CardData.Type.ARTIFACT and not card.is_relic())):
+					_error(path, line, "card: a unit or an artifact (not a relic): %s" % value)
+					continue
+				rules.cards_of(side).append(card)
+			"ring":
+				rules.ring_holder = side
+			"survive":
+				if side != 0:
+					_error(path, line, "survive is the player's objective.")
+					continue
+				rules.objective = MatchRules.Objective.SURVIVE
+				rules.turns = _required_int(row, "value", 2, 20, path, line)
+			"destroy":
+				var target: CardData = _cards.get(value, null)
+				if side != 0 or target == null or not target.is_unit() or not _opponent_has(stage, target):
+					_error(path, line, "destroy: the player's objective, a unit of the opponent's deck or cards in play: %s" % value)
+					continue
+				rules.objective = MatchRules.Objective.DESTROY
+				rules.target = target
+			_:
+				_error(path, line, "Unknown rule %s (life, energy, card, ring, survive, destroy, ai)." % rule)
+
+
+func _opponent_has(stage: CampaignStageData, card: CardData) -> bool:
+	for data: CardData in stage.opponent_deck.cards:
+		if data.id == card.id:
+			return true
+	return stage.rules != null and stage.rules.cards_1.has(card)
 
 
 func _stage_exists(stage_id: String) -> bool:

@@ -60,7 +60,48 @@ static func setup_for(stage: CampaignStageData) -> DuelSetup:
 	var chapter: CampaignChapterData = CardDatabase.chapter_of(stage)
 	var setup := DuelSetup.new(stage.player_deck, stage.opponent_deck, chapter.difficulty)
 	setup.campaign_stage = stage
+	setup.personality = stage.ai_personality as AIProfile.Personality
 	return setup
+
+
+## A duel's special rules, as lines for the stage panel: the objective first, then each side's
+## start (Life, Energy, cards in play, the Ring). Empty without special rules.
+static func rule_texts(stage: CampaignStageData) -> Array[String]:
+	var texts: Array[String] = []
+	var rules: MatchRules = stage.rules
+	if rules == null:
+		return texts
+	var objective: String = objective_text(rules)
+	if not objective.is_empty():
+		texts.append(objective)
+	var decks: Array[DeckData] = [stage.player_deck, stage.opponent_deck]
+	for side: int in 2:
+		var leader: String = TranslationServer.translate("LEADER_%s_NAME" % String(decks[side].leader.id).to_upper())
+		if rules.life[side] > 0:
+			texts.append(TranslationServer.translate("UI_RULE_LIFE").format({"leader": leader, "life": rules.life[side]}))
+		if rules.energy[side] > 0:
+			texts.append(TranslationServer.translate("UI_RULE_ENERGY").format({"leader": leader, "energy": rules.energy[side]}))
+		if not rules.cards_of(side).is_empty():
+			var names: PackedStringArray = []
+			for card: CardData in rules.cards_of(side):
+				names.append(TranslationServer.translate("CARD_%s_NAME" % String(card.id).to_upper()))
+			texts.append(TranslationServer.translate("UI_RULE_CARDS").format({"leader": leader, "cards": ", ".join(names)}))
+		if rules.ring_holder == side:
+			texts.append(TranslationServer.translate("UI_RULE_RING").format({"leader": leader}))
+	return texts
+
+
+## The player's objective besides winning ("Objective: survive 6 turns"), or "".
+static func objective_text(rules: MatchRules) -> String:
+	if rules == null:
+		return ""
+	match rules.objective:
+		MatchRules.Objective.SURVIVE:
+			return TranslationServer.translate("UI_OBJECTIVE_SURVIVE").format({"turns": rules.turns})
+		MatchRules.Objective.DESTROY:
+			var card: String = TranslationServer.translate("CARD_%s_NAME" % String(rules.target.id).to_upper())
+			return TranslationServer.translate("UI_OBJECTIVE_DESTROY").format({"card": card})
+	return ""
 
 
 ## A finished campaign duel: its XP, and on the first win the stage done and its Rhinegold. Returns
@@ -75,6 +116,8 @@ static func record_duel(stage: CampaignStageData, won: bool) -> Dictionary:
 			change["rhinegold"] = stage.rhinegold
 			SaveManager.add_rhinegold(stage.rhinegold)
 	change["level"] = PlayerLevel.add_xp(PlayerLevel.match_xp(won, chapter.difficulty))
+	# A boss defeated, a chapter finished: campaign achievements to claim.
+	change.merge(Achievements.refresh_reached())
 	return change
 
 
@@ -105,12 +148,15 @@ static func record_ending(stage: CampaignStageData, ending: InterludeEndingData)
 	if not complete(stage):
 		SaveManager.save_profile()
 		SaveManager.profile_changed.emit()
+	# The chapter's last stage may be an Interlude: its achievement to claim.
+	change.merge(Achievements.refresh_reached())
 	return change
 
 
 ## Takes back record_duel().
 static func revert(change: Dictionary) -> void:
 	PlayerLevel.revert(change.get("level", {}))
+	Achievements.unreach(change.get("reached", []))
 	if int(change.get("rhinegold", 0)) > 0:
 		SaveManager.add_rhinegold(-int(change["rhinegold"]))
 	var stage_id: String = change.get("stage", "")

@@ -1,7 +1,7 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-12-09
+> Status: Draft · Last updated: 2026-12-11
 
 ## Overview
 
@@ -14,13 +14,12 @@
 
 ## Tutorial
 
-- The **first duel of the *Rheingold* prologue** (scene 1, *The theft of the gold*, right after the Interlude *The Rhine's depths*), in Campaign: the player plays **Alberich against the Rhinemaidens** and steals the gold. The Rhinemaidens play a Neutral deck of their own cards (Woglinde, Wellgunde, Flosshilde, *Rhinemaidens' Lament*).
+- The **first duel of the *Rheingold* prologue** (scene 1, *The theft of the gold*, right after the Interlude *The Rhine's depths*), in Campaign: the player plays **Alberich against the Rhinemaidens** and steals the gold. The Rhinemaidens play a Neutral deck of their own cards (Woglinde, Wellgunde, Flosshilde, *Rhinemaidens' Lament*). Alberich plays a tutorial deck of his own: the Nibelung starter with two *Renunciation of Love* (he forges the Ring, as in the libretto), *The Rhinegold* and a second *Nibelung Miner* instead of the two *Giant Serpents*, one *Alberich's Curse* and one *Mime's Brew* (cheaper cards for a first duel) — so a unit, a spell, an artifact, a Relic and the Ring all come up.
 - **Optional**: nothing opens at the first launch, and nothing waits for it — Quick match, the deck builder and Nibelheim are open from the start. A player who knows the rules can **Skip** it: the stage counts as done and the next one opens.
-- Teaches step by step: playing a unit, Energy, attacking, Leader ability, traits, the Ring.
-- Scripted hands and AI moves (deterministic).
+- A normal duel against the Easy AI that **pauses to explain**: the first time something shows up, the duel stops on it — the rest of the screen dimmed, the thing framed in gold — and a panel explains it, closed with **Got it**. In order: the enemy Leader (the goal), your Leader (Life, Energy), a unit, a spell, an artifact and a Relic in your hand (an affordable one first), **Undo play** once a card is played, a unit that just arrived (it attacks next turn), a unit ready to attack, the Leader ability, **End turn**; and, even during the enemy's turn, each trait as a unit carrying it appears on either board (Guard, Charge, Flying, Invisible, Valhalla) and the Ring once someone holds it. Each explanation shows once per duel; **Skip the explanations** stops them for the rest of the duel.
 - Replayable from the Campaign screen, like every stage.
 
-> **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step. **Decision (2026-12-04):** it follows the libretto's scene 1 — Alberich against the Rhinemaidens — instead of Wotan against Alberich (Wotan is not in that scene).
+> **Decision (2026-12-03):** the tutorial is **optional**: the first stage of the campaign, not a first-launch step. **Decision (2026-12-04):** it follows the libretto's scene 1 — Alberich against the Rhinemaidens — instead of Wotan against Alberich (Wotan is not in that scene). **Decision (2026-12-11):** instead of scripted hands and AI moves, the tutorial **pauses the game to explain** each card kind, action and trait the first time it appears.
 
 ## Campaign
 
@@ -51,8 +50,8 @@ A prologue and three chapters following the operas, then an epilogue. Stages are
 | ***Siegfried*** | Act I | *The Wanderer's wager* | Interlude |
 | | Act I, scene 3 | *The forging of Nothung* (Mime) | Duel |
 | | Act II | *Tracking Fafner* | Interlude |
-| | Act II, scene 1 | *Before Neidhöhle* (Alberich) | Duel |
 | | Act II, scene 2 | *The dragon*: Fafner | Boss |
+| | Act II, scene 3 | *Before Neidhöhle* (Alberich) | Duel |
 | | Act II, scene 3 | *Mime's betrayal* | Duel |
 | | Act III | *Through the magic fire*: the Woodbird leads Siegfried to the rock | Interlude |
 | | Act III, scene 2 | *The broken spear*: the Wanderer | Boss |
@@ -74,17 +73,21 @@ The **Campaign screen** lists every chapter in one scroll: the opera's title, it
 **Duels**
 
 - **The player's side is set by the story**: each duel gives the player a hero (a Leader: Alberich, Wotan, Siegmund, Brünnhilde, Siegfried…) and a preconstructed deck. The player's own decks are for Quick match.
-- **Fixed opponent**: a character, a preconstructed deck and an AI personality ([AI](../technical/05-ai-opponent.md)).
+- **Fixed opponent**: a character, a preconstructed deck and an AI personality (balanced, aggressive or defensive — [AI](../technical/05-ai-opponent.md#personalities)).
 - **Difficulty fixed by chapter**: *Das Rheingold* Easy, *Die Walküre* Normal, *Siegfried* Normal, *Götterdämmerung* Hard.
 - **Special rules**, optional per duel:
-  - starting **Life or Energy** (e.g. "Fafner's lair: the enemy Leader starts with 35 Life");
-  - **cards already in play** (e.g. Alberich already holds the Ring, Hunding starts with two guards);
-  - an **objective other than winning** (e.g. survive 8 turns, destroy a given card — [game rules](03-game-rules.md#victory-and-defeat)).
+  - starting **Life or Energy** for either side (e.g. "Fafner's lair: the enemy Leader starts with 35 Life"; Energy: more maximum Energy from the first turn);
+  - **cards already in play** (units on the board, artifacts — not relics), or **the Ring already held** (e.g. Alberich holds the Ring, Hunding starts with two guards);
+  - an **objective besides winning** for the player (bringing the enemy Leader to 0 still wins): **survive** n turns (won at the end of the player's n-th turn) or **destroy** a given enemy unit — [game rules](03-game-rules.md#victory-and-defeat); the AI plays against it: it races for the player's Leader as the last turn nears, or protects the unit to destroy and kills what threatens it ([AI](../technical/05-ai-opponent.md#evaluation-function));
+  - the stage panel lists them (the objective first), and the duel shows the objective under the turn ("Objective: survive 6 turns (2 / 6)").
+  - Prologue (draft): *On the Heights* survive 6 turns; *The Lord of the Ring* Alberich holds the Ring and starts with 25 Life; *The Ransom* Fafner starts with 30 Life; *Fafner against Fasolt* Fasolt holds the Ring. Opponents: the Giants aggressive, Fafner defensive in *The Ransom*, Alberich aggressive.
+  - *Die Walküre* (draft): *Hunding's Challenge* survive 6 turns, a Hunding's Kinsmen in play; *The Sword in the Ash Tree* Hunding (drugged) starts with 15 Life, Sieglinde at Siegmund's side, a Kinsmen and a Gibichung Vassal against him; *The Fight* Hunding starts with 30 Life and 1 more Energy; *The Ride of the Valkyries* survive 6 turns against Wotan; *Wotan's Farewell* Wotan starts with 30 Life. Opponents: Hunding aggressive, Brünnhilde defensive, Wotan aggressive then balanced. Heroes: Siegmund (a campaign Leader: *Wälse's Son*, summon a Wölfing; his Wälsung deck) in acts I–II, Brünnhilde (Valkyrie starter) in act III; Hunding is a campaign Leader too (*Hunding's Horn*, summon Hunding's Kinsmen; a Neutral deck). Measured with Normal AI on both sides (12 matches each): the duels 6–10 wins out of 12 for the player, the bosses 3–4.
+  - *Siegfried* (draft): *The Forging of Nothung* Siegfried starts with *Nothung (broken)*, against Mime (a campaign Leader: *Mime's Cunning*, deal 1 damage to a unit; a Nibelung deck); *The Dragon* Fafner holds the Ring and starts with 40 Life; *Before Neidhöhle* Siegfried holds the Ring, against Alberich; *Mime's Betrayal* Siegfried has 1 more Energy (the dragon's blood); *The Broken Spear* the Wanderer (Wotan) starts with 35 Life. Opponents: Mime defensive then aggressive, Fafner defensive, Alberich aggressive, the Wanderer balanced. Siegfried plays the Wälsung starter; the Wanderer's wager is told by the Wanderer, with Wotan's portrait. Measured as above: the duels 8–10 wins out of 12, the bosses 5–6.
 - **Defeat**: Retry or back to the campaign, no penalty; the loss gives its XP as in Quick match.
 
-**Story**: dialogues with portraits: a duel's introduction, and an Interlude; nothing is told after a duel (the next Interlude or introduction goes on with the story). Told full screen like a visual novel: the stage's backdrop (painted per stage; a plain background until then), a black band across the bottom with the speaker's name and the line, and the speaker standing on the band — against the left edge for the hero (the player's Leader, or the Interlude's replier), the right edge for the others; a tall portrait, the faction icon framed in the faction colour until character art exists; a tap shows the next line; **Back** (top left, or the device's back) closes the dialogue and returns to the campaign list (a duel's introduction then does not start the duel). No voice acting in v1.0.
+**Story**: dialogues with portraits: a duel's introduction, and an Interlude; nothing is told after a duel (the next Interlude or introduction goes on with the story). Told full screen like a visual novel: the stage's backdrop (painted per stage; a plain background until then), a black band across the bottom, starting about two thirds down the screen, and the speaker alone, half over the band — against the left edge for the hero (the player's Leader, or the Interlude's replier), the right edge for the others: their cut-out portrait (the Leaders' art for Wotan, Alberich, Brünnhilde and Siegfried; Wotan's for the Wanderer), else their faction icon framed in the faction colour; their name and line, or the hero's replies, centred in the band beside them; a tap shows the next line; **Back** (top left, or the device's back) closes the dialogue and returns to the campaign list (a duel's introduction then does not start the duel). No voice acting in v1.0.
 
-**Rewards** ([progression](06-progression.md#rewards)): Rhinegold for a duel's first win (set per stage: 20–50 in the prologue), and the XP of a Quick match at the chapter's difficulty for every finished duel (a loss too); Rhinegold and XP for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
+**Rewards** ([progression](06-progression.md#rewards)): Rhinegold for a duel's first win (set per stage: 20–50 in the prologue, 40–80 in *Die Walküre*, 50–90 in *Siegfried*), and the XP of a Quick match at the chapter's difficulty for every finished duel (a loss too); Rhinegold and XP for each Interlude ending found the first time; [achievements](06-progression.md#achievements) for each chapter finished and each boss defeated. No cards, Leaders or decks: the four starter decks are owned from the start.
 
 > **Decision (2026-12-03):** campaign rules decided: optional tutorial, the four starter decks owned from the start (the campaign unlocks no faction), a fixed illustrated map per chapter, the player's deck and Leader set by the story, difficulty fixed by chapter (Easy / Normal / Normal / Hard), special rules (starting Life / Energy, cards in play, alternative objectives), defeat without penalty, dialogues with portraits, rewards Rhinegold + XP + achievements. **Decision (2026-12-04):** stages follow the operas' acts and scenes, about 6–7 a chapter (the prologue's four scenes give 6 stages; one stage per scene, about 40, was too many). Replaces "the player can switch to their own deck" and the card / Leader / deck rewards. **Decision (2026-12-08):** the chapter map is dropped for a list of the chapters, acts and scenes; stage introductions (duels and Interludes) are told full screen; **(2026-12-09)** the dialogues after a won duel are dropped; an Interlude opens each scene (each act in the operas with acts), about 9 stages a chapter.
 

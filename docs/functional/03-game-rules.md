@@ -144,7 +144,7 @@ The end-game clock, themed on the burning of Valhalla.
 
 - Enemy Leader Life ≤ 0 → victory.
 - Both Leaders reach 0 at the same time (e.g. Götterdämmerung, area damage) → draw.
-- Campaign chapters may add **special victory conditions** (e.g. survive 8 turns, retrieve the Rhinegold).
+- Campaign duels may add an **objective** for the player besides this: survive n turns (won at the end of their n-th turn) or destroy a given enemy unit ([campaign](05-game-modes.md#campaign)).
 
 ## Timing and effect resolution
 
