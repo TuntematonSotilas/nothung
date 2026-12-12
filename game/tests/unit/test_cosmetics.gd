@@ -34,6 +34,8 @@ func test_three_home_backgrounds_and_three_boards_each_with_its_picture_and_name
 	assert_str(tr(Cosmetics.name_key("board_valkyrie_rock"))).is_equal("Fafnir's Forest")
 	assert_str(Cosmetics.texture("board_valhalla").resource_path).ends_with("board_gibichung_hall.png")
 	assert_str(Cosmetics.texture("board_valkyrie_rock").resource_path).ends_with("board_fafnir_forest.png")
+	assert_int(Cosmetics.texture("board_valhalla").get_width()).is_equal(1080)
+	assert_int(Cosmetics.texture("board_valhalla").get_height()).is_equal(640)
 	assert_object(Cosmetics.texture("")).is_null()
 	TranslationServer.set_locale(previous_locale)
 
@@ -44,7 +46,11 @@ func test_each_playable_faction_has_a_painted_default_board() -> void:
 		assert_object(texture).is_not_null()
 		assert_int(texture.get_width()).is_equal(1080)
 		assert_int(texture.get_height()).is_equal(640)
-	assert_object(Cosmetics.default_board_texture(&"neutral")).is_null()
+	var neutral_board: Texture2D = Cosmetics.default_board_texture(&"neutral")
+	assert_object(neutral_board).is_not_null()
+	assert_str(neutral_board.resource_path).ends_with("board_neutral_default.png")
+	assert_int(neutral_board.get_width()).is_equal(1080)
+	assert_int(neutral_board.get_height()).is_equal(640)
 
 
 func test_buying_needs_the_level_then_the_rhinegold_and_happens_once() -> void:
