@@ -28,8 +28,20 @@ static func open(parent: Node, data: CardData, lines: Array[String], buttons: Ar
 	var view := CardView.new()
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.set_view_scale(2.6)
-	view.set_card(data, null, false, -1, "hand", false)
+	view.set_card(data, null, false, -1, "hand", false, false)
 	content.add_child(view)
+	var rules: String = CardView.rules_text_for(data)
+	if not rules.is_empty():
+		var rules_label := Label.new()
+		rules_label.name = "RulesText"
+		rules_label.text = rules
+		rules_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		rules_label.add_theme_font_size_override("font_size", 26)
+		rules_label.add_theme_color_override("font_color", Palette.TEXT)
+		rules_label.custom_minimum_size.x = view.custom_minimum_size.x
+		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(rules_label)
 	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
 	if TranslationServer.translate(flavour_key) != flavour_key:
 		var flavour: Label = MenuUI.label(flavour_key, 26, Palette.TEXT_MUTED)

@@ -112,17 +112,88 @@ func _mouse_motion(position: Vector2) -> InputEventMouseMotion:
 	return event
 
 
-func test_an_invisible_unit_shows_its_trait_struck_through_once_revealed() -> void:
+func test_card_face_replaces_keyword_text_with_icons() -> void:
+	var view: CardView = auto_free(CardView.new())
+	view.set_card(CardDatabase.get_card(&"gerhilde"))
+	add_child(view)
+	await get_tree().process_frame
+
+	var rules_label: Label = view.find_child("RulesLabel", true, false) as Label
+	var spacer: Control = view.find_child("NoArtworkSpacer", true, false) as Control
+	assert_bool(rules_label.visible).is_true()
+	assert_str(rules_label.text).is_equal(CardView.rules_text_for(view.card_data))
+	var icons: HBoxContainer = view.find_child("KeywordIcons", true, false) as HBoxContainer
+	var stats_row: HBoxContainer = icons.get_parent() as HBoxContainer
+	assert_bool(spacer.visible).is_true()
+	assert_bool(spacer.get_index() < rules_label.get_index()).is_true()
+	assert_bool(rules_label.get_index() < stats_row.get_index()).is_true()
+	assert_bool(icons.visible).is_true()
+	assert_int(icons.get_child_count()).is_equal(2)
+	assert_str(icons.get_child(0).name).is_equal("KeywordIcon_flying")
+	assert_str(icons.get_child(1).name).is_equal("KeywordIcon_charge")
+	var type_icon: TextureRect = view.find_child("TypeIcon", true, false) as TextureRect
+	var type_label: Label = view.find_child("TypeLabel", true, false) as Label
+	assert_object(icons.get_parent()).is_same(type_icon.get_parent())
+	assert_int(icons.get_index()).is_equal(type_icon.get_index() + 1)
+	assert_str((icons.get_child(0) as TextureRect).tooltip_text).is_equal(tr("UI_TRAIT_FLYING"))
+	assert_float((icons.get_child(0) as TextureRect).modulate.a).is_less(type_label.get_theme_color("font_color").a)
+	assert_bool(CardView.rules_text_for(view.card_data).is_empty()).is_false()
+
+
+func test_wotans_ravens_card_displays_its_artwork() -> void:
+	var data: CardData = CardDatabase.get_card(&"wotans_ravens")
+	var view: CardView = auto_free(CardView.new())
+	view.set_card(data)
+	add_child(view)
+
+	var art: TextureRect = view.find_child("Artwork", true, false) as TextureRect
+	var rules_label: Label = view.find_child("RulesLabel", true, false) as Label
+	assert_object(data.art).is_not_null()
+	assert_object(art.texture).is_same(data.art)
+	assert_bool(art.visible).is_true()
+	assert_int(art.stretch_mode).is_equal(TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	assert_bool(rules_label.visible).is_false()
+
+
+func test_relic_traits_get_icons_but_granted_traits_do_not() -> void:
+	var relic_view: CardView = auto_free(CardView.new())
+	relic_view.set_card(CardDatabase.get_card(&"tarnhelm"))
+	var relic_icons: HBoxContainer = relic_view.find_child("KeywordIcons", true, false) as HBoxContainer
+	assert_bool(relic_icons.visible).is_true()
+	assert_str(relic_icons.get_child(0).name).is_equal("KeywordIcon_invisible")
+
+	var spell_view: CardView = auto_free(CardView.new())
+	spell_view.set_card(CardDatabase.get_card(&"horn_call"))
+	var spell_icons: HBoxContainer = spell_view.find_child("KeywordIcons", true, false) as HBoxContainer
+	assert_bool(spell_icons.visible).is_false()
+
+
+func test_expanded_card_detail_keeps_effect_rules_text() -> void:
+	var host: Control = auto_free(Control.new())
+	host.size = Vector2(1080, 1920)
+	add_child(host)
+	var card: CardData = CardDatabase.get_card(&"freia")
+	var detail: CardDetail = CardDetail.open(host, card, [])
+	var rules_label: Label = detail.find_child("RulesText", true, false) as Label
+	var face_rules: Label = detail.find_child("RulesLabel", true, false) as Label
+
+	assert_object(rules_label).is_not_null()
+	assert_str(rules_label.text).is_equal(CardView.rules_text_for(card))
+	assert_bool(face_rules.visible).is_false()
+
+
+func test_an_invisible_unit_icon_is_dimmed_once_revealed() -> void:
 	var toad := CardInstance.new(CardDatabase.get_card(&"alberich_toad"), 1, 600)
 	var view: CardView = auto_free(CardView.new())
 	add_child(view)
 	view.set_card(toad.data, toad)
-	var label: Label = view.find_child("RulesLabel", true, false) as Label
-	var invisible: String = tr("UI_TRAIT_INVISIBLE")
-	assert_str(label.text).contains(invisible)
-	assert_str(label.text).not_contains(String.chr(0x0336))
+	var icon: TextureRect = view.find_child("KeywordIcon_invisible", true, false) as TextureRect
+	assert_object(icon).is_not_null()
+	assert_str(icon.tooltip_text).is_equal(tr("UI_TRAIT_INVISIBLE"))
 	# It attacked: revealed.
 	toad.statuses.append(&"revealed")
 	view.set_card(toad.data, toad)
 	assert_bool(view.is_revealed()).is_true()
-	assert_str(label.text).contains(CardView.struck_through(invisible))
+	icon = view.find_child("KeywordIcon_invisible", true, false) as TextureRect
+	assert_str(icon.tooltip_text).is_equal(CardView.struck_through(tr("UI_TRAIT_INVISIBLE")))
+	assert_str(icon.modulate.to_html(false)).is_equal(Palette.TEXT_MUTED.to_html(false))

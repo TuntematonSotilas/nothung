@@ -17,6 +17,14 @@ const UNIT_RADIUS: float = 8.0
 const BAND_RADIUS: float = 4.0
 ## Space between the double border and the card face (at hand size).
 const BAND_FACE_GAP: float = 4.0
+const KEYWORD_ORDER: Array[StringName] = [&"guard", &"flying", &"charge", &"invisible", &"valhalla"]
+const KEYWORD_ICON_PATHS: Dictionary = {
+	&"guard": "res://ui/icons/trait_guard.svg",
+	&"flying": "res://ui/icons/trait_flying.svg",
+	&"charge": "res://ui/icons/trait_charge.svg",
+	&"invisible": "res://ui/icons/trait_invisible.svg",
+	&"valhalla": "res://ui/icons/trait_valhalla.svg",
+}
 
 var card_data: CardData
 var card_instance: CardInstance
@@ -37,6 +45,7 @@ var _press_position: Vector2
 var _press_active: bool = false
 var _view_scale: float = 1.0
 var _view_scale_configured: bool = false
+var _show_face_rules: bool = true
 var _face_k: float = 1.0
 var _content: VBoxContainer
 var _name_banner: PanelContainer
@@ -51,7 +60,9 @@ var _rarity_badge: PanelContainer
 var _rarity_label: Label
 var _name_label: Label
 var _art: TextureRect
+var _no_art_spacer: Control
 var _rules_label: Label
+var _keyword_row: HBoxContainer
 var _relic_badge: PanelContainer
 var _relic_icon: TextureRect
 var _relic_label: Label
@@ -87,7 +98,8 @@ func set_card(
 	draggable: bool = false,
 	drop_player: int = -1,
 	drag_kind: String = "hand",
-	zoom_allowed: bool = true
+	zoom_allowed: bool = true,
+	show_face_rules: bool = true
 ) -> void:
 	card_data = data
 	card_instance = instance
@@ -95,6 +107,7 @@ func set_card(
 	_drop_player = drop_player
 	_drag_kind = drag_kind
 	_zoom_allowed = zoom_allowed
+	_show_face_rules = show_face_rules
 	_refresh_text()
 	if is_inside_tree():
 		_apply_styles()
@@ -252,6 +265,36 @@ static func type_id_of(data: CardData) -> String:
 	return "relic" if data.is_relic() else String(CardData.Type.keys()[data.type]).to_lower()
 
 
+## Returns the localized rules shown on art-less card faces and in enlarged card views.
+static func rules_text_for(data: CardData, instance: CardInstance = null) -> String:
+	if data == null:
+		return ""
+	var key: String = "CARD_%s_RULES" % String(data.id).to_upper()
+	var rules: String = TranslationServer.translate(key)
+	if rules == key:
+		return ""
+	var invisible: String = TranslationServer.translate("UI_TRAIT_INVISIBLE")
+	if (
+		instance != null
+		and instance.statuses.has(&"revealed")
+		and instance.has_keyword(&"invisible")
+		and rules.contains(invisible)
+	):
+		rules = rules.replace(invisible, struck_through(invisible))
+	return rules
+
+
+## Standard traits with an icon, in a consistent order regardless of the Resource's array order.
+static func keyword_ids(data: CardData) -> Array[StringName]:
+	var result: Array[StringName] = []
+	if data == null:
+		return result
+	for keyword: StringName in KEYWORD_ORDER:
+		if data.keywords.has(keyword) or data.relic_keywords.has(keyword):
+			result.append(keyword)
+	return result
+
+
 func _refresh_text() -> void:
 	text = ""
 	_ensure_content()
@@ -261,20 +304,12 @@ func _refresh_text() -> void:
 		return
 	_content.visible = true
 	var card_name: String = tr("CARD_%s_NAME" % String(card_data.id).to_upper())
-	var rules: String = tr("CARD_%s_RULES" % String(card_data.id).to_upper())
-	if rules.begins_with("CARD_"):
-		rules = ""
 	_cost_label.text = str(card_data.cost)
 	var type_id: String = type_id_of(card_data)
 	_type_label.text = tr("UI_TYPE_%s" % type_id.to_upper())
 	_rarity_label.text = CardPalette.rarity_letter(card_data.rarity)
 	_set_icon(_type_icon, "res://ui/icons/type_%s.svg" % type_id)
 	_name_label.text = card_name
-	# Once an invisible unit has attacked (revealed), its Invisible trait is struck through.
-	var invisible: String = tr("UI_TRAIT_INVISIBLE")
-	if is_revealed() and rules.contains(invisible):
-		rules = rules.replace(invisible, struck_through(invisible))
-	_rules_label.text = rules
 	var is_unit: bool = card_data.type == CardData.Type.UNIT
 	_attack_stone.visible = is_unit
 	_health_stone.visible = is_unit
@@ -283,6 +318,10 @@ func _refresh_text() -> void:
 		_health_label.text = str(card_instance.health if card_instance != null else card_data.health)
 	_art.texture = card_data.art
 	_art.visible = card_data.art != null
+	_no_art_spacer.visible = card_data.art == null
+	_rules_label.text = rules_text_for(card_data, card_instance)
+	_rules_label.visible = _show_face_rules and card_data.art == null and not _rules_label.text.is_empty()
+	_refresh_keyword_icons()
 	_set_icon(_faction_icon, "res://ui/icons/faction_%s.svg" % card_data.faction)
 	var relic: CardInstance = card_instance.relic if card_instance != null else null
 	_relic_badge.visible = relic != null
@@ -291,9 +330,36 @@ func _refresh_text() -> void:
 	_apply_face_colors()
 	# The face margin depends on the type (double border or not).
 	_apply_face_scale()
-	tooltip_text = "%s\n%s" % [card_name, rules]
+	tooltip_text = card_name
 	if relic != null:
 		tooltip_text += "\n" + _relic_label.text
+
+
+func _refresh_keyword_icons() -> void:
+	for child: Node in _keyword_row.get_children():
+		_keyword_row.remove_child(child)
+		child.free()
+	_keyword_row.visible = false
+	for keyword: StringName in keyword_ids(card_data):
+		var icon_path: String = str(KEYWORD_ICON_PATHS[keyword])
+		var texture: Texture2D = load(icon_path) as Texture2D
+		if texture == null:
+			push_error("Could not load keyword icon: %s" % icon_path)
+			continue
+		var icon: TextureRect = TextureRect.new()
+		icon.name = "KeywordIcon_%s" % String(keyword)
+		icon.texture = texture
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2(18, 18)
+		icon.modulate = Color(CardPalette.TEXT_LIGHT, 0.65)
+		icon.mouse_filter = Control.MOUSE_FILTER_PASS
+		icon.tooltip_text = tr("UI_TRAIT_%s" % String(keyword).to_upper())
+		if keyword == &"invisible" and is_revealed():
+			icon.modulate = Palette.TEXT_MUTED
+			icon.tooltip_text = struck_through(icon.tooltip_text)
+		_keyword_row.add_child(icon)
+	_keyword_row.visible = _keyword_row.get_child_count() > 0
 
 
 ## `text` struck through with a combining stroke after each letter (U+0336): the game font has no
@@ -310,7 +376,7 @@ func is_revealed() -> bool:
 	return card_instance != null and card_instance.statuses.has(&"revealed") and card_instance.has_keyword(&"invisible")
 
 
-## Card face: cost, faction icon and rarity badge; name banner; illustration (when drawn); rules text;
+## Card face: cost, faction icon and rarity badge; name banner; illustration and keyword icons;
 ## attack / health (units) and the card type at the bottom.
 ## Children of a Button do not change its size, so the card keeps its fixed size whatever the text.
 func _ensure_content() -> void:
@@ -374,20 +440,22 @@ func _ensure_content() -> void:
 	_art = TextureRect.new()
 	_art.name = "Artwork"
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_art.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_art.clip_contents = true
 	_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_art.visible = false
 	_content.add_child(_art)
 
+	_no_art_spacer = Control.new()
+	_no_art_spacer.name = "NoArtworkSpacer"
+	_no_art_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_no_art_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content.add_child(_no_art_spacer)
+
 	_rules_label = _make_label("RulesLabel", Palette.TEXT)
-	_rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rules_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rules_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_rules_label.clip_text = true
-	_rules_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_rules_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_content.add_child(_rules_label)
 
 	# The Relic carried by a unit (Nothung, Tarnhelm…), just above its stats: it is not in the artifact column.
@@ -438,6 +506,13 @@ func _ensure_content() -> void:
 	_stats_row.add_child(_type_label)
 	_type_icon = _make_icon_slot("TypeIcon")
 	_stats_row.add_child(_type_icon)
+	_keyword_row = HBoxContainer.new()
+	_keyword_row.name = "KeywordIcons"
+	_keyword_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_keyword_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_keyword_row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_keyword_row.visible = false
+	_stats_row.add_child(_keyword_row)
 	_apply_face_scale()
 
 
@@ -499,7 +574,6 @@ func _stone_row(stone: PanelContainer) -> HBoxContainer:
 func _apply_face_colors() -> void:
 	var colors: Dictionary = CardPalette.colors_for(card_data)
 	var ink: Color = CardPalette.TEXT_LIGHT
-	_rules_label.add_theme_color_override("font_color", ink)
 	_name_label.add_theme_color_override("font_color", colors["text"])
 	_type_label.add_theme_color_override("font_color", Color(ink, 0.75))
 	_faction_icon.modulate = colors["frame"]
@@ -522,12 +596,13 @@ func _apply_face_scale() -> void:
 	_content.offset_right = -margin
 	_content.offset_bottom = -margin
 	_content.add_theme_constant_override("separation", roundi(4 * k))
+	_keyword_row.add_theme_constant_override("separation", roundi(3 * k))
 	_cost_label.add_theme_font_size_override("font_size", roundi(20 * k))
 	_type_label.add_theme_font_size_override("font_size", roundi(13 * k))
 	_name_label.add_theme_font_size_override("font_size", roundi(18 * k))
-	_rules_label.add_theme_font_size_override("font_size", roundi(15 * k))
 	_attack_label.add_theme_font_size_override("font_size", roundi(18 * k))
 	_health_label.add_theme_font_size_override("font_size", roundi(18 * k))
+	_rules_label.add_theme_font_size_override("font_size", roundi(12 * k))
 	_stats_row.add_theme_constant_override("separation", roundi(6 * k))
 	for icon: TextureRect in [_cost_icon, _attack_icon, _health_icon]:
 		icon.custom_minimum_size = Vector2.ONE * roundi(18 * k)
@@ -537,6 +612,8 @@ func _apply_face_scale() -> void:
 	_rarity_badge.custom_minimum_size = Vector2.ONE * roundi(20 * k)
 	_relic_label.add_theme_font_size_override("font_size", roundi(14 * k))
 	_relic_icon.custom_minimum_size = Vector2.ONE * roundi(15 * k)
+	for icon: TextureRect in _keyword_row.get_children():
+		icon.custom_minimum_size = Vector2.ONE * roundi(18 * k)
 	_apply_styles()
 
 

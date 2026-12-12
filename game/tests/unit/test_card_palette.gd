@@ -43,8 +43,7 @@ func test_card_view_colours_follow_faction_rarity_and_ring() -> void:
 	var banner: PanelContainer = valkyrie.find_child("NameBanner", true, false) as PanelContainer
 	assert_str((banner.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.to_html(false)).is_equal("e0a0b8")
 	assert_str(name_label.get_theme_color("font_color").to_html(false)).is_equal("1c1a17")
-	var rules_label: Label = valkyrie.find_child("RulesLabel", true, false) as Label
-	assert_str(rules_label.get_theme_color("font_color").to_html(false)).is_equal("f4efe4")
+	assert_bool((valkyrie.find_child("RulesLabel", true, false) as Label).visible).is_false()
 	# Cost, attack and health have no pill around them.
 	assert_object(valkyrie.find_child("AttackStone", true, false).get_theme_stylebox("panel")).is_instanceof(StyleBoxEmpty)
 	# Rarity: a letter on the rarity colour.
