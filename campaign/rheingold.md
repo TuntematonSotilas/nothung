@@ -37,7 +37,7 @@ stage can also use a starter deck (`cards/starter_decks.md`).
 
 ## Speakers
 
-Who talks in the dialogues; the portrait is the faction icon until character art exists.
+Who talks in the dialogues; the portrait is a stand-in silhouette in the faction's colour until character art exists.
 
 | id | name | faction |
 |----|------|---------|

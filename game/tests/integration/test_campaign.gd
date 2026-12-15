@@ -315,13 +315,19 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_BEFORE_1"))
 	# The hero (the stage's Leader) stands on the left, the one they talk to on the right.
 	assert_str(dialogue.speaker_side()).is_equal("left")
-	# Alberich has a cut-out portrait; Woglinde, none yet: her faction icon.
+	# Alberich has a cut-out portrait; Woglinde, none yet: the stand-in silhouette in her faction's colour,
+	# as her name. "Tap to continue" stays centred on the screen.
 	var left: TextureRect = dialogue.find_child("LeftPortrait", true, false).get_child(0) as TextureRect
 	assert_str(left.texture.resource_path).is_equal("res://assets/art/portraits/alberich.png")
 	dialogue.next_line()
 	assert_str(dialogue.speaker_side()).is_equal("right")
 	var right: TextureRect = dialogue.find_child("RightPortrait", true, false).get_child(0) as TextureRect
-	assert_str(right.texture.resource_path).is_equal("res://ui/icons/faction_neutral.svg")
+	assert_str(right.texture.resource_path).is_equal(DialogueBox.PLACEHOLDER_PORTRAIT)
+	assert_object(right.modulate).is_equal(DialogueBox.speaker_color(&"neutral"))
+	var name_label: Label = dialogue.find_child("SpeakerName", true, false) as Label
+	assert_object(name_label.get_theme_color("font_color")).is_equal(DialogueBox.speaker_color(&"neutral"))
+	var hint: Label = dialogue.find_child("TapHint", true, false) as Label
+	assert_float(hint.get_global_rect().get_center().x).is_equal_approx(dialogue.get_global_rect().get_center().x, 2.0)
 	dialogue.queue_free()
 	map.queue_free()
 	await get_tree().process_frame
