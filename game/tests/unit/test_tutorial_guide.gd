@@ -17,9 +17,13 @@ func test_the_first_turn_explains_the_goal_the_leader_then_an_affordable_unit() 
 		shown.append(tip["id"])
 		if tip["id"] == &"unit":
 			assert_int(int(tip["uid"])).is_equal(902)
+		if tip["id"] == &"card_icons":
+			# No card with traits in hand: an affordable unit, its type and trait icons framed.
+			assert_int(int(tip["uid"])).is_equal(902)
+			assert_str(String(tip["part"])).is_equal("icons")
 		guide.mark_seen(tip["id"])
 		tip = guide.next_tip(state, 0, false, false)
-	assert_array(shown).is_equal([&"goal", &"energy", &"unit", &"spell", &"end_turn"])
+	assert_array(shown).is_equal([&"goal", &"energy", &"unit", &"card_icons", &"spell", &"end_turn"])
 	# Undo, once a card is played.
 	assert_str(String(guide.next_tip(state, 0, true, false)["id"])).is_equal("undo")
 
@@ -36,6 +40,8 @@ func test_traits_are_explained_on_the_enemy_turn_too_but_cards_wait_for_the_play
 	var tip: Dictionary = guide.next_tip(state, 0, false, false)
 	assert_str(String(tip["id"])).is_equal("guard")
 	assert_int(int(tip["uid"])).is_equal(911)
+	# Just the trait's icon on the card is framed.
+	assert_str(String(tip["part"])).is_equal("guard")
 	guide.mark_seen(&"guard")
 	assert_dict(guide.next_tip(state, 0, false, false)).is_empty()
 

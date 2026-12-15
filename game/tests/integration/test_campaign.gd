@@ -496,7 +496,20 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	assert_bool((duel.get("_fx") as DuelFx).is_busy()).is_true()
 	var title: Label = overlay.find_child("TutorialTitle", true, false) as Label
 	assert_str(title.text).is_not_empty()
-	(overlay.find_child("TutorialSkipButton", true, false) as Button).pressed.emit()
+	# The first tip, the goal, frames just the enemy Leader's Life, with a pulsing outline that is not
+	# the UI gold.
+	var frame: Panel = overlay.find_child("TutorialFrame", true, false) as Panel
+	var life: Control = (duel.get("_enemy_life_label") as Control).get_parent() as Control
+	assert_bool(Rect2(frame.position, frame.size).encloses(life.get_global_rect())).is_true()
+	assert_bool(frame.size.x < (duel.get("_enemy_leader_panel") as Control).size.x * 0.5).is_true()
+	var style: StyleBoxFlat = frame.get_theme_stylebox("panel") as StyleBoxFlat
+	assert_object(style.border_color).is_not_equal(Palette.ACCENT)
+	# Skip the explanations is the small button on the left, Got it on the right.
+	var skip: Button = overlay.find_child("TutorialSkipButton", true, false) as Button
+	var next: Button = overlay.find_child("TutorialNextButton", true, false) as Button
+	assert_bool(skip.get_global_rect().position.x < next.get_global_rect().position.x).is_true()
+	assert_bool(skip.flat).is_true()
+	skip.pressed.emit()
 	await get_tree().process_frame
 	assert_bool(guide.enabled).is_false()
 	duel.queue_free()

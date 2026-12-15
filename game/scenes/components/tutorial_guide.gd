@@ -2,22 +2,23 @@ class_name TutorialGuide
 extends RefCounted
 
 ## The tutorial duel's explanations (docs/functional/05-game-modes.md#tutorial): the first time a card
-## kind, a trait or an action shows up, the duel pauses on it — the rest dimmed, the thing framed in
-## gold — and a panel explains it. Each tip shows once per duel; "Skip the explanations" stops them.
+## kind, a trait or an action shows up, the duel pauses on it — the rest dimmed, just the part concerned
+## framed by a pulsing outline — and a panel explains it. Each tip shows once per duel; "Skip the explanations" stops them.
 ## Texts: TUTORIAL_<ID>_TITLE / TUTORIAL_<ID>_TEXT.
 
-## Where a tip points: a card (its uid) or a part of the duel screen.
-enum Anchor { CARD, ENEMY_LEADER, OWN_LEADER, ABILITY, END_TURN, UNDO, RING }
+## Where a tip points: a card (its uid; "part": &"icons" for its type and trait icons, or a trait id for
+## that trait's icon) or a part of the duel screen (the enemy Leader's Life, your Life and Energy…).
+enum Anchor { CARD, ENEMY_LIFE, OWN_LIFE_ENERGY, ABILITY, END_TURN, UNDO, RING }
 
 ## Tips in the order they are checked; the traits apply to the enemy's units too.
 const TIPS: Array[StringName] = [
-	&"goal", &"energy", &"unit", &"spell", &"artifact", &"relic", &"undo", &"summoned", &"attack",
-	&"ability", &"guard", &"charge", &"flying", &"invisible", &"valhalla", &"ring", &"end_turn",
+	&"goal", &"energy", &"unit", &"card_icons", &"spell", &"artifact", &"relic", &"undo", &"summoned",
+	&"attack", &"ability", &"guard", &"charge", &"flying", &"invisible", &"valhalla", &"ring", &"end_turn",
 ]
 ## Tips that wait for the player's turn (the traits and the Ring also show during the enemy's).
 const PLAYER_TURN_ONLY: Array[StringName] = [
-	&"goal", &"energy", &"unit", &"spell", &"artifact", &"relic", &"undo", &"summoned", &"attack",
-	&"ability", &"end_turn",
+	&"goal", &"energy", &"unit", &"card_icons", &"spell", &"artifact", &"relic", &"undo", &"summoned",
+	&"attack", &"ability", &"end_turn",
 ]
 const TRAITS: Array[StringName] = [&"guard", &"charge", &"flying", &"invisible", &"valhalla"]
 
@@ -25,7 +26,7 @@ var enabled: bool = true
 var _seen: Dictionary = {}
 
 
-## The next tip to show, or {} — {"id", "anchor": Anchor, "uid": card uid for Anchor.CARD}.
+## The next tip to show, or {} — {"id", "anchor": Anchor, "uid": card uid for Anchor.CARD, "part"}.
 ## `undo_shown` / `ability_usable`: whether the duel shows Undo play and an enabled ability button.
 func next_tip(state: GameState, player_id: int, undo_shown: bool, ability_usable: bool) -> Dictionary:
 	if not enabled or state.phase != GameState.Phase.MAIN:
@@ -61,11 +62,20 @@ func _find(id: StringName, state: GameState, player_id: int, undo_shown: bool, a
 	var own: PlayerState = state.player(player_id)
 	match id:
 		&"goal":
-			return {"anchor": Anchor.ENEMY_LEADER}
+			return {"anchor": Anchor.ENEMY_LIFE}
 		&"energy":
-			return {"anchor": Anchor.OWN_LEADER}
+			return {"anchor": Anchor.OWN_LIFE_ENERGY}
 		&"unit":
 			return _hand_card(own, func(data: CardData) -> bool: return data.is_unit())
+		&"card_icons":
+			# A hand card with trait icons if there is one, else any unit: its type and traits framed.
+			var tip: Dictionary = _hand_card(own, func(data: CardData) -> bool:
+				return not CardView.keyword_ids(data).is_empty())
+			if tip.is_empty():
+				tip = _hand_card(own, func(data: CardData) -> bool: return data.is_unit())
+			if not tip.is_empty():
+				tip["part"] = &"icons"
+			return tip
 		&"spell":
 			return _hand_card(own, func(data: CardData) -> bool: return data.type == CardData.Type.SPELL)
 		&"artifact":
@@ -97,7 +107,7 @@ func _find(id: StringName, state: GameState, player_id: int, undo_shown: bool, a
 				for player: PlayerState in [own, state.player(1 - player_id)]:
 					for unit: CardInstance in player.board.cards:
 						if unit.has_keyword(id):
-							return {"anchor": Anchor.CARD, "uid": unit.uid}
+							return {"anchor": Anchor.CARD, "uid": unit.uid, "part": id}
 	return {}
 
 

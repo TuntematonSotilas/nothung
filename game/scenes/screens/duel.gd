@@ -17,6 +17,11 @@ const RESULT_PLAYS: int = 2
 const ARTIFACT_SLOTS: int = 3
 ## The long-press zoom: the card at this scale (as CardDetail in the menus).
 const ZOOM_CARD_SCALE: float = 2.6
+## Tutorial: the pulsing outline around what a tip explains (not the UI gold, so it stands out), and
+## the panel's title and text sizes.
+const TUTORIAL_FRAME_COLOR: Color = Color("#F2F2F2")
+const TUTORIAL_TITLE_SIZE: int = 30
+const TUTORIAL_TEXT_SIZE: int = 23
 const ARTIFACT_CARD_SCALE: float = 0.6
 ## Pause before and after the last floating text, before the results (seconds at speed 1).
 const RESULTS_PAUSE: float = 1.0
@@ -1791,12 +1796,18 @@ func _show_tutorial_tips() -> void:
 		await _show_tutorial_tip(tip)
 
 
-## Pauses the duel on one explanation: the rest dimmed, the thing framed in gold, the panel above or
-## below it with Skip the explanations and Got it. Counts as an animation, so the AI waits.
+## Pauses the duel on one explanation: the rest dimmed, just the part concerned framed by a pulsing
+## outline, the panel above or below it with Skip the explanations (small, on the left) and Got it.
+## Counts as an animation, so the AI waits.
 func _show_tutorial_tip(tip: Dictionary) -> void:
 	_fx.begin()
 	# Let the containers place new cards first.
 	await get_tree().process_frame
+	# A card partly under its neighbours (an overlapping hand) is brought to the front meanwhile.
+	var raised: CardView = _find_view(int(tip["uid"])) if int(tip["anchor"]) == TutorialGuide.Anchor.CARD else null
+	var raised_z: int = raised.z_index if raised != null else 0
+	if raised != null:
+		raised.z_index = 5
 	var hole: Rect2 = _tutorial_anchor_rect(tip)
 	if hole.size != Vector2.ZERO:
 		hole = hole.grow(8.0 * _ui_scale)
@@ -1830,11 +1841,21 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.draw_center = false
-		style.border_color = Palette.ACCENT
+		style.border_color = TUTORIAL_FRAME_COLOR
 		style.set_border_width_all(maxi(3, roundi(4 * _ui_scale)))
 		style.set_corner_radius_all(roundi(10 * _ui_scale))
+		style.shadow_color = Color(TUTORIAL_FRAME_COLOR, 0.6)
+		style.shadow_size = roundi(10 * _ui_scale)
 		frame.add_theme_stylebox_override("panel", style)
 		overlay.add_child(frame)
+		# Pulses (grows a little and fades) until the tip is closed; the tween goes with the frame.
+		frame.pivot_offset = hole.size * 0.5
+		var pulse: Tween = frame.create_tween().set_loops()
+		pulse.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		pulse.tween_property(frame, "scale", Vector2.ONE * 1.06, 0.55)
+		pulse.parallel().tween_property(frame, "modulate:a", 0.45, 0.55)
+		pulse.tween_property(frame, "scale", Vector2.ONE, 0.55)
+		pulse.parallel().tween_property(frame, "modulate:a", 1.0, 0.55)
 	# The panel goes on the side of the screen with more room.
 	var below: bool = hole.size == Vector2.ZERO or hole.get_center().y < viewport_size.y * 0.5
 	var column := VBoxContainer.new()
@@ -1864,21 +1885,32 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", roundi(14 * _ui_scale))
 	panel.add_child(content)
-	var title: Label = _label(TutorialGuide.title_key(tip["id"]), 26, Palette.ACCENT)
+	var title: Label = _label(TutorialGuide.title_key(tip["id"]), TUTORIAL_TITLE_SIZE, Palette.ACCENT)
 	title.name = "TutorialTitle"
 	content.add_child(title)
-	var text: Label = _label(TutorialGuide.text_key(tip["id"]), 19, Palette.TEXT)
+	var text: Label = _label(TutorialGuide.text_key(tip["id"]), TUTORIAL_TEXT_SIZE, Palette.TEXT)
 	text.name = "TutorialText"
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = panel.custom_minimum_size.x - 48.0 * _ui_scale
 	content.add_child(text)
 	var buttons := HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", roundi(16 * _ui_scale))
 	content.add_child(buttons)
-	var skip: Button = _button("UI_TUTORIAL_SKIP", 300)
+	# Skip the explanations: small and plain, on the left; Got it is the main button, on the right.
+	var skip: Button = Button.new()
 	skip.name = "TutorialSkipButton"
+	skip.text = tr("UI_TUTORIAL_SKIP")
+	skip.flat = true
+	skip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	skip.custom_minimum_size.y = roundi(48 * _ui_scale)
+	skip.add_theme_font_size_override("font_size", roundi(14 * _ui_scale))
+	for color_name: String in ["font_color", "font_hover_color", "font_pressed_color"]:
+		skip.add_theme_color_override(color_name, Palette.TEXT_MUTED)
 	buttons.add_child(skip)
+	var buttons_gap := Control.new()
+	buttons_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	buttons_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buttons.add_child(buttons_gap)
 	var next: Button = _button("UI_TUTORIAL_NEXT", 220)
 	next.name = "TutorialNextButton"
 	next.theme_type_variation = &"ButtonPrimary"
@@ -1889,19 +1921,31 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	)
 	await next.pressed
 	overlay.queue_free()
+	if raised != null and is_instance_valid(raised):
+		raised.z_index = raised_z
 	_fx.end()
 
 
-## Screen rect of what a tutorial tip points at; empty when it is not shown.
+## Screen rect of just what a tutorial tip points at (a card or one of its icons, the enemy Leader's
+## Life, your Life and Energy…); empty when it is not shown.
 func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
 	var target: Control = null
 	match int(tip["anchor"]):
 		TutorialGuide.Anchor.CARD:
-			target = _find_view(int(tip["uid"]))
-		TutorialGuide.Anchor.ENEMY_LEADER:
-			target = _enemy_leader_panel
-		TutorialGuide.Anchor.OWN_LEADER:
-			target = _own_leader_panel
+			var view: CardView = _find_view(int(tip["uid"]))
+			if view != null and tip.has("part"):
+				var part: Rect2 = _card_part_rect(view, tip["part"])
+				if part.size != Vector2.ZERO:
+					return part
+			target = view
+		TutorialGuide.Anchor.ENEMY_LIFE:
+			target = _enemy_life_label.get_parent() as Control
+		TutorialGuide.Anchor.OWN_LIFE_ENERGY:
+			# Just the Life and the Energy (their row is wider than them).
+			var life_box: Control = _own_life_label.get_parent() as Control
+			var energy_box: Control = _energy_label.get_parent() as Control
+			if life_box.is_visible_in_tree() and energy_box.is_visible_in_tree():
+				return life_box.get_global_rect().merge(energy_box.get_global_rect())
 		TutorialGuide.Anchor.ABILITY:
 			target = _ability_button
 		TutorialGuide.Anchor.END_TURN:
@@ -1915,6 +1959,21 @@ func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
 	if target == null or not target.is_visible_in_tree():
 		return Rect2()
 	return target.get_global_rect()
+
+
+## A card's type and trait icons (part &"icons"), or one trait's icon (part = the trait id); empty when
+## not shown, e.g. a trait given by a Relic has no icon on the card.
+func _card_part_rect(view: CardView, part: StringName) -> Rect2:
+	var names: Array[String] = ["KeywordIcon_%s" % part]
+	if part == &"icons":
+		names = ["TypeLabel", "TypeIcon", "KeywordIcons"]
+	var rect: Rect2 = Rect2()
+	for node_name: String in names:
+		var node: Control = view.find_child(node_name, true, false) as Control
+		if node == null or not node.is_visible_in_tree():
+			continue
+		rect = node.get_global_rect() if rect.size == Vector2.ZERO else rect.merge(node.get_global_rect())
+	return rect
 
 
 func _fx_spell(event: GameEvent, action: Action) -> void:
