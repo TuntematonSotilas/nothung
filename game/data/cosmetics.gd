@@ -43,7 +43,7 @@ static func texture(cosmetic_id: String) -> Texture2D:
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
-## The painted default board for a playable faction, or null when no such art exists.
+## The painted default board for a faction, including campaign-only neutral, or null without artwork.
 static func default_board_texture(faction: StringName) -> Texture2D:
 	var path: String = "res://assets/art/boards/board_%s_default.png" % String(faction)
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null

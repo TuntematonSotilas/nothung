@@ -839,19 +839,27 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_zoom_overlay.add_child(center)
-	# The card drawn as on the board and in the hand (current stats, Relic badge), only larger; the
-	# flavour and the duel's lines (why it cannot be played or attack, the Relic carried) under it.
+	# The card drawn as on the board and in the hand (current stats, Relic badge), only larger; rules,
+	# flavour and the duel's lines (why it cannot be played or attack, the Relic carried) are below it.
 	var view := CardView.new()
 	view.name = "ZoomedCard"
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.set_view_scale(ZOOM_CARD_SCALE)
-	view.set_card(data, instance, false, -1, "hand", false)
+	view.set_card(data, instance, false, -1, "hand", false, false)
 	var content: VBoxContainer = VBoxContainer.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_theme_constant_override("separation", 18)
 	content.custom_minimum_size.x = view.custom_minimum_size.x
 	center.add_child(content)
 	content.add_child(view)
+	var rules: String = CardView.rules_text_for(data, instance)
+	if not rules.is_empty():
+		var rules_label: Label = _label(rules, 22, Palette.TEXT)
+		rules_label.name = "RulesText"
+		rules_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		content.add_child(rules_label)
 	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
 	if tr(flavour_key) != flavour_key:
 		var flavour: Label = _label(flavour_key, 22, Palette.TEXT_MUTED)

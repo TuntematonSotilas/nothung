@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_oykaa"]
-[ext_resource type="Script" path="res://data/cards/card_data.gd" id="2_07acb"]
+[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_07acb"]
+[ext_resource type="Texture2D" path="res://assets/art/cards/wotans_ravens.png" id="2_lq65d"]
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="3_ng8c8"]
 
 [resource]
-script = ExtResource("2_07acb")
+script = ExtResource("3_ng8c8")
 id = &"wotans_ravens"
 faction = &"gods"
 subtypes = Array[StringName]([&"beast"])
@@ -13,3 +14,4 @@ attack = 1
 health = 2
 keywords = Array[StringName]([&"flying"])
 leitmotifs = Array[StringName]([&"wisdom"])
+art = ExtResource("2_lq65d")

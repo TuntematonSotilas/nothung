@@ -118,7 +118,7 @@ Frames follow the [card colour system](#card-colour-system): 4 frames (thin bord
 > **Decision (2026-10-30):** every frame is a **rectangle** (no more rounded spells). Spells, artifacts and relics get a **double border** whose motif tells the type: zigzag (spell), diagonal hatching (artifact), beads (relic); small diamonds fill the corners. The card face and the name banner sit inside the inner line. This replaces the rounded frame and the artifact type tab.
 
 - Every frame: a thin border in the **faction frame colour** (dark gold for the Ring) and the card **name on a banner** in that colour (full-width band), on a **dark background** (`#16181D`) that the card illustration will cover. Top row: cost (left), then the **faction icon** in the faction colour and the **rarity badge** (letter C / R / E / L on the rarity colour) on the right. Bottom row: attack and health (units, left) and the **card type** (name, then its icon once drawn) on the right. Cost, attack and health are bare icon + number, without a pill.
-- The illustration (`assets/art/cards/<id>.png`) is shown between the name and the rules text when it exists.
+- The illustration (`assets/art/cards/<id>.png`) is shown between the name and the bottom row when it exists. Without one, the rules text sits above the bottom row. `wotans_ravens.png` is a crop of the author's photo of the original painting; it was not cleaned up or retouched. The card pipeline attaches it by card ID.
 - Selection, "ready to attack" and "target" are an outer **glow** (gold / red), so the faction frame stays visible.
 - Rules text is always light (`#F4EFE4`) on the dark background; the name uses the "Card text" colour of the [faction palette](#faction-palette-draft) on its banner (dark ink on Valkyries and Neutral).
 
@@ -127,6 +127,8 @@ Frames follow the [card colour system](#card-colour-system): 4 frames (thin bord
 > **Decision (2026-10-21):** **Standard UI icons** (Life, Energy, attack, pause, end turn, undo, close, settings cog, Nibelheim forge, refresh, victory laurel crown, defeat broken shield, achievements trophy, XP rune stone…) come from the [game-icons.net](https://game-icons.net) library (CC BY 3.0, credited in [CREDITS.md](../../CREDITS.md)). Card-type icons are hand-drawn by the author, like the rest of the artwork.
 
 > **Decision (2026-10-23):** **Faction icons** come from game-icons.net too (the author no longer draws them), all by Lorc: Gods — *Barbed spear*, Nibelungs — *Anvil*, Wälsungs — *Broadsword*, Valkyries — *Winged emblem*, Neutral — *Waves*. Shown in the top-right corner of every card, tinted with the faction frame colour.
+
+> **Update (2026-12-12):** Standard trait icons (Guard, Flying, Charge, Invisible, Valhalla) also come from game-icons.net and are credited in [CREDITS.md](../../CREDITS.md).
 
 - Format: **SVG** rather than an icon font. Godot imports SVG as a crisp texture at any size and tints it in game; icon fonts need codepoints and rich-text labels.
 - In-game icons are single-colour on a transparent background (white or black, any shade): the game tints them (`modulate`).
@@ -149,7 +151,7 @@ Buttons can get a painted frame instead of the flat theme colours:
 > **Decision (2026-10-21):** Duel backgrounds are **visual** boards (Valhalla, Nibelheim, Rhine depths, Gibichung hall…). Bonuses or penalties tied to a place exist only as [campaign duel special rules](05-game-modes.md#campaign).
 
 - File: `game/assets/art/boards/<artwork_name>.png`, **1080 × 640** (landscape), shown dimmed behind each player's play area; a purchased board overrides the player's faction default. The opponent uses their faction's default board. Cosmetic IDs stored in profiles may differ from artwork filenames ([cosmetics](06-progression.md#cosmetics)). Home backgrounds: `game/assets/art/backgrounds/<id>.png`, **1080 × 1920**, behind the main menu. Campaign dialogue portraits: `game/assets/art/portraits/<speaker>.png`, the character cut out on a transparent background (any size; shown 640 px high), made from the Leaders' paintings by `tools/cutout_portrait.py` (Pillow, NumPy, SciPy) until dedicated art exists. Campaign dialogue backdrops: `game/assets/art/dialogues/<id>.png`, **1080 × 1920**, one per stage (`backdrop` in `campaign/<chapter>.md`; to paint — a plain background until then).
-- The default Gods, Nibelungs, Walsungs and Valkyries boards are cropped from the author's paintings; they are used when no cosmetic board is selected. Other board files are generated placeholders (gradients and shapes made by a script — not drawn, not AI) and must be replaced before release.
+- The default Gods, Nibelungs, Walsungs and Valkyries boards are cropped from the author's paintings; campaign-only Neutral opponents use their own painted default. They are used when no cosmetic board is selected. The Gibichung Hall bonus board is also hand-painted. Other board files are generated placeholders (gradients and shapes made by a script — not drawn, not AI) and must be replaced before release.
 
 > **Decision (2026-11-26):** a board covers only the player's play area (not the whole duel); boards and home backgrounds are cosmetics bought in Nibelheim.
 - Composition: interest at the **top and bottom edges**; keep the two play areas (roughly the middle 60 % of the height) **calm and low in contrast**, since cards sit on them.
@@ -174,7 +176,7 @@ Buttons can get a painted frame instead of the flat theme colours:
 ## Asset rights checklist
 
 - [ ] All artwork hand-drawn for the project by the author — no AI-generated images, no public-domain placeholders left ([artwork policy](../tools/art-tools.md#artwork-policy)).
-- [ ] Standard UI icons and faction icons from game-icons.net credited in `CREDITS.md` (CC BY 3.0) — the only third-party images allowed ([icons](#icons)).
+- [ ] Standard UI, faction and trait icons from game-icons.net credited in `CREDITS.md` (CC BY 3.0) — the only third-party images allowed ([icons](#icons)).
 - [ ] Every audio file has a documented source + licence (keep a `CREDITS.md`).
 - [ ] Fonts licensed for embedding in apps (e.g. SIL OFL).
 - [ ] Libretto quotes: German original is public domain; translations must be public domain or our own.

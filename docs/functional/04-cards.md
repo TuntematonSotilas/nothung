@@ -1,7 +1,7 @@
 # Cards
 
 > Card anatomy, types, traits, rarities and deckbuilding rules. Card list lives in data files (see [technical/03-data-model.md](../technical/03-data-model.md)).
-> Status: Draft · Last updated: 2026-11-18
+> Status: Draft · Last updated: 2026-12-12
 
 ## Card anatomy
 
@@ -12,13 +12,11 @@
 │                         │
 │        [ artwork ]      │  illustration (when drawn)
 │                         │
-│ Guard.                  │  traits
-│ On play: draw a card.   │  rules text
-│ ⚔ 3  ♥ 5        Unit ▣  │  attack · health (units) · type name + icon
+│ ⚔ 3  ♥ 5   Unit ▣ ◈ ↗ │  stats · type · standard-trait icons
 └─────────────────────────┘
 ```
 
-> **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is in the rules text. Subtype and flavour text are not shown on the card face yet (planned for the zoomed card).
+> **Updated (2026-12-12):** standard traits are shown as icons to the right of the card type in the bottom row. On cards without artwork, the rules text is shown above the bottom row, which holds the attack, health, type and trait icons. On illustrated cards, the rules remain in the enlarged card view. The current icon traits are Guard, Flying, Charge, Invisible and Valhalla; icons have localized tooltips. **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is shown in the enlarged rules details.
 
 | Field | Required | Notes |
 |-------|----------|-------|
@@ -30,9 +28,9 @@
 | Rarity | ✔ | See below |
 | Attack / Health | units only | |
 | Traits | – | See below |
-| Rules text | – | Must be generated / validated from the card's effects |
-| Flavour text | – | Libretto quote or paraphrase |
-| Artwork | ✔ | |
+| Rules text | – | Must be generated / validated from the card's effects; shown on cards without artwork and in the enlarged view |
+| Flavour text | – | Libretto quote or paraphrase; shown in the enlarged view |
+| Artwork | – | Optional; cards without artwork show their rules above the bottom row |
 
 ## Card types
 

@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-08
+> Status: Draft · Last updated: 2026-12-12
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -180,8 +180,9 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
     - [x] Nibelungs — `boards/board_nibelungs_default.png`
     - [x] Walsungs — `boards/board_walsungs_default.png`
     - [x] Valkyries — `boards/board_valkyries_default.png`
+    - [x] Neutral campaign opponents — `boards/board_neutral_default.png`
   - Cosmetic duel boards (1080 × 640):
-    - [ ] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
+    - [x] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
     - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
     - [ ] *The Ring* — `boards/board_ring.png`
 - [ ] Character portraits for the other campaign speakers (`game/assets/art/portraits/<speaker>.png`; Wotan, Alberich, Brünnhilde and Siegfried done from the Leaders' art, the Wanderer with Wotan's; a stand-in silhouette in the faction's colour until then)

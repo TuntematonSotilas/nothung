@@ -81,6 +81,20 @@ func test_default_board_uses_the_players_faction_art() -> void:
 	await get_tree().process_frame
 
 
+func test_campaign_neutral_opponent_uses_the_neutral_board() -> void:
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
+	DuelSetup.next = CampaignProgress.setup_for(stage)
+	var duel: Control = await _create_duel()
+	var enemy_backdrop: TextureRect = duel.find_child("EnemyBoardBackdrop", true, false) as TextureRect
+
+	assert_object(enemy_backdrop).is_not_null()
+	assert_str(enemy_backdrop.texture.resource_path).ends_with("board_neutral_default.png")
+
+	duel.queue_free()
+	await get_tree().process_frame
+	DuelSetup.next = null
+
+
 func test_redraw_shows_the_hand_with_new_hand_and_keep() -> void:
 	var duel: Control = await _create_duel()
 	var current_match: Match = duel.get("_match") as Match
@@ -168,8 +182,12 @@ func test_the_bearer_of_a_relic_shows_it_on_a_badge_and_in_its_zoom() -> void:
 	# The zoom draws the card itself (current stats, the Relic badge), and Close has no icon.
 	var zoomed: CardView = duel.find_child("ZoomedCard", true, false) as CardView
 	assert_object(zoomed.card_instance).is_same(bearer.card_instance)
+	assert_bool((zoomed.find_child("RulesLabel", true, false) as Label).visible).is_false()
 	assert_bool((zoomed.find_child("RelicBadge", true, false) as Control).visible).is_true()
 	assert_object((duel.find_child("CloseZoomButton", true, false) as Button).icon).is_null()
+	var rules_label: Label = duel.find_child("RulesText", true, false) as Label
+	assert_object(rules_label).is_not_null()
+	assert_str(rules_label.text).is_equal(CardView.rules_text_for(bearer.card_data, bearer.card_instance))
 	var title: Label = duel.find_child("RelicTitle", true, false) as Label
 	assert_object(title).is_not_null()
 	assert_str(title.text).contains(tr("CARD_NOTHUNG_NAME"))
