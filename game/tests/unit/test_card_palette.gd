@@ -106,9 +106,7 @@ func _view(
 	return view
 
 
-func test_every_faction_has_its_icon_on_the_card() -> void:
+func test_the_card_shows_its_faction_by_colour_only() -> void:
 	for faction: StringName in [&"gods", &"nibelungs", &"walsungs", &"valkyries", &"neutral"]:
 		var view: CardView = await _view(CardData.Type.UNIT, faction)
-		var icon: TextureRect = view.find_child("FactionIcon", true, false) as TextureRect
-		assert_bool(icon.visible).override_failure_message("No icon for %s" % faction).is_true()
-		assert_object(icon.texture).is_not_null()
+		assert_object(view.find_child("FactionIcon", true, false)).is_null()

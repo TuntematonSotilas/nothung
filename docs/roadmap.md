@@ -169,7 +169,8 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
 - [ ] Full logo with the title, built on the icon emblem
 - [x] Card frames drawn by the game: rectangles, double border with a motif by type (spell / artifact / relic), faction colour on border + name banner, rarity letter badge ([card frames](functional/08-art-and-audio.md#card-frames))
 - [x] Faction icons (game-icons.net)
-- [ ] Card-type and trait icons
+- [x] Trait icons (game-icons.net: Shield, Fluffy wing, Sprint, Ghost, Greek temple)
+- [ ] Card-type icons
 - [ ] Backgrounds to draw, replacing the generated placeholders ([cosmetics](functional/06-progression.md#cosmetics), [formats](functional/08-art-and-audio.md#duel-backgrounds)):
   - Home backgrounds (1080 × 1920):
     - [ ] *The Rhine Depths* — `backgrounds/home_rhine_depths.png`

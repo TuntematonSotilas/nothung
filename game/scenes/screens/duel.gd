@@ -852,7 +852,7 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 	content.custom_minimum_size.x = view.custom_minimum_size.x
 	center.add_child(content)
 	content.add_child(view)
-	var rules: String = CardView.rules_text_for(data, instance)
+	var rules: String = CardView.rules_without_traits(data, instance)
 	if not rules.is_empty():
 		var rules_label: Label = _label(rules, 22, Palette.TEXT)
 		rules_label.name = "RulesText"
@@ -860,6 +860,8 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(rules_label)
+	# The traits shown as icons on the card: icon, name and what each does.
+	content.add_child(CardView.trait_legend(data, instance, view.custom_minimum_size.x, 22))
 	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
 	if tr(flavour_key) != flavour_key:
 		var flavour: Label = _label(flavour_key, 22, Palette.TEXT_MUTED)

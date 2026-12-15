@@ -20,10 +20,10 @@
 | **Banished** | Removed from the game permanently |
 | **Ability** | Umbrella term for anything a card or Leader does: traits, triggers, Leader ability |
 | **Redraw** | Putting back part of the opening hand and drawing that many, once, before the first turn. Screen: **Opening hand** |
-| **Trait** | Short named ability with a fixed effect (Guard, Charge…) — see [04-cards](04-cards.md#traits-initial-list) |
+| **Trait** | Short named ability with a fixed effect (Guard, Charge…) — see [04-cards](04-cards.md#traits) |
 | **Trigger** | Ability that fires on an event (On play, On death…) |
 | **Götterdämmerung** | End-game clock: from turn 10, each Leader takes increasing damage at the start of its turn |
-| **Leitmotif** | Synergy tag linking related cards |
+| **Leitmotif** | Data tag linking related cards, for future synergies (no game effect yet, not a trait) |
 | **Curse** | Drawback attached to the Ring and cursed cards |
 | **Relic** | Artifact attached to one of your units (equipment), e.g. Nothung, Tarnhelm |
 | **Bearer** | The unit carrying a Relic; *Bearer (X)* restricts which units can carry it |

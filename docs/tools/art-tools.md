@@ -11,7 +11,7 @@ A final card is **not** a single image. It is composed at runtime by the `CardVi
 
 ```
 CardView = frame + rarity badge drawn by Godot (border motif by type, colour by faction, letter by rarity)
-         + artwork + faction icon
+         + artwork + trait icons
          + text rendered by Godot (name, cost, rules, stats)
 ```
 

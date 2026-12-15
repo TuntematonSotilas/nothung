@@ -52,7 +52,6 @@ var _name_banner: PanelContainer
 var _cost_stone: PanelContainer
 var _cost_icon: TextureRect
 var _cost_label: Label
-var _faction_icon: TextureRect
 var _frame_band: CardFrameBand
 var _type_label: Label
 var _type_icon: TextureRect
@@ -295,6 +294,73 @@ static func keyword_ids(data: CardData) -> Array[StringName]:
 	return result
 
 
+## The card's rules without the lines that only name a standard trait ("Flying."): the trait legend of
+## the enlarged views explains those.
+static func rules_without_traits(data: CardData, instance: CardInstance = null) -> String:
+	var rules: String = rules_text_for(data, instance)
+	var trait_lines: Array[String] = []
+	for keyword: StringName in keyword_ids(data):
+		var trait_name: String = TranslationServer.translate("UI_TRAIT_%s" % String(keyword).to_upper())
+		trait_lines.append(trait_name + ".")
+		trait_lines.append(struck_through(trait_name) + ".")
+	var kept: PackedStringArray = []
+	for line: String in rules.split("\n"):
+		if not trait_lines.has(line.strip_edges()):
+			kept.append(line)
+	return "\n".join(kept).strip_edges()
+
+
+## One row per standard trait of the card, for the enlarged views: its icon, its name and what it does.
+## A revealed Invisible unit's row is struck through and dimmed, as on the card.
+static func trait_legend(data: CardData, instance: CardInstance, width: float, font_size: int) -> VBoxContainer:
+	var legend: VBoxContainer = VBoxContainer.new()
+	legend.name = "TraitLegend"
+	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	legend.custom_minimum_size.x = width
+	legend.add_theme_constant_override("separation", roundi(font_size * 0.5))
+	var revealed: bool = instance != null and instance.statuses.has(&"revealed") and instance.has_keyword(&"invisible")
+	for keyword: StringName in keyword_ids(data):
+		var dimmed: bool = keyword == &"invisible" and revealed
+		var row: HBoxContainer = HBoxContainer.new()
+		row.name = "Trait_%s" % String(keyword)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_theme_constant_override("separation", roundi(font_size * 0.6))
+		var icon: TextureRect = TextureRect.new()
+		icon.name = "Icon"
+		icon.texture = load(str(KEYWORD_ICON_PATHS[keyword])) as Texture2D
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.custom_minimum_size = Vector2.ONE * roundi(font_size * 1.5)
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.modulate = Palette.TEXT_MUTED if dimmed else CardPalette.TEXT_LIGHT
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(icon)
+		var key: String = "UI_TRAIT_%s" % String(keyword).to_upper()
+		var trait_name: String = TranslationServer.translate(key)
+		var text: RichTextLabel = RichTextLabel.new()
+		text.name = "Text"
+		text.bbcode_enabled = true
+		text.fit_content = true
+		text.scroll_active = false
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		text.add_theme_font_size_override("normal_font_size", font_size)
+		text.add_theme_color_override("default_color", Palette.TEXT_MUTED if dimmed else Palette.TEXT)
+		var name_color: Color = Palette.TEXT_MUTED if dimmed else Palette.ACCENT
+		text.text = "[color=#%s]%s[/color]  %s" % [
+			name_color.to_html(false),
+			struck_through(trait_name) if dimmed else trait_name,
+			TranslationServer.translate(key + "_HELP"),
+		]
+		row.add_child(text)
+		legend.add_child(row)
+	legend.visible = legend.get_child_count() > 0
+	return legend
+
+
 func _refresh_text() -> void:
 	text = ""
 	_ensure_content()
@@ -322,7 +388,6 @@ func _refresh_text() -> void:
 	_rules_label.text = rules_text_for(card_data, card_instance)
 	_rules_label.visible = _show_face_rules and card_data.art == null and not _rules_label.text.is_empty()
 	_refresh_keyword_icons()
-	_set_icon(_faction_icon, "res://ui/icons/faction_%s.svg" % card_data.faction)
 	var relic: CardInstance = card_instance.relic if card_instance != null else null
 	_relic_badge.visible = relic != null
 	if relic != null:
@@ -376,7 +441,7 @@ func is_revealed() -> bool:
 	return card_instance != null and card_instance.statuses.has(&"revealed") and card_instance.has_keyword(&"invisible")
 
 
-## Card face: cost, faction icon and rarity badge; name banner; illustration and keyword icons;
+## Card face: cost and rarity badge (the frame colour gives the faction); name banner; illustration and keyword icons;
 ## attack / health (units) and the card type at the bottom.
 ## Children of a Button do not change its size, so the card keeps its fixed size whatever the text.
 func _ensure_content() -> void:
@@ -410,9 +475,6 @@ func _ensure_content() -> void:
 	top_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(top_gap)
-	# Faction icon top right, in the faction colour, next to the rarity badge.
-	_faction_icon = _make_icon_slot("FactionIcon")
-	top.add_child(_faction_icon)
 	# Rarity badge in the corner: a letter (C / R / E / L) on the rarity colour, so colour is never the only cue.
 	_rarity_badge = PanelContainer.new()
 	_rarity_badge.name = "RarityBadge"
@@ -536,7 +598,7 @@ func _make_icon(icon_name: String, color: Color) -> TextureRect:
 	return icon
 
 
-## Icon loaded from a file that may not exist yet (faction and type icons); hidden until it does.
+## Icon loaded from a file that may not exist yet (type icons); hidden until it does.
 func _make_icon_slot(node_name: String) -> TextureRect:
 	var icon: TextureRect = TextureRect.new()
 	icon.name = node_name
@@ -576,7 +638,6 @@ func _apply_face_colors() -> void:
 	var ink: Color = CardPalette.TEXT_LIGHT
 	_name_label.add_theme_color_override("font_color", colors["text"])
 	_type_label.add_theme_color_override("font_color", Color(ink, 0.75))
-	_faction_icon.modulate = colors["frame"]
 	_type_icon.modulate = Color(ink, 0.75)
 
 
@@ -606,7 +667,6 @@ func _apply_face_scale() -> void:
 	_stats_row.add_theme_constant_override("separation", roundi(6 * k))
 	for icon: TextureRect in [_cost_icon, _attack_icon, _health_icon]:
 		icon.custom_minimum_size = Vector2.ONE * roundi(18 * k)
-	_faction_icon.custom_minimum_size = Vector2.ONE * roundi(26 * k)
 	_type_icon.custom_minimum_size = Vector2.ONE * roundi(18 * k)
 	_rarity_label.add_theme_font_size_override("font_size", roundi(14 * k))
 	_rarity_badge.custom_minimum_size = Vector2.ONE * roundi(20 * k)

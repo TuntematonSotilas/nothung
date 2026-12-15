@@ -30,7 +30,7 @@ static func open(parent: Node, data: CardData, lines: Array[String], buttons: Ar
 	view.set_view_scale(2.6)
 	view.set_card(data, null, false, -1, "hand", false, false)
 	content.add_child(view)
-	var rules: String = CardView.rules_text_for(data)
+	var rules: String = CardView.rules_without_traits(data)
 	if not rules.is_empty():
 		var rules_label := Label.new()
 		rules_label.name = "RulesText"
@@ -42,6 +42,8 @@ static func open(parent: Node, data: CardData, lines: Array[String], buttons: Ar
 		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(rules_label)
+	# The traits shown as icons on the card: icon, name and what each does.
+	content.add_child(CardView.trait_legend(data, null, view.custom_minimum_size.x, 26))
 	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
 	if TranslationServer.translate(flavour_key) != flavour_key:
 		var flavour: Label = MenuUI.label(flavour_key, 26, Palette.TEXT_MUTED)

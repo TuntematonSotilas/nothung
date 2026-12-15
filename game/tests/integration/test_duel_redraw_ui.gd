@@ -187,7 +187,7 @@ func test_the_bearer_of_a_relic_shows_it_on_a_badge_and_in_its_zoom() -> void:
 	assert_object((duel.find_child("CloseZoomButton", true, false) as Button).icon).is_null()
 	var rules_label: Label = duel.find_child("RulesText", true, false) as Label
 	assert_object(rules_label).is_not_null()
-	assert_str(rules_label.text).is_equal(CardView.rules_text_for(bearer.card_data, bearer.card_instance))
+	assert_str(rules_label.text).is_equal(CardView.rules_without_traits(bearer.card_data, bearer.card_instance))
 	var title: Label = duel.find_child("RelicTitle", true, false) as Label
 	assert_object(title).is_not_null()
 	assert_str(title.text).contains(tr("CARD_NOTHUNG_NAME"))

@@ -178,8 +178,43 @@ func test_expanded_card_detail_keeps_effect_rules_text() -> void:
 	var face_rules: Label = detail.find_child("RulesLabel", true, false) as Label
 
 	assert_object(rules_label).is_not_null()
-	assert_str(rules_label.text).is_equal(CardView.rules_text_for(card))
+	assert_str(rules_label.text).is_equal(CardView.rules_without_traits(card))
 	assert_bool(face_rules.visible).is_false()
+
+
+func test_the_expanded_card_explains_its_traits_with_their_icons() -> void:
+	var host: Control = auto_free(Control.new())
+	host.size = Vector2(1080, 1920)
+	add_child(host)
+	# Gerhilde: "Flying. Charge." only, so no rules text under the card, one legend row per trait.
+	var card: CardData = CardDatabase.get_card(&"gerhilde")
+	var detail: CardDetail = CardDetail.open(host, card, [])
+	assert_object(detail.find_child("RulesText", true, false)).is_null()
+	var legend: VBoxContainer = detail.find_child("TraitLegend", true, false) as VBoxContainer
+	assert_int(legend.get_child_count()).is_equal(2)
+	assert_str(legend.get_child(0).name).is_equal("Trait_flying")
+	assert_str(legend.get_child(1).name).is_equal("Trait_charge")
+	var icon: TextureRect = legend.get_child(0).find_child("Icon", false, false) as TextureRect
+	assert_str(icon.texture.resource_path).is_equal(CardView.KEYWORD_ICON_PATHS[&"flying"])
+	var text: RichTextLabel = legend.get_child(0).find_child("Text", false, false) as RichTextLabel
+	assert_str(text.get_parsed_text()).contains(tr("UI_TRAIT_FLYING"))
+	assert_str(text.get_parsed_text()).contains(tr("UI_TRAIT_FLYING_HELP"))
+
+
+func test_rules_keep_their_effects_without_the_trait_lines() -> void:
+	assert_str(CardView.rules_without_traits(CardDatabase.get_card(&"gerhilde"))).is_empty()
+	# A trait inside an effect stays: the Tarnhelm gives Invisible.
+	var tarnhelm: CardData = CardDatabase.get_card(&"tarnhelm")
+	assert_str(CardView.rules_without_traits(tarnhelm)).is_equal(CardView.rules_text_for(tarnhelm))
+
+
+func test_a_revealed_invisible_unit_s_legend_row_is_dimmed() -> void:
+	var toad := CardInstance.new(CardDatabase.get_card(&"alberich_toad"), 1, 600)
+	toad.statuses.append(&"revealed")
+	var legend: VBoxContainer = auto_free(CardView.trait_legend(toad.data, toad, 600, 22)) as VBoxContainer
+	var row: Node = legend.find_child("Trait_invisible", false, false)
+	assert_str((row.find_child("Icon", false, false) as TextureRect).modulate.to_html(false)).is_equal(Palette.TEXT_MUTED.to_html(false))
+	assert_str((row.find_child("Text", false, false) as RichTextLabel).get_parsed_text()).contains(CardView.struck_through(tr("UI_TRAIT_INVISIBLE")))
 
 
 func test_an_invisible_unit_icon_is_dimmed_once_revealed() -> void:

@@ -43,7 +43,7 @@
   - `CardGrid` (`scenes/components/card_grid.gd`): scrolling 3-column grid of `CardView`s (zoom gesture off) scaled to the screen width, a caption under each card (`set_caption()`, faded card when not available), `card_tapped` — a press that scrolled the grid by more than a few pixels is not a tap; `show_only()` hides the cells that do not match; `sorted_cards()` sorts by faction, cost, name.
   - `CardFilterBar` (`card_filter_bar.gd`): faction chips + Filters button (with the number of active filters) + count label, unfolding the captioned chip rows (`MenuUI.chip()`, one `ButtonGroup` per row); `matches()` is static and unit-tested; the deck editor presets Owned and omits the ownership row so unowned cards cannot be shown.
   - `PressPick` (`press_pick.gd`): on a button inside a `ScrollContainer`, emits `tapped` only when the press did not scroll the container, so a swipe over a card scrolls instead of opening or adding it. Used by `CardGrid` and the deck chips.
-  - `CardDetail` (`card_detail.gd`): the card large with its flavour, lines given by the screen and optional buttons; tapping outside the buttons closes it.
+  - `CardDetail` (`card_detail.gd`): the card large with its rules (`CardView.rules_without_traits()`), its trait legend (`CardView.trait_legend()`), its flavour, lines given by the screen and optional buttons; tapping outside the buttons closes it.
 - Settings, Quick match, My decks and the `DeckPicker` centre their content vertically under the title: the body `VBoxContainer` expands to the free height (inside its `ScrollContainer` where there is one, so it still scrolls when taller) with `alignment = ALIGNMENT_CENTER`.
 - `scenes/screens/quick_match.tscn`: the current deck only (`CurrentDeckTile`) and Change deck (`DeckPicker`, then the screen rebuilds keeping the opponent and difficulty); Play right after the difficulty.
 - `scenes/screens/collection.tscn`: every card, captions "× n" / "Not owned" (no links: My decks and Nibelheim are in the main menu).
@@ -59,12 +59,12 @@
 
 ## CardView
 
-- `scenes/components/card_view.gd` displays translated name/rules, Energy cost and runtime/unit stats.
+- `scenes/components/card_view.gd` displays translated name/rules, Energy cost and runtime/unit stats. No faction icon on the face (the frame colour tells the faction). Standard traits are icons in the bottom row (`KeywordIcons`, `KEYWORD_ICON_PATHS` → `ui/icons/trait_<trait>.svg`). `trait_legend(data, instance, width, font_size)` builds the enlarged views' `TraitLegend` (one `Trait_<trait>` row: `Icon` + `Text`, a RichTextLabel with the name in gold and `UI_TRAIT_<TRAIT>_HELP`); `rules_without_traits()` drops the rules lines that only name a trait.
 - **Frame drawn in code** ([card frames](../functional/08-art-and-audio.md#card-frames)): `_card_style()` builds a rectangular `StyleBoxFlat` (`UNIT_RADIUS` / `BAND_RADIUS` corners) whose border takes the faction frame colour from `CardPalette` (`ui/theme/card_palette.gd`: faction frame / trim, card background, rarity colours, Ring) on the shared dark background. Children add the name banner (`NameBanner`, faction colour), the cost / attack / health holders (bare, no pill), the rarity badge (`RarityBadge`: letter on the rarity colour) and, for spells, artifacts and relics, the double border (`FrameBand`, `scenes/components/card_frame_band.gd`: inner line + zigzag / hatching / beads drawn in `_draw()`, behind the face; the face margin and the name banner then stop at the inner line). Sizes follow the card's size (`_face_k`), so hand, board and zoom cards share one layout.
 - Highlights are a `shadow` glow on the style; neither the card nor its face clip, so the glow and the full-width name banner can draw outside the face (the rules text clips itself).
 - The duel reconstructs hand/board/Leader/Energy/Life views from `Match` state after authoritative `GameEvent`s; views never mutate the rules engine.
 - A unit carrying a Relic shows the `RelicBadge` (above the stats: `RelicName`, and the `type_relic.svg` icon once drawn); the duel zoom of the bearer adds `RelicInfo` (`UI_CARRIES_RELIC`, bonus, the Relic's rules).
-- The duel's long-press zoom (`_show_card_zoom()`) shows a `CardView` (`ZoomedCard`, `ZOOM_CARD_SCALE` 2.6, with the instance) like `CardDetail` in the menus, then the flavour, the block reasons, `RelicInfo` and Close (no icon).
+- The duel's long-press zoom (`_show_card_zoom()`) shows a `CardView` (`ZoomedCard`, `ZOOM_CARD_SCALE` 2.6, with the instance) like `CardDetail` in the menus, then `RulesText` (`rules_without_traits()`), `TraitLegend`, the flavour, the block reasons, `RelicInfo` and Close (no icon).
 - Exhausted and ready units have distinct visual states. Pooling is not implemented yet.
 
 ## Input

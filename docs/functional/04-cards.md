@@ -1,13 +1,13 @@
 # Cards
 
 > Card anatomy, types, traits, rarities and deckbuilding rules. Card list lives in data files (see [technical/03-data-model.md](../technical/03-data-model.md)).
-> Status: Draft · Last updated: 2026-12-12
+> Status: Draft · Last updated: 2026-12-15
 
 ## Card anatomy
 
 ```
 ┌─────────────────────────┐  frame in the faction colour: thin border (unit) or double border whose motif gives the type
-│ ⚡3              ☉  [R]  │  cost · faction icon (faction colour) · rarity badge
+│ ⚡3                 [R]  │  cost · rarity badge (the frame colour gives the faction)
 │█ Wotan █████████████████│  name on a full-width banner in the faction colour
 │                         │
 │        [ artwork ]      │  illustration (when drawn)
@@ -16,7 +16,7 @@
 └─────────────────────────┘
 ```
 
-> **Updated (2026-12-12):** standard traits are shown as icons to the right of the card type in the bottom row. On cards without artwork, the rules text is shown above the bottom row, which holds the attack, health, type and trait icons. On illustrated cards, the rules remain in the enlarged card view. The current icon traits are Guard, Flying, Charge, Invisible and Valhalla; icons have localized tooltips. **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is shown in the enlarged rules details.
+> **Updated (2026-12-15):** no faction icon on the card any more: the frame and banner colour already tell the faction (the icons stay on deck tiles and filters). The enlarged card (menus and duel) lists the card's traits under it, one row each: icon, name and what it does ("Flying — Ignores Guard: can attack any unit or the Leader."); a rules line that only names a trait ("Flying.") is left out of the rules there. **Updated (2026-12-12):** standard traits are shown as icons to the right of the card type in the bottom row. On cards without artwork, the rules text is shown above the bottom row, which holds the attack, health, type and trait icons. On illustrated cards, the rules remain in the enlarged card view. The current icon traits are Guard, Flying, Charge, Invisible and Valhalla; icons have localized tooltips. **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is shown in the enlarged rules details.
 
 | Field | Required | Notes |
 |-------|----------|-------|
@@ -42,23 +42,21 @@
 | **Artifact — Relic** | Equipment: attached to one of your units instead of the artifact zone ([Relic rules](03-game-rules.md#relics-equipment)) |
 | **Leader** | Not in the deck; chosen at deck creation; provides Life and Leader ability (its base ability or a [power](06-progression.md#leader-powers) chosen in the deck editor) |
 
-## Traits (initial list)
+## Traits
 
-| Trait | Effect |
-|---------|--------|
-| **Guard** | Enemies must attack this unit first |
-| **Charge** | Can attack the turn it is played |
-| **Flying** | Ignores Guard: can attack any target even when the enemy has Guard units (Valkyries, the dragon…) |
-| **Valhalla** | When destroyed, can be resurrected by Valkyrie effects (marks heroic units) |
-| **Leitmotif (Y)** | Bonus if you played another card with motif Y this turn |
-| **Cursed** | Holder suffers a drawback (Ring and related cards) |
-| **Invisible** | Cannot be attacked or targeted by the opponent until it attacks (Tarnhelm). Effects that hit all units still hit it; a hidden Guard does not force attacks |
-| **Fated** | Effect triggers when the Norns' prophecy condition is met |
-| **Bearer (X)** | Relic only: can be attached only to a unit of subtype or name X (e.g. *Bearer (Wälsung)*) |
+| Trait | Icon | Effect |
+|-------|------|--------|
+| **Guard** | Shield | Enemies must attack this unit first |
+| **Charge** | Sprinter | Can attack the turn it is played |
+| **Flying** | Wing | Ignores Guard: can attack any target even when the enemy has Guard units (Valkyries, the dragon…) |
+| **Valhalla** | Temple | When destroyed, can be resurrected by Valkyrie effects (marks heroic units) |
+| **Invisible** | Ghost | Cannot be attacked or targeted by the opponent until it attacks (Tarnhelm). Effects that hit all units still hit it; a hidden Guard does not force attacks |
 
 > **Decision (2026-10-15):** With a single board row ([03-game-rules](03-game-rules.md)), there is no blocking: **Flying = ignores Guard**.
 
-> **Decision (2026-10-09):** At most **10 traits** in v1.0, so rules text stays short on a phone screen. The list above has **9 of 10** traits since *Forge X* (never used by a card) was dropped on 2026-10-28; *reforge* is an effect, not a trait.
+> **Decision (2026-10-09):** At most **10 traits** in v1.0, so rules text stays short on a phone screen. *Forge X* (never used by a card) was dropped on 2026-10-28; *reforge* is an effect, not a trait.
+
+> **Decision (2026-12-15):** the list matches the game: **5 traits**, each with an icon on the card. Not traits: **Bearer (X)** is a Relic rule written in its rules text ([Relics](03-game-rules.md#relics-equipment)); the **curse** belongs to the Ring ([The Ring](03-game-rules.md#the-ring-signature-mechanic)); **leitmotifs** are a data tag on cards (`leitmotifs`) with no game effect yet. *Leitmotif (Y)*, *Cursed* and *Fated* were dropped as traits (no card used them).
 
 ## Rarities
 
