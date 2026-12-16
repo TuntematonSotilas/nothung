@@ -15,10 +15,10 @@ work as in `campaign/rheingold.md`; speakers already listed there (Wotan, Fricka
 
 Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 
-| id | name | faction | life | ability_name | ability_cost | ability | flavour |
-|----|------|---------|------|--------------|-------------|---------|---------|
-| siegmund | Siegmund | walsungs | 20 | Wälse's Son | 2 | summon(wolfing) | "Wälse! Wälse! Where is your sword?" — Siegmund, Die Walküre |
-| hunding | Hunding | neutral | 20 | Hunding's Horn | 3 | summon(hundings_kinsmen) | |
+| id | name | faction | life | ability_name | ability_cost | ability |
+|----|------|---------|------|--------------|-------------|---------|
+| siegmund | Siegmund | walsungs | 20 | Wälse's Son | 2 | summon(wolfing) |
+| hunding | Hunding | neutral | 20 | Hunding's Horn | 3 | summon(hundings_kinsmen) |
 
 ## Decks
 

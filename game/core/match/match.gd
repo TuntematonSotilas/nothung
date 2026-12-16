@@ -44,6 +44,7 @@ func _init(deck_a: DeckData = null, deck_b: DeckData = null, seed: int = 0, rule
 	_state.redraw_player = 0
 	for player: PlayerState in _state.players:
 		_shuffle(player.deck.cards)
+	_stack_opening_hands(rules)
 
 	for player_id: int in 2:
 		var opening_count: int = 4 if player_id == _state.active_player else 5
@@ -362,6 +363,22 @@ func _apply_rules(rules: MatchRules) -> void:
 					player.artifacts.add(_new_instance(data, player_id))
 	if rules.ring_holder >= 0:
 		_state.ring_holder = rules.ring_holder
+
+
+## Special rule `hand`: those cards of the deck go on top of it after the shuffle, so the opening hand
+## deals them (cards are drawn from the back).
+func _stack_opening_hands(rules: MatchRules) -> void:
+	if rules == null:
+		return
+	for player_id: int in 2:
+		var deck: Array = _state.player(player_id).deck.cards
+		for data: CardData in rules.hand_of(player_id):
+			for index: int in range(deck.size() - 1, -1, -1):
+				var card: CardInstance = deck[index]
+				if card.data.id == data.id:
+					deck.remove_at(index)
+					deck.append(card)
+					break
 
 
 func _new_instance(data: CardData, owner: int) -> CardInstance:

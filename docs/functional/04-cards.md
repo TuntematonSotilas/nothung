@@ -16,7 +16,7 @@
 └─────────────────────────┘
 ```
 
-> **Updated (2026-12-15):** no faction icon on the card any more: the frame and banner colour already tell the faction (the icons stay on deck tiles and filters). The enlarged card (menus and duel) lists the card's traits under it, one row each: icon, name and what it does ("Flying — Ignores Guard: can attack any unit or the Leader."); a rules line that only names a trait ("Flying.") is left out of the rules there. **Updated (2026-12-12):** standard traits are shown as icons to the right of the card type in the bottom row. On cards without artwork, the rules text is shown above the bottom row, which holds the attack, health, type and trait icons. On illustrated cards, the rules remain in the enlarged card view. The current icon traits are Guard, Flying, Charge, Invisible and Valhalla; icons have localized tooltips. **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is shown in the enlarged rules details.
+> **Updated (2026-12-16):** in the enlarged card's legend the trait name sits under its icon, its effect to the right; the rarity is a line at the top right above the card ("Rarity: Common"). Flavour texts were removed from the game and its data. A little less margin above the cost than on the other sides. Two abilities with the same trigger share one line: "On play: Create the Ring and draw 1 card." (the same effect twice stays "(×2)"). Charge icon: a fist. **Updated (2026-12-15):** no faction icon on the card any more: the frame and banner colour already tell the faction (the icons stay on deck tiles and filters). The enlarged card (menus and duel) lists the card's traits under it, one row each: icon, name and what it does ("Flying — Ignores Guard: can attack any unit or the Leader."); a rules line that only names a trait ("Flying.") is left out of the rules there. **Updated (2026-12-12):** standard traits are shown as icons to the right of the card type in the bottom row. On cards without artwork, the rules text is shown above the bottom row, which holds the attack, health, type and trait icons. On illustrated cards, the rules remain in the enlarged card view. The current icon traits are Guard, Flying, Charge, Invisible and Valhalla; icons have localized tooltips. **Updated (2026-10-23):** layout as built in the game ([card frames](08-art-and-audio.md#card-frames)). Frames are drawn by the game, not painted: the faction colour is on the border and the name banner, the background stays dark until the illustration covers it. The **frame** encodes the type: every frame is a rectangle; units have a thin border, spells / artifacts / relics a **double border** whose motif tells the type (zigzag · diagonal hatching · beads). **Update (2026-10-28 / 2026-10-30):** the octagon, the rounded spell frame and the Bearer ribbon were dropped; the Bearer requirement is shown in the enlarged rules details.
 
 | Field | Required | Notes |
 |-------|----------|-------|
@@ -29,7 +29,6 @@
 | Attack / Health | units only | |
 | Traits | – | See below |
 | Rules text | – | Must be generated / validated from the card's effects; shown on cards without artwork and in the enlarged view |
-| Flavour text | – | Libretto quote or paraphrase; shown in the enlarged view |
 | Artwork | – | Optional; cards without artwork show their rules above the bottom row |
 
 ## Card types
@@ -47,7 +46,7 @@
 | Trait | Icon | Effect |
 |-------|------|--------|
 | **Guard** | Shield | Enemies must attack this unit first |
-| **Charge** | Sprinter | Can attack the turn it is played |
+| **Charge** | Fist | Can attack the turn it is played |
 | **Flying** | Wing | Ignores Guard: can attack any target even when the enemy has Guard units (Valkyries, the dragon…) |
 | **Valhalla** | Temple | When destroyed, can be resurrected by Valkyrie effects (marks heroic units) |
 | **Invisible** | Ghost | Cannot be attacked or targeted by the opponent until it attacks (Tarnhelm). Effects that hit all units still hit it; a hidden Guard does not force attacks |

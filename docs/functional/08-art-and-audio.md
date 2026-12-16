@@ -128,7 +128,7 @@ Frames follow the [card colour system](#card-colour-system): 4 frames (thin bord
 
 > **Decision (2026-10-23):** **Faction icons** come from game-icons.net too (the author no longer draws them), all by Lorc: Gods — *Barbed spear*, Nibelungs — *Anvil*, Wälsungs — *Broadsword*, Valkyries — *Winged emblem*, Neutral — *Waves*. Shown on deck tiles, the deck editor, Quick match and the faction filters, tinted with the faction frame colour; no longer on the cards (2026-12-15: the frame colour is enough).
 
-> **Update (2026-12-12):** Standard trait icons (Guard, Flying, Charge, Invisible, Valhalla) also come from game-icons.net and are credited in [CREDITS.md](../../CREDITS.md). **Update (2026-12-15):** replaced, so that Flying no longer repeats the Valkyries' *Winged emblem*: Guard — *Shield* (Sbed), Flying — *Fluffy wing* (Lorc), Charge — *Sprint* (Lorc), Invisible — *Ghost* (Lorc), Valhalla — *Greek temple* (Delapouite). Files `game/ui/icons/trait_<trait>.svg`.
+> **Update (2026-12-12):** Standard trait icons (Guard, Flying, Charge, Invisible, Valhalla) also come from game-icons.net and are credited in [CREDITS.md](../../CREDITS.md). **Update (2026-12-15):** replaced, so that Flying no longer repeats the Valkyries' *Winged emblem*: Guard — *Shield* (Sbed), Flying — *Fluffy wing* (Lorc), Charge — *Fist* (Lorc, 2026-12-16; *Sprint* before), Invisible — *Ghost* (Lorc), Valhalla — *Greek temple* (Delapouite). Files `game/ui/icons/trait_<trait>.svg`.
 
 - Format: **SVG** rather than an icon font. Godot imports SVG as a crisp texture at any size and tints it in game; icon fonts need codepoints and rich-text labels.
 - In-game icons are single-colour on a transparent background (white or black, any shade): the game tints them (`modulate`).

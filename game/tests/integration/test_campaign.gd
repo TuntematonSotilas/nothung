@@ -460,7 +460,10 @@ func test_campaign_duels_play_their_special_rules() -> void:
 	assert_int(CampaignProgress.setup_for(heights).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
 	var boss: CampaignStageData = CardDatabase.get_stage(&"rg_6")
 	assert_int(boss.rules.ring_holder).is_equal(1)
-	assert_object(CardDatabase.get_stage(&"rg_2").rules).is_null()
+	# The tutorial only deals its showcase unit in the opening hand, which the panel does not list.
+	var tutorial: CampaignStageData = CardDatabase.get_stage(&"rg_2")
+	assert_array(tutorial.rules.hand_0.map(func(card: CardData) -> StringName: return card.id)).is_equal([&"hoard_bearers"])
+	assert_array(CampaignProgress.rule_texts(tutorial)).is_empty()
 	# The panel lists them, the objective first.
 	for done: StringName in [&"rg_1", &"rg_2", &"rg_3"]:
 		CampaignProgress.complete(CardDatabase.get_stage(done))
@@ -489,6 +492,12 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	var duel: Control = await _open("res://scenes/screens/duel.tscn")
 	var guide: TutorialGuide = duel.get("_tutorial") as TutorialGuide
 	assert_object(guide).is_not_null()
+	# The tutorial always deals its showcase unit, the Hoard Bearers (Guard), in the opening hand.
+	var match_state: GameState = (duel.get("_match") as Match).get_state()
+	var dealt: bool = false
+	for card: CardInstance in match_state.player(0).hand.cards:
+		dealt = dealt or card.data.id == &"hoard_bearers"
+	assert_bool(dealt).is_true()
 	duel.call("_confirm_redraw")
 	var overlay: Node = await _tutorial_overlay(duel)
 	assert_object(overlay).is_not_null()
@@ -496,12 +505,13 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	assert_bool((duel.get("_fx") as DuelFx).is_busy()).is_true()
 	var title: Label = overlay.find_child("TutorialTitle", true, false) as Label
 	assert_str(title.text).is_not_empty()
-	# The first tip, the goal, frames just the enemy Leader's Life, with a pulsing outline that is not
-	# the UI gold.
+	# The goal (first when the player starts; the AI may start, then a trait of its units can come
+	# first) frames just the enemy Leader's Life, with a pulsing outline that is not the UI gold.
 	var frame: Panel = overlay.find_child("TutorialFrame", true, false) as Panel
-	var life: Control = (duel.get("_enemy_life_label") as Control).get_parent() as Control
-	assert_bool(Rect2(frame.position, frame.size).encloses(life.get_global_rect())).is_true()
-	assert_bool(frame.size.x < (duel.get("_enemy_leader_panel") as Control).size.x * 0.5).is_true()
+	if title.text == tr(TutorialGuide.title_key(&"goal")):
+		var life: Control = (duel.get("_enemy_life_label") as Control).get_parent() as Control
+		assert_bool(Rect2(frame.position, frame.size).encloses(life.get_global_rect())).is_true()
+		assert_bool(frame.size.x < (duel.get("_enemy_leader_panel") as Control).size.x * 0.5).is_true()
 	var style: StyleBoxFlat = frame.get_theme_stylebox("panel") as StyleBoxFlat
 	assert_object(style.border_color).is_not_equal(Palette.ACCENT)
 	# Skip the explanations is the small button on the left, Got it on the right.

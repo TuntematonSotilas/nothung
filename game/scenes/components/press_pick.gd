@@ -10,7 +10,7 @@ signal tapped
 const MOVE_TOLERANCE: int = 12
 
 var _scroll: ScrollContainer
-var _scroll_at_press: int = 0
+var _scroll_at_press: Vector2i = Vector2i.ZERO
 
 
 static func attach(button: BaseButton, scroll: ScrollContainer) -> PressPick:
@@ -23,10 +23,15 @@ static func attach(button: BaseButton, scroll: ScrollContainer) -> PressPick:
 
 
 func _on_down() -> void:
-	_scroll_at_press = _scroll.scroll_vertical if _scroll != null else 0
+	_scroll_at_press = _offset()
 
 
 func _on_pressed() -> void:
-	var scrolled: int = absi((_scroll.scroll_vertical if _scroll != null else 0) - _scroll_at_press)
-	if scrolled <= MOVE_TOLERANCE:
+	var scrolled: Vector2i = (_offset() - _scroll_at_press).abs()
+	if maxi(scrolled.x, scrolled.y) <= MOVE_TOLERANCE:
 		tapped.emit()
+
+
+## The container's scroll, both ways (the deck editor's card row scrolls sideways).
+func _offset() -> Vector2i:
+	return Vector2i(_scroll.scroll_horizontal, _scroll.scroll_vertical) if _scroll != null else Vector2i.ZERO

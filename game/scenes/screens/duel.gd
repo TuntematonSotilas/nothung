@@ -844,8 +844,8 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_zoom_overlay.add_child(center)
-	# The card drawn as on the board and in the hand (current stats, Relic badge), only larger; rules,
-	# flavour and the duel's lines (why it cannot be played or attack, the Relic carried) are below it.
+	# The card drawn as on the board and in the hand (current stats, Relic badge), only larger, its rarity
+	# at the top right above it; rules, the trait legend and the duel's lines (why it cannot be played or attack, the Relic carried) are below it.
 	var view := CardView.new()
 	view.name = "ZoomedCard"
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -856,6 +856,7 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 	content.add_theme_constant_override("separation", 18)
 	content.custom_minimum_size.x = view.custom_minimum_size.x
 	center.add_child(content)
+	content.add_child(CardView.rarity_label(data, 20))
 	content.add_child(view)
 	var rules: String = CardView.rules_without_traits(data, instance)
 	if not rules.is_empty():
@@ -865,15 +866,8 @@ func _show_card_zoom(data: CardData, instance: CardInstance, source: CardView) -
 		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(rules_label)
-	# The traits shown as icons on the card: icon, name and what each does.
+	# The legend: each trait's icon (its name under it) and what it does.
 	content.add_child(CardView.trait_legend(data, instance, view.custom_minimum_size.x, 22))
-	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
-	if tr(flavour_key) != flavour_key:
-		var flavour: Label = _label(flavour_key, 22, Palette.TEXT_MUTED)
-		flavour.name = "Flavour"
-		flavour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		flavour.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		content.add_child(flavour)
 	if instance != null and _match.get_state().player(HUMAN_PLAYER).hand.find(instance.uid) != null:
 		var reason: StringName = _match.play_block_reason(HUMAN_PLAYER, instance.uid)
 		if reason != &"" and reason != &"not_your_turn":
@@ -1787,9 +1781,7 @@ func _show_tutorial_tips() -> void:
 	if _tutorial == null or not is_inside_tree():
 		return
 	while _match.get_state().phase != GameState.Phase.GAME_OVER:
-		var tip: Dictionary = _tutorial.next_tip(
-			_match.get_state(), HUMAN_PLAYER, _undo_snapshot != null, not _ability_button.disabled
-		)
+		var tip: Dictionary = _tutorial.next_tip(_match.get_state(), HUMAN_PLAYER, _undo_snapshot != null)
 		if tip.is_empty():
 			return
 		_tutorial.mark_seen(tip["id"])
@@ -1926,8 +1918,8 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	_fx.end()
 
 
-## Screen rect of just what a tutorial tip points at (a card or one of its icons, the enemy Leader's
-## Life, your Life and Energy…); empty when it is not shown.
+## Screen rect of just what a tutorial tip points at (a card or one of its parts, the enemy Leader's
+## Life, your Life, your Energy…); empty when it is not shown.
 func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
 	var target: Control = null
 	match int(tip["anchor"]):
@@ -1940,12 +1932,10 @@ func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
 			target = view
 		TutorialGuide.Anchor.ENEMY_LIFE:
 			target = _enemy_life_label.get_parent() as Control
-		TutorialGuide.Anchor.OWN_LIFE_ENERGY:
-			# Just the Life and the Energy (their row is wider than them).
-			var life_box: Control = _own_life_label.get_parent() as Control
-			var energy_box: Control = _energy_label.get_parent() as Control
-			if life_box.is_visible_in_tree() and energy_box.is_visible_in_tree():
-				return life_box.get_global_rect().merge(energy_box.get_global_rect())
+		TutorialGuide.Anchor.OWN_LIFE:
+			target = _own_life_label.get_parent() as Control
+		TutorialGuide.Anchor.OWN_ENERGY:
+			target = _energy_label.get_parent() as Control
 		TutorialGuide.Anchor.ABILITY:
 			target = _ability_button
 		TutorialGuide.Anchor.END_TURN:
@@ -1961,12 +1951,19 @@ func _tutorial_anchor_rect(tip: Dictionary) -> Rect2:
 	return target.get_global_rect()
 
 
-## A card's type and trait icons (part &"icons"), or one trait's icon (part = the trait id); empty when
-## not shown, e.g. a trait given by a Relic has no icon on the card.
+## One part of a card: its cost, Attack, Health, type (name and icon) or a trait's icon (part = the
+## trait id); empty when not shown, e.g. a trait given by a Relic has no icon on the card.
 func _card_part_rect(view: CardView, part: StringName) -> Rect2:
 	var names: Array[String] = ["KeywordIcon_%s" % part]
-	if part == &"icons":
-		names = ["TypeLabel", "TypeIcon", "KeywordIcons"]
+	match part:
+		&"cost":
+			names = ["CostStone"]
+		&"attack":
+			names = ["AttackStone"]
+		&"health":
+			names = ["HealthStone"]
+		&"type":
+			names = ["TypeLabel", "TypeIcon"]
 	var rect: Rect2 = Rect2()
 	for node_name: String in names:
 		var node: Control = view.find_child(node_name, true, false) as Control

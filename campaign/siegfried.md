@@ -14,9 +14,9 @@ content. The tables work as in `campaign/rheingold.md`; speakers already listed 
 
 ## Leaders
 
-| id | name | faction | life | ability_name | ability_cost | ability | flavour |
-|----|------|---------|------|--------------|-------------|---------|---------|
-| mime | Mime | nibelungs | 20 | Mime's Cunning | 2 | damage(selected_unit, 1) | "Endless drudgery! Toil without purpose!" — Mime, Siegfried |
+| id | name | faction | life | ability_name | ability_cost | ability |
+|----|------|---------|------|--------------|-------------|---------|
+| mime | Mime | nibelungs | 20 | Mime's Cunning | 2 | damage(selected_unit, 1) |
 
 ## Decks
 

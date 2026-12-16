@@ -1,7 +1,7 @@
 class_name CardDetail
 extends ColorRect
 
-## A card shown large over the screen, with its flavour and lines given by the screen (copies owned…),
+## A card shown large over the screen, with its rarity above it, its rules, its trait legend and lines given by the screen (copies owned…),
 ## and optional buttons under it. Tapping outside the buttons closes it.
 
 
@@ -29,6 +29,7 @@ static func open(parent: Node, data: CardData, lines: Array[String], buttons: Ar
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.set_view_scale(2.6)
 	view.set_card(data, null, false, -1, "hand", false, false)
+	content.add_child(CardView.rarity_label(data, 24))
 	content.add_child(view)
 	var rules: String = CardView.rules_without_traits(data)
 	if not rules.is_empty():
@@ -42,15 +43,8 @@ static func open(parent: Node, data: CardData, lines: Array[String], buttons: Ar
 		rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rules_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		content.add_child(rules_label)
-	# The traits shown as icons on the card: icon, name and what each does.
+	# The legend: each trait's icon (its name under it) and what it does.
 	content.add_child(CardView.trait_legend(data, null, view.custom_minimum_size.x, 26))
-	var flavour_key: String = "CARD_%s_FLAVOUR" % String(data.id).to_upper()
-	if TranslationServer.translate(flavour_key) != flavour_key:
-		var flavour: Label = MenuUI.label(flavour_key, 26, Palette.TEXT_MUTED)
-		flavour.custom_minimum_size.x = view.custom_minimum_size.x
-		flavour.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		flavour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		content.add_child(flavour)
 	for index: int in lines.size():
 		var line: Label = MenuUI.label(lines[index], 28, Palette.ACCENT)
 		line.name = "Line%d" % index

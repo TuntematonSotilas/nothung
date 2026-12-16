@@ -26,6 +26,43 @@ func test_long_press_requests_zoom_and_is_consumed() -> void:
 	assert_bool(view.consume_long_press()).is_false()
 
 
+func test_a_long_press_on_overlapping_hand_cards_opens_the_one_seen_on_top() -> void:
+	# The hand overlaps its cards: the next card covers the right part of the previous one.
+	var hand: HBoxContainer = auto_free(HBoxContainer.new()) as HBoxContainer
+	hand.add_theme_constant_override("separation", -60)
+	add_child(hand)
+	var under: CardView = CardView.new()
+	under.set_card(CardDatabase.get_card(&"freia"))
+	hand.add_child(under)
+	var over: CardView = CardView.new()
+	over.set_card(CardDatabase.get_card(&"fricka"))
+	hand.add_child(over)
+	await get_tree().process_frame
+	var overlap: Vector2 = Vector2(over.get_global_rect().position.x + 10, over.get_global_rect().get_center().y)
+	assert_bool(under.get_global_rect().has_point(overlap)).is_true()
+	assert_bool(over.is_topmost_at(overlap)).is_true()
+	assert_bool(under.is_topmost_at(overlap)).is_false()
+	var zoomed: Array[StringName] = []
+	for view: CardView in [under, over]:
+		view.zoom_requested.connect(func(data: CardData, _instance: CardInstance) -> void: zoomed.append(data.id))
+	var touch := InputEventScreenTouch.new()
+	touch.position = overlap
+	touch.pressed = true
+	under._input(touch)
+	over._input(touch)
+	await get_tree().create_timer(0.65).timeout
+	touch.pressed = false
+	under._input(touch)
+	over._input(touch)
+	assert_array(zoomed).is_equal([&"fricka"])
+	# The visible part of the card underneath is still its own.
+	assert_bool(under.is_topmost_at(under.get_global_rect().position + Vector2(10, 10))).is_true()
+	# A raised card (the selected one) is on top of the next card.
+	under.z_index = 1
+	assert_bool(under.is_topmost_at(overlap)).is_true()
+	assert_bool(over.is_topmost_at(overlap)).is_false()
+
+
 func test_card_drop_emits_source_and_target_information() -> void:
 	var card_data: CardData = CardDatabase.get_card(&"freia")
 	var instance: CardInstance = CardInstance.new(card_data, 0, 42)
@@ -194,11 +231,17 @@ func test_the_expanded_card_explains_its_traits_with_their_icons() -> void:
 	assert_int(legend.get_child_count()).is_equal(2)
 	assert_str(legend.get_child(0).name).is_equal("Trait_flying")
 	assert_str(legend.get_child(1).name).is_equal("Trait_charge")
-	var icon: TextureRect = legend.get_child(0).find_child("Icon", false, false) as TextureRect
+	# The rarity is a line at the top right above the card, not in the legend.
+	var rarity: Label = detail.find_child("RarityLabel", true, false) as Label
+	assert_str(rarity.text).is_equal(tr("UI_RARITY_LABEL").format({"rarity": tr("UI_RARITY_COMMON")}))
+	assert_int(rarity.horizontal_alignment).is_equal(HORIZONTAL_ALIGNMENT_RIGHT)
+	# The trait's icon with its name under it, then what it does.
+	var icon: TextureRect = legend.get_child(0).find_child("Icon", true, false) as TextureRect
 	assert_str(icon.texture.resource_path).is_equal(CardView.KEYWORD_ICON_PATHS[&"flying"])
-	var text: RichTextLabel = legend.get_child(0).find_child("Text", false, false) as RichTextLabel
-	assert_str(text.get_parsed_text()).contains(tr("UI_TRAIT_FLYING"))
-	assert_str(text.get_parsed_text()).contains(tr("UI_TRAIT_FLYING_HELP"))
+	var name_label: Label = legend.get_child(0).find_child("Name", true, false) as Label
+	assert_str(name_label.text).is_equal(tr("UI_TRAIT_FLYING"))
+	assert_object(name_label.get_parent()).is_same(icon.get_parent())
+	assert_str((legend.get_child(0).find_child("Text", false, false) as Label).text).is_equal(tr("UI_TRAIT_FLYING_HELP"))
 
 
 func test_rules_keep_their_effects_without_the_trait_lines() -> void:
@@ -213,8 +256,8 @@ func test_a_revealed_invisible_unit_s_legend_row_is_dimmed() -> void:
 	toad.statuses.append(&"revealed")
 	var legend: VBoxContainer = auto_free(CardView.trait_legend(toad.data, toad, 600, 22)) as VBoxContainer
 	var row: Node = legend.find_child("Trait_invisible", false, false)
-	assert_str((row.find_child("Icon", false, false) as TextureRect).modulate.to_html(false)).is_equal(Palette.TEXT_MUTED.to_html(false))
-	assert_str((row.find_child("Text", false, false) as RichTextLabel).get_parsed_text()).contains(CardView.struck_through(tr("UI_TRAIT_INVISIBLE")))
+	assert_str((row.find_child("Icon", true, false) as TextureRect).modulate.to_html(false)).is_equal(Palette.TEXT_MUTED.to_html(false))
+	assert_str((row.find_child("Name", true, false) as Label).text).is_equal(CardView.struck_through(tr("UI_TRAIT_INVISIBLE")))
 
 
 func test_an_invisible_unit_icon_is_dimmed_once_revealed() -> void:

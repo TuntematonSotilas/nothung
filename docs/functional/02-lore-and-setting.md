@@ -79,6 +79,6 @@ Principle: **follow the libretto whenever it creates good gameplay**; when the g
 
 ## Tone
 
-Epic, tragic, mythic. Visual and textual tone takes the opera seriously (no parody). Card flavour texts can quote or paraphrase the libretto (public domain; use our own English translation or a public-domain one).
+Epic, tragic, mythic. Visual and textual tone takes the opera seriously (no parody).
 
 > **Decision (2026-10-09):** Original German names in every language (Wotan, Brünnhilde, Nothung, Götterdämmerung…). Only UI and rules text are translated.

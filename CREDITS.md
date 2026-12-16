@@ -34,6 +34,6 @@ Licence: [Creative Commons Attribution 3.0](https://creativecommons.org/licenses
 | `faction_neutral.svg` | Waves | Lorc |
 | `trait_guard.svg` | Shield | Sbed |
 | `trait_flying.svg` | Fluffy wing | Lorc |
-| `trait_charge.svg` | Sprint | Lorc |
+| `trait_charge.svg` | Fist | Lorc |
 | `trait_invisible.svg` | Ghost | Lorc |
 | `trait_valhalla.svg` | Greek temple | Delapouite |

@@ -16,6 +16,9 @@ enum Objective { WIN, SURVIVE, DESTROY }
 ## Cards in play at the start: units on the board, artifacts (not relics) among the artifacts.
 @export var cards_0: Array[CardData] = []
 @export var cards_1: Array[CardData] = []
+## Cards of the side's deck always dealt in its opening hand (the tutorial's showcase unit).
+@export var hand_0: Array[CardData] = []
+@export var hand_1: Array[CardData] = []
 ## Who holds the Ring at the start (-1: nobody).
 @export var ring_holder: int = -1
 ## Player 0's objective.
@@ -28,9 +31,13 @@ func cards_of(player_id: int) -> Array[CardData]:
 	return cards_0 if player_id == 0 else cards_1
 
 
+func hand_of(player_id: int) -> Array[CardData]:
+	return hand_0 if player_id == 0 else hand_1
+
+
 func is_empty() -> bool:
 	return life == [0, 0] and energy == [0, 0] and cards_0.is_empty() and cards_1.is_empty() \
-			and ring_holder == -1 and objective == Objective.WIN
+			and hand_0.is_empty() and hand_1.is_empty() and ring_holder == -1 and objective == Objective.WIN
 
 
 ## Destroy: whether `unit` is the enemy unit player 0 must destroy (a unit of player 1).

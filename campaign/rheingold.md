@@ -17,11 +17,11 @@ translations live in `game/localization/strings.csv` (`CAMPAIGN_*` keys). Draft 
 Campaign-only Leaders (never in Quick match, the collection or Nibelheim). Same columns as
 `cards/leaders.md`.
 
-| id | name | faction | life | ability_name | ability_cost | ability | flavour |
-|----|------|---------|------|--------------|-------------|---------|---------|
-| woglinde | Woglinde | neutral | 15 | Weia! Waga! | 2 | heal(friendly_leader, 2) | |
-| fasolt | Fasolt | neutral | 25 | Giant's Fist | 3 | damage(selected_unit, 2) | |
-| fafner | Fafner | neutral | 25 | Giant's Fist | 3 | damage(selected_unit, 2) | |
+| id | name | faction | life | ability_name | ability_cost | ability |
+|----|------|---------|------|--------------|-------------|---------|
+| woglinde | Woglinde | neutral | 15 | Weia! Waga! | 2 | heal(friendly_leader, 2) |
+| fasolt | Fasolt | neutral | 25 | Giant's Fist | 3 | damage(selected_unit, 2) |
+| fafner | Fafner | neutral | 25 | Giant's Fist | 3 | damage(selected_unit, 2) |
 
 ## Decks
 
@@ -97,13 +97,15 @@ its steps. Nothing is told after a duel.
 ## Special rules
 
 Optional, per duel: `life` / `energy` (a side's starting Life, extra maximum Energy), `card` (a unit
-or an artifact, not a relic, in play at the start; one row per card), `ring` (holds the Ring at the
+or an artifact, not a relic, in play at the start; one row per card), `hand` (a card of that
+side's deck always in its opening hand), `ring` (holds the Ring at the
 start), `survive` (the player also wins at the end of their n-th turn), `destroy` (the player also
 wins by destroying that enemy unit), `ai` (the opponent's personality: balanced, aggressive or
 defensive). `side`: player or opponent.
 
 | stage | rule | side | value |
 |-------|------|------|-------|
+| rg_2 | hand | player | hoard_bearers |
 | rg_4 | survive | player | 6 |
 | rg_4 | ai | opponent | aggressive |
 | rg_6 | ring | opponent | |

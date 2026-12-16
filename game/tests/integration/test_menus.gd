@@ -194,17 +194,26 @@ func test_deck_editor_adds_and_removes_cards_and_saves() -> void:
 
 	assert_float((editor.find_child("DeckGauge", true, false) as ProgressBar).value).is_equal(2.0)
 
-	# A tap on its name does nothing; a long press shows the card; its X button takes a copy out.
-	var chip: Node = editor.find_child("Chip_loge", true, false)
-	(chip.find_child("ChipCard", true, false) as Button).pressed.emit()
+	# The deck shows the card whole, its two copies grouped (one sticking out behind, "× 2"). A tap on it
+	# does nothing; a long press shows it large; the X under it takes a copy out.
+	var slot: Node = editor.find_child("DeckCard_loge", true, false)
+	var deck_view: CardView = slot.find_child("DeckCardView", true, false) as CardView
+	assert_object(deck_view.card_data).is_same(CardDatabase.get_card(&"loge"))
+	assert_object(slot.find_child("Copy2", true, false)).is_not_null()
+	assert_str((slot.find_child("CopiesLabel", true, false) as Label).text).is_equal("× 2")
+	deck_view.pressed.emit()
 	assert_int(DeckRules.count_of(entry, &"loge")).is_equal(2)
-	(chip.find_child("Gesture", true, false) as LongPress).long_pressed.emit()
+	(slot.find_child("Gesture", true, false) as LongPress).long_pressed.emit()
 	assert_object(editor.find_child("CardDetail", true, false)).is_not_null()
 	editor.find_child("CardDetail", true, false).free()
-	var remove: Button = chip.find_child("RemoveButton", true, false) as Button
+	var remove: Button = slot.find_child("RemoveButton", true, false) as Button
 	assert_that(remove.custom_minimum_size).is_equal(Vector2(72, 72))
 	remove.pressed.emit()
 	assert_int(DeckRules.count_of(entry, &"loge")).is_equal(1)
+	# One copy left: no second card behind, no count.
+	slot = editor.find_child("DeckCard_loge", true, false)
+	assert_object(slot.find_child("Copy2", true, false)).is_null()
+	assert_str((slot.find_child("CopiesLabel", true, false) as Label).text).is_empty()
 	assert_bool((editor.find_child("Card_loge", true, false) as Control).visible).is_true()
 	# The name is the faction's, fixed; no Duplicate or Delete.
 	var deck_name: Node = editor.find_child("DeckName", true, false)

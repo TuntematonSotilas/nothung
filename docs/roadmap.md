@@ -42,7 +42,7 @@ flowchart LR
 - [x] Folder skeleton (`core/`, `ai/`, `autoload/`, `data/`, `tests/`…) ([project structure](technical/02-project-structure.md))
 - [x] Autoloads: `SceneRouter` (fade, history, back button), `SaveManager` (atomic JSON, backup, migrations), `Settings` (ConfigFile, language)
 - [x] Localisation setup: CSV with EN source + DE / ES / FR columns, language setting; splash texts translated
-- [x] Game translated into DE / ES / FR (menus, duel, all cards; German flavour from the original libretto); a test fails on untranslated texts. Native-speaker review still to do
+- [x] Game translated into DE / ES / FR (menus, duel, all cards); a test fails on untranslated texts. Native-speaker review still to do
 - [x] Split the export preset into `Android Debug` (`.apk`) and `Android Release` (`.aab`), as documented
 - [x] APK build scripts: `tools/build_apk.sh` (Bash) and `tools/build_apk.ps1` (PowerShell), debug by default, `--release` / `-Release` with the release keystore ([README](../README.md#6-build-the-apk))
 
@@ -169,7 +169,7 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
 - [ ] Full logo with the title, built on the icon emblem
 - [x] Card frames drawn by the game: rectangles, double border with a motif by type (spell / artifact / relic), faction colour on border + name banner, rarity letter badge ([card frames](functional/08-art-and-audio.md#card-frames))
 - [x] Faction icons (game-icons.net)
-- [x] Trait icons (game-icons.net: Shield, Fluffy wing, Sprint, Ghost, Greek temple)
+- [x] Trait icons (game-icons.net: Shield, Fluffy wing, Fist, Ghost, Greek temple)
 - [ ] Card-type icons
 - [ ] Backgrounds to draw, replacing the generated placeholders ([cosmetics](functional/06-progression.md#cosmetics), [formats](functional/08-art-and-audio.md#duel-backgrounds)):
   - Home backgrounds (1080 × 1920):

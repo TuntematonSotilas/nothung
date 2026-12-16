@@ -2,9 +2,10 @@ class_name DeckEditor
 extends Control
 
 ## Deck editor, one screen. Top: the deck's name (its faction's, fixed), the Leader and the deck's state
-## (Ready, or what is missing). Then the deck zone: "Deck n / 20" with a gauge, the types and one chip
-## per card. Below: the Leader's faction and Neutral cards, filtered. No drag and drop: a tap on a card
-## adds a copy (or shows the card with why it cannot be added); the X on a chip takes a copy out (a long press on it shows the card). At the
+## (Ready, or what is missing). Then the deck zone: "Deck n / 20" with a gauge, the types and the cards
+## whole in a sideways row, copies grouped. Below: the Leader's faction and Neutral cards, filtered. No
+## drag and drop: a tap on a card below adds a copy (or shows the card with why it cannot be added); the
+## X under a deck card takes a copy out (a long press on the card shows it). At the
 ## bottom: Auto-fill and Starter deck (both replace the deck, asking first when it is not empty), and
 ## Empty the deck (asks first). Every change is saved at once; leaving a deck that cannot be played
 ## (Back, or the Android back button) asks first in a popup. Under the name, the Leader's power in use
@@ -15,8 +16,11 @@ extends Control
 ## The deck to edit (a player deck ID), set before opening the screen.
 static var deck_id: String = ""
 
-const CHIPS_HEIGHT: int = 250
-## The X of a deck chip: Palette.LIFE, less saturated and darker, so it sits with the red texts.
+## Deck cards, shown whole in one row that scrolls sideways: their scale, and how far the copies
+## behind a grouped card stick out.
+const DECK_CARD_SCALE: float = 1.0
+const STACK_OFFSET: int = 14
+## The X of a deck card: Palette.LIFE, less saturated and darker, so it sits with the red texts.
 const REMOVE_ICON_COLOR: Color = Color(0.72, 0.42, 0.39) # #B86B63
 
 var _entry: Dictionary
@@ -26,8 +30,8 @@ var _zone: PanelContainer
 var _zone_title: Label
 var _gauge: ProgressBar
 var _types: Label
-var _chips_scroll: ScrollContainer
-var _chips: HFlowContainer
+var _deck_scroll: ScrollContainer
+var _deck_cards: HBoxContainer
 var _filter_bar: CardFilterBar
 var _grid: CardGrid
 var _actions: VBoxContainer
@@ -261,7 +265,7 @@ func choose_power(index: int) -> bool:
 	return true
 
 
-## "Deck n / 20" and its gauge, the types, then the chips (or how to add cards).
+## "Deck n / 20" and its gauge, the types, then the cards whole in a sideways row (or how to add cards).
 func _deck_zone() -> PanelContainer:
 	_zone = PanelContainer.new()
 	_zone.name = "DeckZone"
@@ -294,16 +298,15 @@ func _deck_zone() -> PanelContainer:
 	_types.name = "TypeCounts"
 	_types.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	content.add_child(_types)
-	_chips_scroll = ScrollContainer.new()
-	_chips_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_chips_scroll.custom_minimum_size.y = CHIPS_HEIGHT
-	content.add_child(_chips_scroll)
-	_chips = HFlowContainer.new()
-	_chips.name = "DeckCards"
-	_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_chips.add_theme_constant_override("h_separation", 8)
-	_chips.add_theme_constant_override("v_separation", 8)
-	_chips_scroll.add_child(_chips)
+	# The deck's cards, whole, in one row that scrolls sideways (by cost, then name).
+	_deck_scroll = ScrollContainer.new()
+	_deck_scroll.name = "DeckCardsScroll"
+	_deck_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	content.add_child(_deck_scroll)
+	_deck_cards = HBoxContainer.new()
+	_deck_cards.name = "DeckCards"
+	_deck_cards.add_theme_constant_override("separation", 18)
+	_deck_scroll.add_child(_deck_cards)
 	return _zone
 
 
@@ -316,7 +319,7 @@ func _cards() -> Array[CardData]:
 	return cards
 
 
-## Status, deck zone (count, gauge, types, chips) and the cards' captions.
+## Status, deck zone (count, gauge, types, cards) and the grid's captions.
 func _refresh() -> void:
 	var count: int = (_entry["cards"] as Array).size()
 	var problems: Array[Dictionary] = DeckRules.problems(_entry, CardDatabase, SaveManager.owned_count)
@@ -343,56 +346,69 @@ func _refresh() -> void:
 	var cards: Array[CardData] = _cards()
 	var types: Dictionary = DeckRules.type_counts(cards)
 	_types.text = tr("UI_DECK_TYPES").format({"units": types["unit"], "spells": types["spell"], "artifacts": types["artifact"]})
-	for child: Node in _chips.get_children():
-		_chips.remove_child(child)
+	for child: Node in _deck_cards.get_children():
+		_deck_cards.remove_child(child)
 		child.queue_free()
+	# Keeps the row's height when empty, so the screen does not jump.
+	_deck_scroll.custom_minimum_size = Vector2(0, _deck_card_height())
 	if cards.is_empty():
 		var hint: Label = MenuUI.label("UI_DECK_DROP_HINT", 24, Palette.TEXT_MUTED)
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_chips.add_child(hint)
+		hint.custom_minimum_size.x = _zone.size.x - 40 if _zone.size.x > 0 else get_viewport_rect().size.x - 2 * MenuUI.SCREEN_MARGIN - 40
+		_deck_cards.add_child(hint)
 	cards.sort_custom(func(a: CardData, b: CardData) -> bool:
 		return a.cost < b.cost if a.cost != b.cost else tr("CARD_%s_NAME" % String(a.id).to_upper()) < tr("CARD_%s_NAME" % String(b.id).to_upper()))
 	var listed: Dictionary = {}
 	for card: CardData in cards:
 		if not listed.has(card.id):
 			listed[card.id] = true
-			_chips.add_child(_chip(card, DeckRules.count_of(_entry, card.id)))
+			_deck_cards.add_child(_deck_card(card, DeckRules.count_of(_entry, card.id)))
 
 
-## Cost, name, copies, framed in the card's colour, and an X button that takes one copy out. A long
-## press on the name shows the card; a tap on it does nothing (the chips still scroll).
-func _chip(card: CardData, copies: int) -> PanelContainer:
-	var chip := PanelContainer.new()
-	chip.name = "Chip_%s" % card.id
-	chip.mouse_filter = Control.MOUSE_FILTER_PASS
-	var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE_RAISED, CardPalette.colors_for(card)["frame"], 3)
-	style.content_margin_left = 14
-	style.content_margin_right = 6
-	style.content_margin_top = 4
-	style.content_margin_bottom = 4
-	chip.add_theme_stylebox_override("panel", style)
+## One card of the deck, whole; its copies grouped: the others stick out behind it, "× 2" under it, next
+## to the X button that takes one copy out. A long press shows the card large; a tap does nothing (the
+## row still scrolls).
+func _deck_card(card: CardData, copies: int) -> VBoxContainer:
+	var slot := VBoxContainer.new()
+	slot.name = "DeckCard_%s" % card.id
+	slot.mouse_filter = Control.MOUSE_FILTER_PASS
+	slot.add_theme_constant_override("separation", 6)
+	var card_size: Vector2 = CardView.CARD_SIZE * DECK_CARD_SCALE
+	var stack := Control.new()
+	stack.name = "Stack"
+	stack.mouse_filter = Control.MOUSE_FILTER_PASS
+	stack.custom_minimum_size = card_size + Vector2.ONE * STACK_OFFSET
+	slot.add_child(stack)
+	# A second copy sticks out behind, up and to the right (2 copies at most in a deck).
+	if copies > 1:
+		var back := CardView.new()
+		back.name = "Copy2"
+		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		back.set_view_scale(DECK_CARD_SCALE)
+		back.set_card(card, null, false, -1, "hand", false)
+		back.position = Vector2(STACK_OFFSET, 0)
+		back.modulate = Color(0.6, 0.6, 0.6)
+		stack.add_child(back)
+	var view := CardView.new()
+	view.name = "DeckCardView"
+	view.mouse_filter = Control.MOUSE_FILTER_PASS
+	view.set_view_scale(DECK_CARD_SCALE)
+	view.set_card(card, null, false, -1, "hand", false)
+	view.position = Vector2(0, STACK_OFFSET)
+	stack.add_child(view)
+	var gesture: LongPress = LongPress.attach(view)
+	gesture.name = "Gesture"
+	gesture.long_pressed.connect(show_deck_card.bind(card))
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	row.add_theme_constant_override("separation", 6)
-	chip.add_child(row)
-	var name_button := Button.new()
-	name_button.name = "ChipCard"
-	name_button.flat = true
-	name_button.mouse_filter = Control.MOUSE_FILTER_PASS
-	name_button.focus_mode = Control.FOCUS_NONE
-	name_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	name_button.add_theme_font_size_override("font_size", 22)
-	name_button.text = "%d · %s%s" % [card.cost, tr("CARD_%s_NAME" % String(card.id).to_upper()), "  × %d" % copies if copies > 1 else ""]
-	name_button.custom_minimum_size.y = 56
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		name_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color"]:
-		name_button.add_theme_color_override(state, Palette.TEXT)
-	row.add_child(name_button)
-	var gesture: LongPress = LongPress.attach(name_button)
-	gesture.name = "Gesture"
-	gesture.long_pressed.connect(show_chip_card.bind(card))
+	row.add_theme_constant_override("separation", 8)
+	slot.add_child(row)
+	var count: Label = MenuUI.label("× %d" % copies if copies > 1 else "", 28, Palette.ACCENT)
+	count.name = "CopiesLabel"
+	count.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.add_child(count)
 	var remove := Button.new()
 	remove.name = "RemoveButton"
 	remove.focus_mode = Control.FOCUS_NONE
@@ -408,16 +424,21 @@ func _chip(card: CardData, copies: int) -> PanelContainer:
 		remove.add_theme_color_override(state, REMOVE_ICON_COLOR)
 	for state: String in ["normal", "hover", "pressed", "focus"]:
 		var disc := StyleBoxFlat.new()
-		disc.bg_color = Palette.SURFACE if state != "pressed" else Palette.BORDER
+		disc.bg_color = Palette.SURFACE_RAISED if state != "pressed" else Palette.BORDER
 		disc.set_corner_radius_all(36)
 		remove.add_theme_stylebox_override(state, disc)
-	PressPick.attach(remove, _chips_scroll).tapped.connect(remove_card.bind(card.id))
+	PressPick.attach(remove, _deck_scroll).tapped.connect(remove_card.bind(card.id))
 	row.add_child(remove)
-	return chip
+	return slot
 
 
-## Long press on a chip: the card, large, with the copies in the deck.
-func show_chip_card(card: CardData) -> void:
+## Height of the deck row: a card, the copies sticking out, and the line with "× 2" and the X.
+func _deck_card_height() -> float:
+	return CardView.CARD_SIZE.y * DECK_CARD_SCALE + STACK_OFFSET + 6 + 72
+
+
+## Long press on a deck card: the card, large, with the copies in the deck.
+func show_deck_card(card: CardData) -> void:
 	var owned: int = SaveManager.owned_count(card.id)
 	CardDetail.open(self, card, [
 		tr("UI_IN_DECK_COPIES").format({"count": DeckRules.count_of(_entry, card.id), "max": mini(owned, card.deck_limit())}),

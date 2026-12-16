@@ -171,13 +171,13 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event as InputEventScreenTouch
-		if touch.pressed and get_global_rect().has_point(touch.position):
+		if touch.pressed and is_topmost_at(touch.position):
 			_begin_press(touch.position)
 		elif not touch.pressed:
 			_end_press(touch.position)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mouse: InputEventMouseButton = event as InputEventMouseButton
-		if mouse.pressed and get_global_rect().has_point(mouse.position):
+		if mouse.pressed and is_topmost_at(mouse.position):
 			_begin_press(mouse.position)
 		elif not mouse.pressed:
 			_end_press(mouse.position)
@@ -185,6 +185,26 @@ func _input(event: InputEvent) -> void:
 		_cancel_moved_press((event as InputEventScreenDrag).position)
 	elif event is InputEventMouseMotion and (_press_active or _drag_active):
 		_cancel_moved_press((event as InputEventMouseMotion).position)
+
+
+## Whether a press at `position` (global) is on this card and not on a sibling card drawn over it (the
+## overlapping hand: the next card, or the raised selected card), so only the card seen there reacts.
+func is_topmost_at(position: Vector2) -> bool:
+	if not is_visible_in_tree() or not get_global_rect().has_point(position):
+		return false
+	var parent: Node = get_parent()
+	if parent == null:
+		return true
+	var own_index: int = get_index()
+	for sibling: Node in parent.get_children():
+		if sibling == self or not sibling is CardView:
+			continue
+		var other: CardView = sibling as CardView
+		if not other.is_visible_in_tree() or not other.get_global_rect().has_point(position):
+			continue
+		if other.z_index > z_index or (other.z_index == z_index and other.get_index() > own_index):
+			return false
+	return true
 
 
 func _begin_press(position: Vector2) -> void:
@@ -310,55 +330,83 @@ static func rules_without_traits(data: CardData, instance: CardInstance = null) 
 	return "\n".join(kept).strip_edges()
 
 
-## One row per standard trait of the card, for the enlarged views: its icon, its name and what it does.
-## A revealed Invisible unit's row is struck through and dimmed, as on the card.
+## The enlarged views' legend under the card: one row per standard trait, then the rarity. Each row:
+## the icon (the rarity's badge) with its name under it, and what it means. A revealed Invisible unit's
+## row is struck through and dimmed, as on the card.
+## The enlarged views' "Rarity: Common" line, set at the top right above the card.
+static func rarity_label(data: CardData, font_size: int) -> Label:
+	var label: Label = Label.new()
+	label.name = "RarityLabel"
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	label.text = TranslationServer.translate("UI_RARITY_LABEL").format({
+		"rarity": TranslationServer.translate("UI_RARITY_%s" % String(CardData.Rarity.keys()[data.rarity]))})
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Palette.TEXT_MUTED)
+	return label
+
+
 static func trait_legend(data: CardData, instance: CardInstance, width: float, font_size: int) -> VBoxContainer:
 	var legend: VBoxContainer = VBoxContainer.new()
 	legend.name = "TraitLegend"
 	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	legend.custom_minimum_size.x = width
-	legend.add_theme_constant_override("separation", roundi(font_size * 0.5))
+	legend.add_theme_constant_override("separation", roundi(font_size * 0.6))
+	if data == null:
+		return legend
 	var revealed: bool = instance != null and instance.statuses.has(&"revealed") and instance.has_keyword(&"invisible")
 	for keyword: StringName in keyword_ids(data):
 		var dimmed: bool = keyword == &"invisible" and revealed
-		var row: HBoxContainer = HBoxContainer.new()
-		row.name = "Trait_%s" % String(keyword)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_theme_constant_override("separation", roundi(font_size * 0.6))
 		var icon: TextureRect = TextureRect.new()
-		icon.name = "Icon"
 		icon.texture = load(str(KEYWORD_ICON_PATHS[keyword])) as Texture2D
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2.ONE * roundi(font_size * 1.5)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		icon.modulate = Palette.TEXT_MUTED if dimmed else CardPalette.TEXT_LIGHT
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.add_child(icon)
 		var key: String = "UI_TRAIT_%s" % String(keyword).to_upper()
 		var trait_name: String = TranslationServer.translate(key)
-		var text: RichTextLabel = RichTextLabel.new()
-		text.name = "Text"
-		text.bbcode_enabled = true
-		text.fit_content = true
-		text.scroll_active = false
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		text.add_theme_font_size_override("normal_font_size", font_size)
-		text.add_theme_color_override("default_color", Palette.TEXT_MUTED if dimmed else Palette.TEXT)
-		var name_color: Color = Palette.TEXT_MUTED if dimmed else Palette.ACCENT
-		text.text = "[color=#%s]%s[/color]  %s" % [
-			name_color.to_html(false),
-			struck_through(trait_name) if dimmed else trait_name,
-			TranslationServer.translate(key + "_HELP"),
-		]
-		row.add_child(text)
-		legend.add_child(row)
-	legend.visible = legend.get_child_count() > 0
+		legend.add_child(_legend_row("Trait_%s" % String(keyword), icon, struck_through(trait_name) if dimmed else trait_name,
+				TranslationServer.translate(key + "_HELP"), font_size, dimmed))
 	return legend
+
+
+## A legend row: `icon` with `title` under it (a fixed column, so the texts line up), then `help`.
+static func _legend_row(row_name: String, icon: Control, title: String, help: String, font_size: int, dimmed: bool) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.name = row_name
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", roundi(font_size * 0.8))
+	var column: VBoxContainer = VBoxContainer.new()
+	column.name = "Key"
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.custom_minimum_size.x = roundi(font_size * 5.5)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", roundi(font_size * 0.2))
+	row.add_child(column)
+	icon.name = "Icon"
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.custom_minimum_size = Vector2.ONE * roundi(font_size * 1.6)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(icon)
+	var name_label: Label = Label.new()
+	name_label.name = "Name"
+	name_label.text = title
+	name_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.add_theme_font_size_override("font_size", roundi(font_size * 0.85))
+	name_label.add_theme_color_override("font_color", Palette.TEXT_MUTED if dimmed else Palette.ACCENT)
+	column.add_child(name_label)
+	var text: Label = Label.new()
+	text.name = "Text"
+	text.text = help
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	text.add_theme_font_size_override("font_size", font_size)
+	text.add_theme_color_override("font_color", Palette.TEXT_MUTED if dimmed else Palette.TEXT)
+	row.add_child(text)
+	return row
 
 
 func _refresh_text() -> void:
@@ -653,7 +701,8 @@ func _apply_face_scale() -> void:
 	_face_k = k
 	var margin: float = _face_margin()
 	_content.offset_left = margin
-	_content.offset_top = margin
+	# Less room above the cost than on the other sides: it sat too low.
+	_content.offset_top = margin - _top_trim()
 	_content.offset_right = -margin
 	_content.offset_bottom = -margin
 	_content.add_theme_constant_override("separation", roundi(4 * k))
@@ -742,6 +791,11 @@ func _apply_styles() -> void:
 ## Spells, artifacts and relics have the double border; units a single thin one.
 func _has_band() -> bool:
 	return card_data != null and card_data.type != CardData.Type.UNIT
+
+
+## How much the top margin is smaller than the others (just inside the frame, or the double border).
+func _top_trim() -> float:
+	return (BAND_FACE_GAP * 0.5 if _has_band() else FACE_MARGIN * 0.5) * _face_k
 
 
 func _face_margin() -> float:

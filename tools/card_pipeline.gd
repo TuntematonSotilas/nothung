@@ -45,9 +45,8 @@ const CARD_HEADER: PackedStringArray = [
 	"bearer",
 	"abilities",
 	"leitmotifs",
-	"flavour",
 ]
-const LEADER_HEADER: PackedStringArray = ["id", "name", "faction", "life", "ability_name", "ability_cost", "ability", "flavour"]
+const LEADER_HEADER: PackedStringArray = ["id", "name", "faction", "life", "ability_name", "ability_cost", "ability"]
 const DECK_HEADER: PackedStringArray = ["id", "leader", "cards"]
 const LEADER_POWER_HEADER: PackedStringArray = ["leader", "power", "name", "cost", "ability", "level", "price"]
 ## Upgraded abilities per Leader (cards/leader_powers.md): powers 1 and 2.
@@ -187,8 +186,6 @@ func _load_sources() -> bool:
 			_cards[card_id] = card
 			_card_names[card_id] = String(row["name"])
 			_translation_entries["CARD_%s_NAME" % card_id.to_upper()] = String(row["name"])
-			if not String(row["flavour"]).is_empty():
-				_translation_entries["CARD_%s_FLAVOUR" % card_id.to_upper()] = String(row["flavour"])
 			var resource_path: String = "res://data/cards/%s/%s.tres" % [faction, card_id]
 			card.take_over_path(resource_path)
 			_resources[resource_path] = card
@@ -204,8 +201,6 @@ func _load_sources() -> bool:
 			continue
 		_leaders[leader_id] = leader
 		_translation_entries["LEADER_%s_NAME" % leader_id.to_upper()] = String(row["name"])
-		if not String(row["flavour"]).is_empty():
-			_translation_entries["LEADER_%s_FLAVOUR" % leader_id.to_upper()] = String(row["flavour"])
 		if leader.ability != null:
 			if String(row["ability_name"]).strip_edges().is_empty():
 				_error(leaders_path, int(row["line"]), "Leader ability name is required.")
@@ -256,8 +251,6 @@ func _load_campaign(directory: String) -> void:
 				continue
 			_leaders[leader_id] = leader
 			_translation_entries["LEADER_%s_NAME" % leader_id.to_upper()] = String(row["name"])
-			if not String(row["flavour"]).is_empty():
-				_translation_entries["LEADER_%s_FLAVOUR" % leader_id.to_upper()] = String(row["flavour"])
 			if leader.ability != null:
 				_translation_entries["LEADER_%s_ABILITY_NAME" % leader_id.to_upper()] = String(row["ability_name"])
 			var leader_path: String = "res://data/campaign/leaders/%s.tres" % leader_id
@@ -543,7 +536,7 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 
 
 ## The "Special rules" table: life / energy (a side's start), card (in play at the start, repeatable),
-## ring (held at the start), survive / destroy (the player's objective), ai (the opponent's
+## hand (a card of the side's deck always in its opening hand), ring (held at the start), survive / destroy (the player's objective), ai (the opponent's
 ## personality). Duels only.
 func _load_rules(path: String, stages: Dictionary) -> void:
 	for row: Dictionary in _read_table(path, RULE_HEADER, "Special rules", true):
@@ -575,6 +568,13 @@ func _load_rules(path: String, stages: Dictionary) -> void:
 					_error(path, line, "card: a unit or an artifact (not a relic): %s" % value)
 					continue
 				rules.cards_of(side).append(card)
+			"hand":
+				var dealt: CardData = _cards.get(value, null)
+				var deck: DeckData = stage.player_deck if side == 0 else stage.opponent_deck
+				if dealt == null or deck == null or not deck.cards.has(dealt):
+					_error(path, line, "hand: a card of that side's deck: %s" % value)
+					continue
+				rules.hand_of(side).append(dealt)
 			"ring":
 				rules.ring_holder = side
 			"survive":
@@ -591,7 +591,7 @@ func _load_rules(path: String, stages: Dictionary) -> void:
 				rules.objective = MatchRules.Objective.DESTROY
 				rules.target = target
 			_:
-				_error(path, line, "Unknown rule %s (life, energy, card, ring, survive, destroy, ai)." % rule)
+				_error(path, line, "Unknown rule %s (life, energy, card, hand, ring, survive, destroy, ai)." % rule)
 
 
 func _opponent_has(stage: CampaignStageData, card: CardData) -> bool:
@@ -1161,6 +1161,8 @@ func _rules_text(card: CardData) -> String:
 			lines.append("Bearer gets %s." % " and ".join(gains))
 		if card.shatters_into != null:
 			lines.append("When its bearer dies, it shatters into %s." % _referenced_card_name(card.shatters_into))
+	# Consecutive abilities with the same trigger share one line: "On play: Create the Ring and draw 1 card."
+	var previous_trigger: String = ""
 	for ability: AbilityData in card.abilities:
 		var trigger: String = _trigger_text(ability.trigger)
 		# Energy is only gained during your own turn (it is reset at the start of it): a trigger that can
@@ -1170,7 +1172,14 @@ func _rules_text(card: CardData) -> String:
 		if ability.condition != null:
 			# Lower-case only the leading "If": card names keep their capitals.
 			trigger += ", %s" % _condition_text(ability.condition).replace("If ", "if ")
-		lines.append("%s: %s" % [trigger, _effect_text(ability.effects[0])])
+		var effect_text: String = _effect_text(ability.effects[0])
+		# The same effect twice stays two lines, which _merge_repeated_lines() turns into "(×2)".
+		var line: String = "%s: %s" % [trigger, effect_text]
+		if trigger == previous_trigger and not lines.is_empty() and lines[-1] != line:
+			lines[-1] = "%s and %s" % [lines[-1].trim_suffix("."), effect_text.left(1).to_lower() + effect_text.substr(1)]
+		else:
+			lines.append(line)
+		previous_trigger = trigger
 	return "\n".join(_merge_repeated_lines(lines))
 
 

@@ -31,6 +31,19 @@ func test_the_rules_set_life_energy_cards_in_play_and_the_ring_at_the_start() ->
 	assert_object(state.duplicate_state().rules).is_same(rules)
 
 
+func test_a_hand_rule_deals_that_card_in_the_opening_hand() -> void:
+	for seed: int in [1, 2, 3, 4, 5]:
+		var deck: DeckData = _deck(&"nibelungs")
+		var dealt: CardData = deck.cards[deck.cards.size() - 1]
+		var rules := MatchRules.new()
+		rules.hand_0.append(dealt)
+		var engine := Match.new(deck, _deck(&"gods"), seed, rules)
+		var found: bool = false
+		for card: CardInstance in engine.get_state().player(0).hand.cards:
+			found = found or card.data.id == dealt.id
+		assert_bool(found).override_failure_message("Not dealt with seed %d" % seed).is_true()
+
+
 func test_surviving_the_turns_wins() -> void:
 	var rules := MatchRules.new()
 	rules.objective = MatchRules.Objective.SURVIVE
