@@ -459,6 +459,7 @@ func _refresh() -> void:
 	# Selected ability (waiting for a target): gold like a primary button; unusable: dimmed.
 	_ability_button.theme_type_variation = &"ButtonPrimary" if _selected_ability else &""
 	_ability_button.modulate = Color(0.6, 0.6, 0.6) if _ability_button.disabled else Color.WHITE
+	_style_ability_texts(_ability_button, _selected_ability)
 	_end_turn_button.disabled = state.phase != GameState.Phase.MAIN or state.active_player != HUMAN_PLAYER
 	_undo_play_button.visible = _undo_snapshot != null
 	if _results_undo_button != null and is_instance_valid(_results_undo_button):
@@ -2623,6 +2624,21 @@ func _leader_panel(player_id: int) -> Dictionary:
 	}
 
 
+## The ability button's own labels: dark on the gold of a selected ability (the theme's primary
+## button text colour, which they do not inherit), light otherwise. The title's faction colour is set
+## by _update_leader_panel() just before, and kept when not selected.
+func _style_ability_texts(button: Button, selected: bool) -> void:
+	var dark: Color = get_theme_color("font_color", &"ButtonPrimary")
+	var title: Label = button.find_child("AbilityTitle", true, false) as Label
+	if selected:
+		title.add_theme_color_override("font_color", dark)
+	(button.find_child("AbilityAction", true, false) as Label).add_theme_color_override(
+			"font_color", dark if selected else Palette.TEXT_MUTED)
+	(button.find_child("AbilityCost", true, false) as Label).add_theme_color_override(
+			"font_color", dark if selected else Palette.ENERGY)
+	(button.find_child("EnergyIcon", true, false) as TextureRect).modulate = dark if selected else Palette.ENERGY
+
+
 ## The second player's first turn, with the Energy token still unspent above the maximum ("3 / 2"):
 ## the Energy counter says it is the starting bonus.
 func has_starting_bonus(player: PlayerState) -> bool:
@@ -2634,7 +2650,8 @@ func _update_leader_panel(player: PlayerState, name_label: Label, life_label: La
 	var key: String = String(player.leader.id).to_upper()
 	var leader_name: String = tr("LEADER_%s_NAME" % key)
 	name_label.text = leader_name
-	life_label.text = str(player.life)
+	# A lethal hit can take Life below zero in the rules; the counter stops at 0.
+	life_label.text = str(maxi(player.life, 0))
 	energy_label.text = "%d / %d" % [player.energy, player.max_energy] if is_active_player else "- / %d" % player.max_energy
 	if is_active_player and has_starting_bonus(player):
 		energy_label.text += " " + tr("UI_STARTING_BONUS")

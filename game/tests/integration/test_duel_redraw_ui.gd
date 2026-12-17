@@ -724,6 +724,17 @@ func test_hand_cannot_be_dragged_outside_own_turn_and_refresh_cancels_a_drag() -
 	await get_tree().process_frame
 
 
+func test_a_leader_below_zero_life_shows_zero() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([], 2)
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	# A lethal hit for more than the Life left: the rules keep -2, the counter says 0.
+	state.player(1).life = -2
+	duel.call("_refresh")
+	assert_str((duel.get("_enemy_life_label") as Label).text).is_equal("0")
+	duel.queue_free()
+	await get_tree().process_frame
+
+
 func test_leader_ability_is_greyed_when_unusable_and_selected_by_tap_tap() -> void:
 	var duel: Control = await _main_phase_duel_with_hand([], 2)
 	var state: GameState = (duel.get("_match") as Match).get_state()
@@ -739,12 +750,17 @@ func test_leader_ability_is_greyed_when_unusable_and_selected_by_tap_tap() -> vo
 	duel.call("_on_ability_pressed")
 	assert_bool(duel.get("_selected_ability")).is_true()
 	assert_str(String(ability.theme_type_variation)).is_equal("ButtonPrimary")
+	# Its texts turn dark on the gold, like a primary button's: white on gold could not be read.
+	var dark: Color = duel.get_theme_color("font_color", &"ButtonPrimary")
+	for label_name: String in ["AbilityTitle", "AbilityAction", "AbilityCost"]:
+		assert_object((ability.find_child(label_name, true, false) as Label).get_theme_color("font_color")).is_equal(dark)
 	var enemy_view: CardView = (duel.get("_enemy_board") as HFlowContainer).get_child(0) as CardView
 	assert_str(String(enemy_view.get("_highlight"))).is_equal("target")
 
 	duel.call("_on_ability_pressed")
 	assert_bool(duel.get("_selected_ability")).is_false()
 	assert_str(String(ability.theme_type_variation)).is_equal("")
+	assert_object((ability.find_child("AbilityAction", true, false) as Label).get_theme_color("font_color")).is_equal(Palette.TEXT_MUTED)
 	duel.queue_free()
 	await get_tree().process_frame
 

@@ -88,7 +88,7 @@ flowchart TD
 └──────────────────────────────────────┘
 ```
 
-- **Leader panel** (both players): portrait (or the Leader's initial while there is no art), name, Life, Energy, and the ability as a button showing its **name**, cost and effect. The opponent's ability button is read-only. Tapping the panel targets that Leader.
+- **Leader panel** (both players): portrait (or the Leader's initial while there is no art), name, Life (never shown below 0: a lethal hit for more than the Life left shows 0), Energy, and the ability as a button showing its **name**, cost and effect. The opponent's ability button is read-only. Tapping the panel targets that Leader.
 - The Energy counter shows the current amount only during that Leader's turn; otherwise it shows `- / max`, since unused Energy is reset when that Leader's next turn begins. On the second player's first turn, the Energy token shows as "3 / 2 (starting bonus)" while it is still above the maximum.
 - Ability names come from `cards/leaders.md` (`ability_name`): Wotan — *Spear of Treaties*, Alberich — *Lord of the Nibelungs*, Siegfried — *Spear-breaker*, Brünnhilde — *Chooser of the Slain*.
 - A Leader playing with a power shows the power's name and effect instead (`cards/leader_powers.md`: German names, e.g. *Wotans Zorn*).
@@ -110,7 +110,7 @@ flowchart TD
 | Play card | Drag from hand onto the highlighted own play area (or onto a target) — or tap-tap (below) |
 | Target colours | While a card, an attack or an ability is chosen (tap or drag), its valid targets glow **red** on the enemy side and **green** on the player's side (a buff on your unit, your Leader to heal) |
 | Attack | **Tap-tap only** (units are never dragged). Units that can attack now have a **gold border**. **Tap the unit, then a target**: while a unit is selected, its valid targets get a **red border** (enemy units, and the enemy Leader panel when it can be hit — only Guard units while the enemy has some). Tap the unit again to cancel |
-| Leader ability | Tap the ability button in the own Leader panel. Untargeted: it is used at once. Targeted (e.g. *Spear of Treaties*): the button turns **gold** and valid targets get a **red border** (enemy) or a **green border** (your own units and Leader); tap a target, or the button again to cancel. Greyed out when it cannot be used now (not enough Energy, already used this turn, no target) |
+| Leader ability | Tap the ability button in the own Leader panel. Untargeted: it is used at once. Targeted (e.g. *Spear of Treaties*): the button turns **gold**, its texts dark like a primary button's (2026-12-17), and valid targets get a **red border** (enemy) or a **green border** (your own units and Leader); tap a target, or the button again to cancel. Greyed out when it cannot be used now (not enough Energy, already used this turn, no target) |
 | Unit that cannot attack | Dimmed on the board; tapping it does nothing. Its details (long press) explain why: played this turn (attacks next turn unless it has Charge), already attacked this turn, or nothing to attack |
 | Cancel drag | Release outside a valid target; the card stays where it was |
 | Undo last play | Tap **Undo play** before taking another action; the card returns to the hand and the match state is restored to before it was played |
