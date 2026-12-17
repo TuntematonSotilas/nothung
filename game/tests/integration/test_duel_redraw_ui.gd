@@ -605,6 +605,9 @@ func test_redraw_and_pause_panels_fit_without_scrolling() -> void:
 	var pause_panel: PanelContainer = duel.find_child("PausePanel", true, false) as PanelContainer
 	assert_object(pause_panel).is_not_null()
 	assert_object(pause_panel.find_child("ResumeButton", true, false)).is_not_null()
+	# The panel is the leave confirmation: Leave and what it does, no second question.
+	assert_object(pause_panel.find_child("LeaveButton", true, false)).is_not_null()
+	assert_str((pause_panel.find_child("LeaveNote", true, false) as Label).text).is_equal(tr("UI_LEAVE_NOTE"))
 	assert_bool(duel.call("handle_back")).is_true()
 	await get_tree().process_frame
 	assert_object(duel.find_child("PausePanel", true, false)).is_null()

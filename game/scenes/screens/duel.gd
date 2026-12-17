@@ -1414,9 +1414,9 @@ func leave_before_start() -> void:
 		_go_to_main_menu()
 
 
+## The pause panel is also the leave confirmation: one line says what leaving does, so **Leave** leaves
+## at once (pause, then leave: two taps, never a third).
 func _show_pause_menu(panel: PanelContainer) -> void:
-	for child: Node in panel.get_children():
-		child.queue_free()
 	var content: VBoxContainer = VBoxContainer.new()
 	content.add_theme_constant_override("separation", roundi(18 * _ui_scale))
 	panel.add_child(content)
@@ -1431,31 +1431,13 @@ func _show_pause_menu(panel: PanelContainer) -> void:
 	var leave: Button = _button("UI_LEAVE", 420)
 	leave.name = "LeaveButton"
 	leave.add_theme_color_override("font_color", Palette.LIFE)
-	leave.pressed.connect(_show_leave_confirmation.bind(panel))
+	leave.pressed.connect(_go_to_main_menu)
 	content.add_child(leave)
-
-
-func _show_leave_confirmation(panel: PanelContainer) -> void:
-	for child: Node in panel.get_children():
-		child.queue_free()
-	var content: VBoxContainer = VBoxContainer.new()
-	content.add_theme_constant_override("separation", roundi(18 * _ui_scale))
-	panel.add_child(content)
-	var question: Label = _label("UI_LEAVE_MATCH", 24, Palette.TEXT)
-	question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	question.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	content.add_child(question)
-	var confirm: Button = _button("UI_LEAVE", 420)
-	confirm.name = "ConfirmLeaveButton"
-	confirm.add_theme_color_override("font_color", Palette.LIFE)
-	confirm.pressed.connect(func() -> void:
-		_go_to_main_menu()
-	)
-	content.add_child(confirm)
-	var cancel: Button = _button("UI_CANCEL", 420)
-	cancel.theme_type_variation = &"ButtonPrimary"
-	cancel.pressed.connect(_show_pause_menu.bind(panel))
-	content.add_child(cancel)
+	var note: Label = _label("UI_LEAVE_NOTE", 18, Palette.TEXT_MUTED)
+	note.name = "LeaveNote"
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(note)
 
 
 ## Leaving the duel starts over from the main menu (a campaign duel: from the campaign screen, over the

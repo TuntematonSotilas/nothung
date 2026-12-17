@@ -185,7 +185,7 @@
 "UI_DRAW","DRAW","UNENTSCHIEDEN","EMPATE","ÉGALITÉ"
 "UI_YOUR_TURN","YOUR TURN","DEIN ZUG","TU TURNO","TON TOUR"
 "UI_OPPONENT_TURN","OPPONENT'S TURN","ZUG DES GEGNERS","TURNO DEL RIVAL","TOUR DE L’ADVERSAIRE"
-"UI_LEAVE_MATCH","LEAVE THIS MATCH?","DIESES SPIEL VERLASSEN?","¿ABANDONAR ESTA PARTIDA?","QUITTER CETTE PARTIE ?"
+"UI_LEAVE_NOTE","Leaving abandons this match.","Verlassen bricht dieses Spiel ab.","Abandonar termina esta partida.","Quitter abandonne cette partie."
 "UI_LEAVE","LEAVE","VERLASSEN","ABANDONAR","QUITTER"
 "UI_ACHIEVEMENTS","ACHIEVEMENTS","ERFOLGE","LOGROS","SUCCÈS"
 "UI_ACHIEVEMENTS_COUNT","{done} / {total} claimed","{done} / {total} eingefordert","{done} / {total} reclamados","{done} / {total} réclamés"
