@@ -89,7 +89,9 @@ the project author; only photo cropping is allowed as image processing, with no 
 |-------|--------|--------------|
 | Card illustration | PNG (source kept as `.kra` / `.psd` outside `res://`) | 1024 × 768, displayed smaller |
 | Leader portrait | PNG (master kept outside `res://`) | Portrait crop, displayed with aspect ratio preserved |
+| Dialogue portrait | PNG with transparency, cut out of the painting by `tools/cutout_portrait.py` | Cropped to the figure, shown 640 px high |
 | Icons | SVG (Godot imports SVG) or PNG @2x | 64–128 px |
 
 - Source files (`.kra`, `.psd`, `.svg` masters) live in a separate folder or repository (large files → consider Git LFS).
 - Godot compresses textures on import (ETC2/ASTC for Android).
+- Dialogue portraits: `python tools/cutout_portrait.py <painting.png> game/assets/art/portraits/<speaker>.png [max_saturation]` makes the grey paper transparent, including the paper smudged along the figure's edges (a grey halo on the dark dialogue backdrop; thin parts such as a whip or a spear keep their edge), softens the edge and removes its paper tint (2026-12-17). Raise `max_saturation` (0.13) for a bluish paper (Brünnhilde 0.19).

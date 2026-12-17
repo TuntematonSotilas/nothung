@@ -186,7 +186,7 @@ No code dependency: can start now ([art & audio](functional/08-art-and-audio.md)
     - [x] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
     - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
     - [ ] *The Ring* — `boards/board_ring.png`
-- [ ] Character portraits for the other campaign speakers (`game/assets/art/portraits/<speaker>.png`; Wotan, Alberich, Brünnhilde and Siegfried done from the Leaders' art, the Wanderer with Wotan's; a stand-in silhouette in the faction's colour until then)
+- [ ] Character portraits for the other campaign speakers (`game/assets/art/portraits/<speaker>.png`; Wotan, Alberich, Brünnhilde and Siegfried done from the Leaders' art, the Wanderer with Wotan's; cut-outs redone without the grey paper halo on 2026-12-17; a stand-in silhouette in the faction's colour until then)
 - [ ] Dialogue backdrops, one per stage (`game/assets/art/dialogues/`, set in `backdrop`; a plain background until then)
 - [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
