@@ -535,6 +535,12 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	var card_rect: Rect2 = card.get_global_rect()
 	assert_bool(card_rect.size.x > hand_card.get_global_rect().size.x * 1.5).is_true()
 	assert_bool(card_rect.end.y <= hand_card.get_global_rect().position.y).is_true()
+	# The hand card is dimmed with the rest: only the enlarged one is lit.
+	var hand_dimmed: bool = false
+	for dim: Node in overlay.get_children():
+		if dim is ColorRect and (dim as ColorRect).get_global_rect().encloses(hand_card.get_global_rect()):
+			hand_dimmed = true
+	assert_bool(hand_dimmed).is_true()
 	frame = overlay.find_child("TutorialFrame", true, false) as Panel
 	assert_bool(card_rect.encloses(Rect2(frame.position, frame.size))).is_true()
 	var panel: Control = overlay.find_child("TutorialPanel", true, false) as Control

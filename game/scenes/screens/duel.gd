@@ -1793,7 +1793,7 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	var hole: Rect2 = _tutorial_anchor_rect(tip)
 	var part_of: CardView = raised if raised != null and tip.has("part") and hole.size != Vector2.ZERO else null
 	if part_of != null:
-		# The whole card stays lit; the part is framed on its enlarged copy.
+		# The card in place gets dimmed like the rest: only its enlarged copy is lit, the part framed there.
 		hole = part_of.get_global_rect()
 	if hole.size != Vector2.ZERO:
 		hole = hole.grow(8.0 * _ui_scale)
@@ -1803,14 +1803,16 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_modal_layer.add_child(overlay)
-	# Four dimmed bands around the hole (the whole screen without one).
+	# Four dimmed bands around the hole (the whole screen without one, or for a card part: its copy
+	# is drawn over the dimming).
+	var lit: Rect2 = Rect2() if part_of != null else hole
 	var bands: Array[Rect2] = [Rect2(Vector2.ZERO, viewport_size)]
-	if hole.size != Vector2.ZERO:
+	if lit.size != Vector2.ZERO:
 		bands = [
-			Rect2(0, 0, viewport_size.x, hole.position.y),
-			Rect2(0, hole.end.y, viewport_size.x, viewport_size.y - hole.end.y),
-			Rect2(0, hole.position.y, hole.position.x, hole.size.y),
-			Rect2(hole.end.x, hole.position.y, viewport_size.x - hole.end.x, hole.size.y),
+			Rect2(0, 0, viewport_size.x, lit.position.y),
+			Rect2(0, lit.end.y, viewport_size.x, viewport_size.y - lit.end.y),
+			Rect2(0, lit.position.y, lit.position.x, lit.size.y),
+			Rect2(lit.end.x, lit.position.y, viewport_size.x - lit.end.x, lit.size.y),
 		]
 	for band: Rect2 in bands:
 		var dim := ColorRect.new()
