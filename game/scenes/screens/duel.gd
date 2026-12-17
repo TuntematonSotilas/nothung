@@ -20,6 +20,8 @@ const ZOOM_CARD_SCALE: float = 2.6
 ## Tutorial: the pulsing outline around what a tip explains (not the UI gold, so it stands out), and
 ## the panel's title and text sizes.
 const TUTORIAL_FRAME_COLOR: Color = Color("#F2F2F2")
+## A tip on one part of a card shows that card enlarged by this much, the part framed on it.
+const TUTORIAL_CARD_SCALE: float = 2.0
 const TUTORIAL_TITLE_SIZE: int = 30
 const TUTORIAL_TEXT_SIZE: int = 23
 const ARTIFACT_CARD_SCALE: float = 0.6
@@ -114,6 +116,8 @@ var _achievements_change: Dictionary = {}
 var _doom_explained: bool = false
 ## The tutorial duel's explanations (TutorialGuide); null in every other duel.
 var _tutorial: TutorialGuide
+## The "tutorial complete" panel was shown (once per match, even if a play is undone and won again).
+var _tutorial_done_shown: bool = false
 
 
 func _ready() -> void:
@@ -324,6 +328,7 @@ func _build_ui() -> void:
 func _start_match() -> void:
 	_results_shown = false
 	_doom_explained = false
+	_tutorial_done_shown = false
 	_tutorial = TutorialGuide.new() if _setup.campaign_stage != null \
 			and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL else null
 	_reward = 0
@@ -1773,6 +1778,8 @@ func _show_tutorial_tips() -> void:
 
 ## Pauses the duel on one explanation: the rest dimmed, just the part concerned framed by a pulsing
 ## outline, the panel above or below it with Skip the explanations (small, on the left) and Got it.
+## A tip on one part of a card (its cost, Attack… a trait) shows the card enlarged next to it
+## (TutorialCard: above a hand card, below an enemy one), the part framed there, the panel beyond it.
 ## Counts as an animation, so the AI waits.
 func _show_tutorial_tip(tip: Dictionary) -> void:
 	_fx.begin()
@@ -1784,6 +1791,10 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	if raised != null:
 		raised.z_index = 5
 	var hole: Rect2 = _tutorial_anchor_rect(tip)
+	var part_of: CardView = raised if raised != null and tip.has("part") and hole.size != Vector2.ZERO else null
+	if part_of != null:
+		# The whole card stays lit; the part is framed on its enlarged copy.
+		hole = part_of.get_global_rect()
 	if hole.size != Vector2.ZERO:
 		hole = hole.grow(8.0 * _ui_scale)
 	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
@@ -1808,11 +1819,30 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 		dim.size = band.size
 		dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		overlay.add_child(dim)
-	if hole.size != Vector2.ZERO:
+	# What the pulsing frame outlines, and what the panel keeps clear of.
+	var focus: Rect2 = hole
+	var around: Rect2 = hole
+	if part_of != null:
+		var card := CardView.new()
+		card.name = "TutorialCard"
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.set_view_scale(TUTORIAL_CARD_SCALE)
+		card.set_card(part_of.card_data, part_of.card_instance, false, -1, "hand", false, false)
+		overlay.add_child(card)
+		card.size = card.custom_minimum_size
+		var gap_card: float = 20.0 * _ui_scale
+		var card_y: float = hole.position.y - gap_card - card.size.y
+		if hole.get_center().y < viewport_size.y * 0.5:
+			card_y = hole.end.y + gap_card
+		card.position = Vector2((viewport_size.x - card.size.x) * 0.5, card_y)
+		await get_tree().process_frame
+		focus = _card_part_rect(card, tip["part"]).grow(6.0 * _ui_scale)
+		around = hole.merge(card.get_global_rect())
+	if focus.size != Vector2.ZERO:
 		var frame := Panel.new()
 		frame.name = "TutorialFrame"
-		frame.position = hole.position
-		frame.size = hole.size
+		frame.position = focus.position
+		frame.size = focus.size
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.draw_center = false
@@ -1824,7 +1854,7 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 		frame.add_theme_stylebox_override("panel", style)
 		overlay.add_child(frame)
 		# Pulses (grows a little and fades) until the tip is closed; the tween goes with the frame.
-		frame.pivot_offset = hole.size * 0.5
+		frame.pivot_offset = focus.size * 0.5
 		var pulse: Tween = frame.create_tween().set_loops()
 		pulse.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		pulse.tween_property(frame, "scale", Vector2.ONE * 1.06, 0.55)
@@ -1844,7 +1874,7 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	if hole.size == Vector2.ZERO:
 		column.alignment = BoxContainer.ALIGNMENT_CENTER
 	elif below:
-		spacer.custom_minimum_size.y = hole.end.y + gap
+		spacer.custom_minimum_size.y = around.end.y + gap
 		column.add_child(spacer)
 	else:
 		column.alignment = BoxContainer.ALIGNMENT_END
@@ -1855,7 +1885,7 @@ func _show_tutorial_tip(tip: Dictionary) -> void:
 	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(24 * _ui_scale))
 	column.add_child(panel)
 	if hole.size != Vector2.ZERO and not below:
-		spacer.custom_minimum_size.y = viewport_size.y - hole.position.y + gap
+		spacer.custom_minimum_size.y = viewport_size.y - around.position.y + gap
 		column.add_child(spacer)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", roundi(14 * _ui_scale))
@@ -2083,6 +2113,9 @@ func _show_results() -> void:
 	content.add_child(_results_undo_button)
 	if _setup.campaign_stage != null:
 		_campaign_result_buttons(content)
+		if _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \
+				and _match.get_state().winner == HUMAN_PLAYER:
+			_show_tutorial_done()
 		return
 	# Rematch after a defeat; after a win or a draw it is simply Play again.
 	var lost: bool = _match.get_state().winner == AI_PLAYER
@@ -2099,6 +2132,48 @@ func _show_results() -> void:
 		_go_to_main_menu()
 	)
 	content.add_child(home)
+
+
+## The tutorial won: a panel over the results says it is over and how to play it again (its stage,
+## named). Got it closes it and leaves the results.
+func _show_tutorial_done() -> void:
+	if _tutorial_done_shown:
+		return
+	_tutorial_done_shown = true
+	var overlay := ColorRect.new()
+	overlay.name = "TutorialDoneOverlay"
+	overlay.color = Color(Palette.BG, 0.85)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	_modal_layer.add_child(overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	var panel: PanelContainer = _framed_panel(Palette.SURFACE, Palette.ACCENT)
+	panel.name = "TutorialDonePanel"
+	panel.custom_minimum_size.x = roundi(620 * _ui_scale)
+	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(28 * _ui_scale))
+	center.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", roundi(20 * _ui_scale))
+	panel.add_child(content)
+	var title: Label = _label("UI_TUTORIAL_DONE_TITLE", TUTORIAL_TITLE_SIZE, Palette.ACCENT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(title)
+	var text: Label = _label("", TUTORIAL_TEXT_SIZE, Palette.TEXT)
+	text.name = "TutorialDoneText"
+	text.text = tr("UI_TUTORIAL_DONE_TEXT").format({"stage": tr(_setup.campaign_stage.name_key())})
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = panel.custom_minimum_size.x - 56.0 * _ui_scale
+	content.add_child(text)
+	var ok: Button = _button("UI_TUTORIAL_NEXT", 260)
+	ok.name = "TutorialDoneButton"
+	ok.theme_type_variation = &"ButtonPrimary"
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(overlay.queue_free)
+	content.add_child(ok)
 
 
 ## A campaign duel: Continue (back to the campaign) after a win; Retry

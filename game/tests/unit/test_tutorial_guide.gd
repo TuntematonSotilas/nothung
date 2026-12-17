@@ -52,7 +52,7 @@ func test_the_showcase_card_s_traits_follow_its_other_parts() -> void:
 	assert_array(shown).is_equal([&"card_cost", &"card_attack", &"card_health", &"card_type", &"guard"])
 
 
-func test_traits_are_explained_on_the_enemy_turn_too_but_cards_wait_for_the_player() -> void:
+func test_traits_wait_for_the_leaders_and_card_then_show_on_the_enemy_turn_too() -> void:
 	var state: GameState = _state()
 	state.active_player = 1
 	var guard_card: CardData = _card(&"wall", CardData.Type.UNIT, 2)
@@ -61,13 +61,27 @@ func test_traits_are_explained_on_the_enemy_turn_too_but_cards_wait_for_the_play
 	state.player(1).board.add(wall)
 	state.player(0).hand.add(CardInstance.new(_card(&"small", CardData.Type.UNIT, 1), 0, 912))
 	var guide := TutorialGuide.new()
+	# The enemy starts and plays a Guard unit: nothing yet, the basics come first.
+	assert_dict(guide.next_tip(state, 0, false)).is_empty()
+	# The player's turn: the Leaders and the card, then Guard.
+	state.active_player = 0
+	var shown: Array[StringName] = []
 	var tip: Dictionary = guide.next_tip(state, 0, false)
-	assert_str(String(tip["id"])).is_equal("guard")
+	while not tip.is_empty() and tip["id"] != &"guard":
+		shown.append(tip["id"])
+		guide.mark_seen(tip["id"])
+		tip = guide.next_tip(state, 0, false)
+	assert_array(shown).is_equal(TutorialGuide.INTRO)
 	assert_int(int(tip["uid"])).is_equal(911)
 	# Just the trait's icon on the card is framed.
 	assert_str(String(tip["part"])).is_equal("guard")
+	# Once the basics are behind, a trait shows on the enemy's turn too.
+	var charge_card: CardData = _card(&"rider", CardData.Type.UNIT, 2)
+	charge_card.keywords.append(&"charge")
+	state.player(1).board.add(CardInstance.new(charge_card, 1, 913))
 	guide.mark_seen(&"guard")
-	assert_dict(guide.next_tip(state, 0, false)).is_empty()
+	state.active_player = 1
+	assert_str(String(guide.next_tip(state, 0, false)["id"])).is_equal("charge")
 
 
 func test_skipping_stops_every_explanation() -> void:

@@ -169,7 +169,10 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	title.name = "StageTitle"
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	texts.add_child(title)
-	texts.add_child(MenuUI.label(KIND_KEYS[stage.kind], 22, Palette.TEXT_MUTED))
+	if stage.kind == CampaignStageData.Kind.TUTORIAL:
+		texts.add_child(_tutorial_badge())
+	else:
+		texts.add_child(MenuUI.label(KIND_KEYS[stage.kind], 22, Palette.TEXT_MUTED))
 	var state: Label = MenuUI.label("", 24, Palette.TEXT_MUTED)
 	state.name = "StageState"
 	state.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -193,6 +196,27 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	if not open:
 		row.modulate = Color(1, 1, 1, 0.7)
 	return row
+
+
+## The tutorial stage's kind, as a gold badge ("TUTORIAL") so it can be found to play it again.
+static func _tutorial_badge() -> PanelContainer:
+	var badge := PanelContainer.new()
+	badge.name = "TutorialBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var style := StyleBoxFlat.new()
+	style.bg_color = Palette.ACCENT
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 14
+	style.content_margin_right = 14
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	badge.add_theme_stylebox_override("panel", style)
+	var label: Label = MenuUI.label("UI_CAMPAIGN_KIND_TUTORIAL", 20, Palette.BG)
+	label.uppercase = true
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(label)
+	return badge
 
 
 ## The stage's panel: scene, name, kind, the duel (hero against opponent, difficulty, special rules) or the

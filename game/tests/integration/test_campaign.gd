@@ -275,6 +275,9 @@ func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 		tr("UI_CAMPAIGN_ENDINGS_FOUND").format({"found": 1, "total": interlude.endings.size()})
 	)
 	assert_str((map.find_child("Stage_rg_2", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_NEXT"))
+	# The tutorial wears a badge, to be found again; the other stages do not.
+	assert_object(map.find_child("Stage_rg_2", true, false).find_child("TutorialBadge", true, false)).is_not_null()
+	assert_object(map.find_child("Stage_rg_4", true, false).find_child("TutorialBadge", true, false)).is_null()
 	map.call("show_stage", CardDatabase.get_stage(&"rg_3"))
 	assert_bool((map.find_child("PlayStageButton", true, false) as Button).disabled).is_true()
 	map.call("show_stage", CardDatabase.get_stage(&"rg_2"))
@@ -505,13 +508,13 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	assert_bool((duel.get("_fx") as DuelFx).is_busy()).is_true()
 	var title: Label = overlay.find_child("TutorialTitle", true, false) as Label
 	assert_str(title.text).is_not_empty()
-	# The goal (first when the player starts; the AI may start, then a trait of its units can come
-	# first) frames just the enemy Leader's Life, with a pulsing outline that is not the UI gold.
+	# The goal comes first (on the player's first turn, the AI may play before) and frames just the
+	# enemy Leader's Life, with a pulsing outline that is not the UI gold.
 	var frame: Panel = overlay.find_child("TutorialFrame", true, false) as Panel
-	if title.text == tr(TutorialGuide.title_key(&"goal")):
-		var life: Control = (duel.get("_enemy_life_label") as Control).get_parent() as Control
-		assert_bool(Rect2(frame.position, frame.size).encloses(life.get_global_rect())).is_true()
-		assert_bool(frame.size.x < (duel.get("_enemy_leader_panel") as Control).size.x * 0.5).is_true()
+	assert_str(title.text).is_equal(tr(TutorialGuide.title_key(&"goal")))
+	var life: Control = (duel.get("_enemy_life_label") as Control).get_parent() as Control
+	assert_bool(Rect2(frame.position, frame.size).encloses(life.get_global_rect())).is_true()
+	assert_bool(frame.size.x < (duel.get("_enemy_leader_panel") as Control).size.x * 0.5).is_true()
 	var style: StyleBoxFlat = frame.get_theme_stylebox("panel") as StyleBoxFlat
 	assert_object(style.border_color).is_not_equal(Palette.ACCENT)
 	# Skip the explanations is the small button on the left, Got it on the right.
@@ -519,6 +522,24 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	var next: Button = overlay.find_child("TutorialNextButton", true, false) as Button
 	assert_bool(skip.get_global_rect().position.x < next.get_global_rect().position.x).is_true()
 	assert_bool(skip.flat).is_true()
+	# The Leaders, then the card's cost: the card shown enlarged above the hand, its cost framed on it,
+	# the panel above it.
+	for step: int in 4:
+		(overlay.find_child("TutorialNextButton", true, false) as Button).pressed.emit()
+		overlay = await _tutorial_overlay(duel)
+	title = overlay.find_child("TutorialTitle", true, false) as Label
+	assert_str(title.text).is_equal(tr(TutorialGuide.title_key(&"card_cost")))
+	var card: CardView = overlay.find_child("TutorialCard", true, false) as CardView
+	assert_str(String(card.card_data.id)).is_equal("hoard_bearers")
+	var hand_card: CardView = duel.call("_find_view", guide.get("_showcase_uid")) as CardView
+	var card_rect: Rect2 = card.get_global_rect()
+	assert_bool(card_rect.size.x > hand_card.get_global_rect().size.x * 1.5).is_true()
+	assert_bool(card_rect.end.y <= hand_card.get_global_rect().position.y).is_true()
+	frame = overlay.find_child("TutorialFrame", true, false) as Panel
+	assert_bool(card_rect.encloses(Rect2(frame.position, frame.size))).is_true()
+	var panel: Control = overlay.find_child("TutorialPanel", true, false) as Control
+	assert_bool(panel.get_global_rect().end.y <= card_rect.position.y).is_true()
+	skip = overlay.find_child("TutorialSkipButton", true, false) as Button
 	skip.pressed.emit()
 	await get_tree().process_frame
 	assert_bool(guide.enabled).is_false()
@@ -532,11 +553,43 @@ func test_the_tutorial_duel_pauses_to_explain_and_can_skip_the_explanations() ->
 	await get_tree().process_frame
 
 
+func test_winning_the_tutorial_says_it_can_be_played_again() -> void:
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
+	DuelSetup.next = CampaignProgress.setup_for(stage)
+	var duel: Control = await _open("res://scenes/screens/duel.tscn")
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	state.phase = GameState.Phase.GAME_OVER
+	state.winner = 0
+	duel.call("_show_results")
+	var text: Label = duel.find_child("TutorialDoneText", true, false) as Label
+	assert_str(text.text).is_equal(tr("UI_TUTORIAL_DONE_TEXT").format({"stage": tr(stage.name_key())}))
+	(duel.find_child("TutorialDoneButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_object(duel.find_child("TutorialDoneOverlay", true, false)).is_null()
+	# The results stay.
+	assert_object(duel.find_child("ContinueButton", true, false)).is_not_null()
+	duel.queue_free()
+	await get_tree().process_frame
+	# Not after another duel.
+	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_4"))
+	var other: Control = await _open("res://scenes/screens/duel.tscn")
+	var other_state: GameState = (other.get("_match") as Match).get_state()
+	other_state.phase = GameState.Phase.GAME_OVER
+	other_state.winner = 0
+	other.call("_show_results")
+	assert_object(other.find_child("TutorialDoneOverlay", true, false)).is_null()
+	other.queue_free()
+	await get_tree().process_frame
+	SaveManager.delete_match()
+
+
 func _tutorial_overlay(duel: Control) -> Node:
 	for frame: int in 900:
 		await get_tree().process_frame
 		var overlay: Node = duel.find_child("TutorialOverlay", true, false)
-		if overlay != null and not overlay.is_queued_for_deletion():
+		# Ready once its panel is there (a card part's tip lays out the enlarged card first).
+		if overlay != null and not overlay.is_queued_for_deletion() \
+				and overlay.find_child("TutorialNextButton", true, false) != null:
 			return overlay
 	return null
 

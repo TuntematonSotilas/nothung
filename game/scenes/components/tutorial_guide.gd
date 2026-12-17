@@ -12,7 +12,8 @@ enum Anchor { CARD, ENEMY_LIFE, OWN_LIFE, OWN_ENERGY, ABILITY, END_TURN, UNDO, R
 
 ## Tips in the order they are checked: the Leaders first (the enemy's Life, your Life, Energy and
 ## ability), then one card of the opening hand part by part (cost, Attack, Health, type, its traits),
-## then the card kinds and actions as they come up. The traits apply to the enemy's units too.
+## then the card kinds and actions as they come up. The traits apply to the enemy's units too, but
+## only once the Leaders and the card have been explained (INTRO), on the player's first turn.
 const TIPS: Array[StringName] = [
 	&"goal", &"life", &"energy", &"ability", &"card_cost", &"card_attack", &"card_health", &"card_type",
 	&"guard", &"charge", &"flying", &"invisible", &"valhalla", &"unit", &"spell", &"artifact", &"relic",
@@ -28,11 +29,18 @@ const CARD_PARTS: Dictionary = {
 	&"card_cost": &"cost", &"card_attack": &"attack", &"card_health": &"health", &"card_type": &"type",
 }
 const TRAITS: Array[StringName] = [&"guard", &"charge", &"flying", &"invisible", &"valhalla"]
+## The Leaders and the showcase card: every other tip waits until these are behind (an enemy that
+## starts and plays a Guard unit does not get Guard explained before the basics).
+const INTRO: Array[StringName] = [
+	&"goal", &"life", &"energy", &"ability", &"card_cost", &"card_attack", &"card_health", &"card_type",
+]
 
 var enabled: bool = true
 var _seen: Dictionary = {}
 ## The hand card whose parts are explained (a unit with a trait, the stage deals one); -1 until chosen.
 var _showcase_uid: int = -1
+## True once no INTRO tip is left to show (seen, or not possible) on one of the player's turns.
+var _intro_done: bool = false
 
 
 ## The next tip to show, or {} — {"id", "anchor": Anchor, "uid": card uid for Anchor.CARD, "part"}.
@@ -41,6 +49,17 @@ func next_tip(state: GameState, player_id: int, undo_shown: bool) -> Dictionary:
 	if not enabled or state.phase != GameState.Phase.MAIN:
 		return {}
 	var own_turn: bool = state.active_player == player_id
+	if not _intro_done:
+		if not own_turn:
+			return {}
+		for id: StringName in INTRO:
+			if _seen.has(id):
+				continue
+			var intro_tip: Dictionary = _find(id, state, player_id, undo_shown)
+			if not intro_tip.is_empty():
+				intro_tip["id"] = id
+				return intro_tip
+		_intro_done = true
 	for id: StringName in TIPS:
 		if _seen.has(id) or (PLAYER_TURN_ONLY.has(id) and not own_turn):
 			continue
