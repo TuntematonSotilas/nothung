@@ -117,7 +117,6 @@ var _doom_explained: bool = false
 ## The tutorial duel's explanations (TutorialGuide); null in every other duel.
 var _tutorial: TutorialGuide
 ## The "tutorial complete" panel was shown (once per match, even if a play is undone and won again).
-var _tutorial_done_shown: bool = false
 
 
 func _ready() -> void:
@@ -328,7 +327,6 @@ func _build_ui() -> void:
 func _start_match() -> void:
 	_results_shown = false
 	_doom_explained = false
-	_tutorial_done_shown = false
 	_tutorial = TutorialGuide.new() if _setup.campaign_stage != null \
 			and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL else null
 	_reward = 0
@@ -2087,6 +2085,13 @@ func _show_results() -> void:
 	heading.add_theme_constant_override("separation", roundi(8 * _ui_scale))
 	heading.add_child(_result_icon(_match.get_state().winner))
 	heading.add_child(status)
+	# The tutorial won: its frame first, centred above the result.
+	if _setup.campaign_stage != null and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \
+			and _match.get_state().winner == HUMAN_PLAYER:
+		content.add_child(_tutorial_done_block())
+		var gap := Control.new()
+		gap.custom_minimum_size.y = roundi(40 * _ui_scale)
+		content.add_child(gap)
 	content.add_child(heading)
 	# The XP right under it, then the Rhinegold, then the achievements reached.
 	_settle_achievements()
@@ -2115,9 +2120,6 @@ func _show_results() -> void:
 	content.add_child(_results_undo_button)
 	if _setup.campaign_stage != null:
 		_campaign_result_buttons(content)
-		if _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \
-				and _match.get_state().winner == HUMAN_PLAYER:
-			_show_tutorial_done()
 		return
 	# Rematch after a defeat; after a win or a draw it is simply Play again.
 	var lost: bool = _match.get_state().winner == AI_PLAYER
@@ -2136,46 +2138,31 @@ func _show_results() -> void:
 	content.add_child(home)
 
 
-## The tutorial won: a panel over the results says it is over and how to play it again (its stage,
-## named). Got it closes it and leaves the results.
-func _show_tutorial_done() -> void:
-	if _tutorial_done_shown:
-		return
-	_tutorial_done_shown = true
-	var overlay := ColorRect.new()
-	overlay.name = "TutorialDoneOverlay"
-	overlay.color = Color(Palette.BG, 0.85)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	_modal_layer.add_child(overlay)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(center)
-	var panel: PanelContainer = _framed_panel(Palette.SURFACE, Palette.ACCENT)
-	panel.name = "TutorialDonePanel"
-	panel.custom_minimum_size.x = roundi(620 * _ui_scale)
-	(panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(28 * _ui_scale))
-	center.add_child(panel)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", roundi(20 * _ui_scale))
-	panel.add_child(content)
-	var title: Label = _label("UI_TUTORIAL_DONE_TITLE", TUTORIAL_TITLE_SIZE, Palette.ACCENT)
+## The tutorial won: a frame, centred above the result, says it is over and how to play it again
+## (its stage, named).
+func _tutorial_done_block() -> PanelContainer:
+	var frame: PanelContainer = _framed_panel(Palette.SURFACE, Palette.ACCENT)
+	frame.name = "TutorialDone"
+	(frame.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(roundi(16 * _ui_scale))
+	var width: int = roundi(440 * _ui_scale)
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var block := VBoxContainer.new()
+	block.add_theme_constant_override("separation", roundi(6 * _ui_scale))
+	frame.add_child(block)
+	var title: Label = _label("UI_TUTORIAL_DONE_TITLE", 26, Palette.ACCENT)
+	title.name = "TutorialDoneTitle"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	content.add_child(title)
-	var text: Label = _label("", TUTORIAL_TEXT_SIZE, Palette.TEXT)
+	block.add_child(title)
+	var text: Label = _label("", 21, Palette.TEXT)
 	text.name = "TutorialDoneText"
 	text.text = tr("UI_TUTORIAL_DONE_TEXT").format({"stage": tr(_setup.campaign_stage.name_key())})
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x = panel.custom_minimum_size.x - 56.0 * _ui_scale
-	content.add_child(text)
-	var ok: Button = _button("UI_TUTORIAL_NEXT", 260)
-	ok.name = "TutorialDoneButton"
-	ok.theme_type_variation = &"ButtonPrimary"
-	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	ok.pressed.connect(overlay.queue_free)
-	content.add_child(ok)
+	text.custom_minimum_size.x = width - roundi(32 * _ui_scale)
+	block.add_child(text)
+	return frame
 
 
 ## A campaign duel: Continue (back to the campaign) after a win; Retry

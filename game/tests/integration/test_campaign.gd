@@ -677,12 +677,16 @@ func test_winning_the_tutorial_says_it_can_be_played_again() -> void:
 	state.phase = GameState.Phase.GAME_OVER
 	state.winner = 0
 	duel.call("_show_results")
+	# A frame centred above the result, nothing to close: Continue stays at hand.
 	var text: Label = duel.find_child("TutorialDoneText", true, false) as Label
 	assert_str(text.text).is_equal(tr("UI_TUTORIAL_DONE_TEXT").format({"stage": tr(stage.name_key())}))
-	(duel.find_child("TutorialDoneButton", true, false) as Button).pressed.emit()
 	await get_tree().process_frame
-	assert_object(duel.find_child("TutorialDoneOverlay", true, false)).is_null()
-	# The results stay.
+	var frame: Control = duel.find_child("TutorialDone", true, false) as Control
+	var heading: Control = duel.find_child("ResultHeading", true, false) as Control
+	var screen: Rect2 = duel.get_viewport().get_visible_rect()
+	assert_float(absf(frame.get_global_rect().get_center().x - screen.size.x / 2.0)).is_less(2.0)
+	assert_float(frame.get_global_rect().end.y).is_less(heading.get_global_rect().position.y)
+	assert_object(duel.find_child("TutorialDoneButton", true, false)).is_null()
 	assert_object(duel.find_child("ContinueButton", true, false)).is_not_null()
 	duel.queue_free()
 	await get_tree().process_frame
@@ -693,7 +697,7 @@ func test_winning_the_tutorial_says_it_can_be_played_again() -> void:
 	other_state.phase = GameState.Phase.GAME_OVER
 	other_state.winner = 0
 	other.call("_show_results")
-	assert_object(other.find_child("TutorialDoneOverlay", true, false)).is_null()
+	assert_object(other.find_child("TutorialDone", true, false)).is_null()
 	other.queue_free()
 	await get_tree().process_frame
 	SaveManager.delete_match()
