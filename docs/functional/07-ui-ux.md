@@ -99,7 +99,7 @@ flowchart TD
 > **Decision (2026-11-18, playtest):** artifacts get a **dedicated column on the right** of each play area (3 slots, reduced cards), instead of a row above the units.
 - **The hand never scrolls**: all cards fit the width and overlap when there are more than five; the selected card is drawn on top.
 - **Play areas wrap**: when units do not fit on one line (up to 6 per side), they continue on a second line instead of widening the screen.
-- Icons (Life, Energy, pause, end turn, undo, close, settings, Nibelheim forge, achievements trophy, XP rune stone) come from game-icons.net ([CREDITS](../../CREDITS.md)); faction and card-type icons will be hand-drawn ([art & audio](08-art-and-audio.md#icons)).
+- Icons (Life, Energy, pause, end turn, undo, close, settings, Nibelheim forge, achievements trophy, XP rune stone) come from game-icons.net ([CREDITS](../../CREDITS.md)); faction icons too; cards have no type icon, the type is named ([art & audio](08-art-and-audio.md#icons)).
 - A painted board can sit behind the duel (`assets/art/boards/<board_id>.png`, dimmed); see [art & audio](08-art-and-audio.md#duel-backgrounds).
 
 ## Gestures

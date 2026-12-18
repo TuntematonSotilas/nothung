@@ -62,7 +62,7 @@ post-processing assistant for framing that authored work, not an image generator
 6. Export the approved crop as PNG for Godot and retain both the untouched master and the crop.
 
 **Consistency across the set:** use a Krita template and a fixed palette: muted tones plus the
-[faction colours](../functional/08-art-and-audio.md#faction-palette-draft) as accents.
+[faction colours](../functional/08-art-and-audio.md#faction-palette) as accents.
 
 ## Public-domain reference & material
 
@@ -75,13 +75,17 @@ post-processing assistant for framing that authored work, not an image generator
 **Decision (2026-10-09, updated 2026-11-15): all final subject artwork is drawn and painted by
 the project author; only photo cropping is allowed as image processing, with no AI-assisted cleanup.**
 
+**Decision (2026-12-18):** no separate workflow test (ink + digital colour against watercolour):
+*Wotan's Ravens* and the four Leaders, painted on paper then photographed and cropped, set the
+technique.
+
 - No AI-generated or AI-extended subject artwork in the game.
 - Do not use AI to clean or otherwise alter imported hand-made artwork; crop the photo only, and
   have the artist review and approve every final export.
 - Public-domain works (Rackham, etc.) are used only as **reference** and **temporary placeholders**
   during prototyping; every placeholder is replaced before release.
 - **Card frames** are not artwork: Godot draws them (shapes and colours, no image) — [card frames](../functional/08-art-and-audio.md#card-frames).
-- **Exception — standard UI icons and faction icons** (Life, Energy, pause…, faction symbols): taken from game-icons.net (CC BY 3.0, see `CREDITS.md`). Card-type icons stay hand-drawn ([icons](../functional/08-art-and-audio.md#icons)).
+- **Exception — standard UI icons and faction icons** (Life, Energy, pause…, faction symbols): taken from game-icons.net (CC BY 3.0, see `CREDITS.md`). No card-type icons ([icons](../functional/08-art-and-audio.md#icons)).
 
 ## Export specs for Godot
 

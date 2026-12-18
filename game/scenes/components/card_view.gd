@@ -578,7 +578,7 @@ func _ensure_content() -> void:
 	relic_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	relic_row.add_theme_constant_override("separation", 3)
 	_relic_badge.add_child(relic_row)
-	# The Relic type icon once drawn (ui/icons/type_relic.svg), hidden until then like the type icons.
+	# The Relic type icon if one is added (ui/icons/type_relic.svg); none today, so hidden.
 	_relic_icon = _make_icon_slot("RelicIcon")
 	_set_icon(_relic_icon, "res://ui/icons/type_relic.svg")
 	relic_row.add_child(_relic_icon)
@@ -606,7 +606,7 @@ func _ensure_content() -> void:
 	health_row.add_child(_health_icon)
 	_health_label = _make_label("HealthLabel", Palette.LIFE)
 	health_row.add_child(_health_label)
-	# Card type at the bottom right: its name, then its icon once drawn (ui/icons/type_<type>.svg).
+	# Card type at the bottom right: its name (no type icon today; ui/icons/type_<type>.svg would show).
 	var stats_gap: Control = Control.new()
 	stats_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stats_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL

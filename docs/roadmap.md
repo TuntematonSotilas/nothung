@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-12
+> Status: Draft · Last updated: 2026-12-18
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -17,19 +17,18 @@ Tick items (`- [x]`) as they are done. A milestone is complete when its **Done w
 | 3 | [**Playable match**](#3--playable-match) | A full match vs AI on the phone | Done |
 | 4 | [AI & balancing](#4--ai--balancing) | Average match length 5–7 min | Done |
 | 5 | [Menus & meta](#5--menus--meta) | Full loop without debug tools | Done |
-| 6 | [Progression & rewards](#6--progression--rewards) | A player has goals beyond the next match: level, achievements and their rewards | Done (background artwork in the art track) |
+| 6 | [Progression & rewards](#6--progression--rewards) | A player has goals beyond the next match: level, achievements and their rewards | Done (background artwork in milestone 9) |
 | 7 | [Test matches](#7--test-matches) | Artifacts and the Ring checked in real matches on the phone | Done |
-| 8 | [Campaign](#8--campaign) | Prologue + chapter 1 playable | To do |
-| 9 | [Release](#9--release) | Internal build on Google Play | To do |
-| – | [Art & audio track](#art--audio-track-in-parallel) | Runs in parallel, no code dependency | In progress |
+| 8 | [Campaign](#8--campaign) | The four chapters and the epilogue playable | Done (native review in milestone 11) |
+| 9 | [Art](#9--art) | Every visual painted: no placeholder or stand-in left | In progress |
+| 10 | [Audio](#10--audio) | Music and sound effects in the game | To do |
+| 11 | [Release](#11--release) | Internal build on Google Play | To do |
 
 ```mermaid
 flowchart LR
     M0[0 Foundations] --> M1[1 Rules engine] --> M3[3 Playable match]
     M0 --> M2[2 Card pipeline] --> M3
-    M3 --> M4[4 AI & balancing] --> M5[5 Menus & meta] --> M6[6 Progression] --> M7[7 Test matches] --> M8[8 Campaign] --> M9[9 Release]
-    ART[Art & audio track] -.-> M3
-    ART -.-> M9
+    M3 --> M4[4 AI & balancing] --> M5[5 Menus & meta] --> M6[6 Progression] --> M7[7 Test matches] --> M8[8 Campaign] --> M9[9 Art] --> M10[10 Audio] --> M11[11 Release]
 ```
 
 ## 0 — Foundations
@@ -142,52 +141,91 @@ Rules decided on 2026-12-03 ([campaign](functional/05-game-modes.md#campaign)).
 - [x] Campaign duels: special rules (starting Life / Energy, cards or the Ring in play, objectives survive / destroy) and AI personalities, in a "Special rules" table of `campaign/*.md`; shown in the stage panel and the duel
 - [x] The AI weighs the player's campaign objective: facing survive it races for the Leader as the last turn nears, facing destroy it covers the target and kills its threats (every difficulty)
 - [x] Interludes ([game modes](functional/05-game-modes.md#interludes-non-combat-stages)): one per scene (*Das Rheingold*) or act, opening it; a dialogue whose choices are the hero's replies, 2–3 endings (one canon) paying Rhinegold + XP once; ending screen; endings in the list and panel; written in `campaign/*.md`, checked by the pipeline
-- [x] An illustration per Interlude step: `assets/art/interludes/<stage>/<step>.png`, found by name, behind the step's lines instead of the backdrop (fading in), misnamed files rejected by the pipeline; the paintings are in the art track
+- [x] An illustration per Interlude step: `assets/art/interludes/<stage>/<step>.png`, found by name, behind the step's lines instead of the backdrop (fading in), misnamed files rejected by the pipeline; optional: one backdrop per stage is planned (2026-12-18), no step illustration
 - [x] Rewards: Rhinegold on a duel's first win, XP for every finished duel; campaign progress in the profile
 - [x] Campaign achievements (each chapter, each boss): the prologue's *The Toad Caught* (Alberich) and *Entry into Valhalla*; *Die Walküre*'s *Nothung!* (Hunding), *Wotan's Farewell* and *The Magic Fire*; *Siegfried*'s *Dragon Slayer*, *The Broken Spear* and *Brünnhilde Awakened*; *Götterdämmerung*'s *Siegfried's Funeral March*, *Zurück vom Ring!* and *The Ring Returned to the Rhine*
 - [x] Tutorial in scene 1: the duel pauses the first time a card kind, an action, a trait or the Ring appears, the rest dimmed, and explains it (Got it / Skip the explanations); decided 2026-12-11 instead of scripted hands and AI moves; 2026-12-17: card parts on an enlarged card, traits after the basics, "Tutorial complete" in a frame centred above the result on the victory screen (2026-12-18), a Tutorial badge
 - [x] Stages by the operas' acts and scenes (decided 2026-12-04); an Interlude per scene or act, about 9 stages a chapter (decided 2026-12-08)
-- [ ] Prologue (*Das Rheingold*, 9 stages: four Interludes — the Rhine's depths, the price of Valhalla, the Nibelheim hoard, the Giants' wage — and the tutorial against the Rhinemaidens, the Giants, Alberich, the ransom, Fafner against Fasolt; draft texts, native review to do), chapter 1 (*Die Walküre*, 9 stages in `campaign/walkure.md`: three Interludes — the storm-driven guest, flight through the forest, the Valkyries' rock — and Hunding's challenge, the sword in the ash tree, the annunciation of death, the fight (Hunding), the ride of the Valkyries, Wotan's farewell; draft texts, native review to do), chapter 2 (*Siegfried*, 8 stages in `campaign/siegfried.md`: three Interludes — the Wanderer's wager, tracking Fafner, through the magic fire — and the forging of Nothung (Mime), the dragon (Fafner), before Neidhöhle (Alberich), Mime's betrayal, the broken spear (the Wanderer); draft texts, native review to do), chapter 3 (*Götterdämmerung*, 10 stages in `campaign/gotterdammerung.md`, decided 2026-12-17: four Interludes — dawn on the rock, the potion of forgetting, Hagen's watch, the Rhine journey — and the Gibichung hall (Gunther), the Ring torn away (Brünnhilde), Hagen's call, Siegfried's death (Hagen), the immolation (Hagen), then the epilogue, a dialogue; Siegfried, then Brünnhilde for Hagen's call and the immolation; draft texts, native review to do)
+- [x] Prologue (*Das Rheingold*, 9 stages: four Interludes — the Rhine's depths, the price of Valhalla, the Nibelheim hoard, the Giants' wage — and the tutorial against the Rhinemaidens, the Giants, Alberich, the ransom, Fafner against Fasolt; draft texts, native review to do), chapter 1 (*Die Walküre*, 9 stages in `campaign/walkure.md`: three Interludes — the storm-driven guest, flight through the forest, the Valkyries' rock — and Hunding's challenge, the sword in the ash tree, the annunciation of death, the fight (Hunding), the ride of the Valkyries, Wotan's farewell; draft texts, native review to do), chapter 2 (*Siegfried*, 8 stages in `campaign/siegfried.md`: three Interludes — the Wanderer's wager, tracking Fafner, through the magic fire — and the forging of Nothung (Mime), the dragon (Fafner), before Neidhöhle (Alberich), Mime's betrayal, the broken spear (the Wanderer); draft texts, native review to do), chapter 3 (*Götterdämmerung*, 10 stages in `campaign/gotterdammerung.md`, decided 2026-12-17: four Interludes — dawn on the rock, the potion of forgetting, Hagen's watch, the Rhine journey — and the Gibichung hall (Gunther), the Ring torn away (Brünnhilde), Hagen's call, Siegfried's death (Hagen), the immolation (Hagen), then the epilogue, a dialogue; Siegfried, then Brünnhilde for Hagen's call and the immolation; draft texts, native review to do)
 
-## 9 — Release
+## 9 — Art
 
-- [ ] Final art for every card (no placeholder left) ([artwork policy](tools/art-tools.md#artwork-policy))
-- [ ] Store listing: 512 × 512 icon, feature graphic, screenshots, descriptions in EN / DE / ES / FR
-- [ ] Privacy policy, data safety form, content rating ([store checklist](technical/10-build-and-release.md#store-requirements-checklist))
-- [ ] Manual test checklist on reference + low-end + tall-aspect devices ([testing](technical/09-testing.md#manual-test-checklist-release))
-- [ ] Signed `.aab` → Internal testing → Closed testing
+No code dependency: the game finds each picture by its name and shows a stand-in until then ([art & audio](functional/08-art-and-audio.md), [art tools](tools/art-tools.md), [artwork policy](tools/art-tools.md#artwork-policy)). Counts as of 2026-12-18.
 
-## Art & audio track (in parallel)
-
-No code dependency: can start now ([art & audio](functional/08-art-and-audio.md), [art tools](tools/art-tools.md)).
+Done:
 
 - [x] Card colour system, faction palette, rarity colours (letter badge)
 - [x] Art direction: Romantic painting
 - [x] App icon: Nothung through the Ring
-- [ ] Mood board (validates the faction palette)
-- [ ] Paper workflow test on 2–3 cards: ink + digital colour vs watercolour
-- [ ] Full logo with the title, built on the icon emblem
 - [x] Card frames drawn by the game: rectangles, double border with a motif by type (spell / artifact / relic), faction colour on border + name banner, rarity letter badge ([card frames](functional/08-art-and-audio.md#card-frames))
 - [x] Faction icons (game-icons.net)
 - [x] Trait icons (game-icons.net: Shield, Fluffy wing, Fist, Ghost, Greek temple)
-- [ ] Card-type icons
-- [ ] Backgrounds to draw, replacing the generated placeholders ([cosmetics](functional/06-progression.md#cosmetics), [formats](functional/08-art-and-audio.md#duel-backgrounds)):
-  - Home backgrounds (1080 × 1920):
-    - [ ] *The Rhine Depths* — `backgrounds/home_rhine_depths.png`
-    - [ ] *Nibelheim* — `backgrounds/home_nibelheim.png`
-    - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
-  - Default duel board for each playable faction (used when no cosmetic board is selected; 1080 × 640):
-    - [x] Gods — `boards/board_gods_default.png`
-    - [x] Nibelungs — `boards/board_nibelungs_default.png`
-    - [x] Walsungs — `boards/board_walsungs_default.png`
-    - [x] Valkyries — `boards/board_valkyries_default.png`
-    - [x] Neutral campaign opponents — `boards/board_neutral_default.png`
-  - Cosmetic duel boards (1080 × 640):
-    - [x] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
-    - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
-    - [ ] *The Ring* — `boards/board_ring.png`
-- [ ] Character portraits for the other campaign speakers (`game/assets/art/portraits/<speaker>.png`; Wotan, Alberich, Brünnhilde and Siegfried done from the Leaders' art, the Wanderer with Wotan's; cut-outs redone without the grey paper halo on 2026-12-17; a stand-in silhouette in the faction's colour until then)
-- [ ] Dialogue backdrops, one per stage (`game/assets/art/dialogues/`, set in `backdrop`; a plain background until then)
-- [ ] Interlude step illustrations, as wanted (`game/assets/art/interludes/<stage>/<step>.png`, 1080 × 1920; the stage's backdrop until then)
+
+Logo and store graphics (0 / 3):
+
+- [ ] Full logo with the title, built on the icon emblem (also the main menu's title and the boot splash)
+- [ ] Store icon 512 × 512 (from the app icon)
+- [ ] Feature graphic 1024 × 500 (with the logo)
+
+Leaders — `game/assets/art/cards/<leader_id>_leader.png` (4 / 12):
+
+- [x] Playable Leaders (4 / 4): Wotan, Alberich, Siegfried, Brünnhilde
+- [ ] Campaign Leaders (0 / 8): Woglinde, Fasolt, Fafner, Siegmund, Hunding, Mime, Gunther, Hagen
+
+Card illustrations — `game/assets/art/cards/<card_id>.png` (1 / 81):
+
+- [ ] Gods (1 / 15): *Wotan's Ravens* done
+- [ ] Nibelungs (0 / 15)
+- [ ] Wälsungs (0 / 15)
+- [ ] Valkyries (0 / 15)
+- [ ] Neutral (0 / 21)
+
+Backgrounds and boards (6 / 11):
+
+- [ ] Home backgrounds, 1080 × 1920 (0 / 3; generated placeholders today):
+  - [ ] *The Rhine Depths* — `backgrounds/home_rhine_depths.png`
+  - [ ] *Nibelheim* — `backgrounds/home_nibelheim.png`
+  - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
+- [x] Default duel boards, 1080 × 640 (5 / 5): Gods, Nibelungs, Walsungs, Valkyries, Neutral campaign opponents — `boards/board_<faction>_default.png`
+- [ ] Cosmetic duel boards, 1080 × 640 (1 / 3):
+  - [x] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
+  - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
+  - [ ] *The Ring* — `boards/board_ring.png`
+
+Campaign — speakers' portraits, `game/assets/art/portraits/<speaker>.png` (5 / 27; a silhouette in the faction's colour until then): no separate painting, each is cut out of the speaker's card illustration (same id; the Norn from *The Norns*) by `tools/cutout_portrait.py`, once that card is painted:
+
+- [x] Done from the Leaders' art (5): Wotan, Alberich, Brünnhilde, Siegfried, the Wanderer (Wotan's)
+- [ ] *Das Rheingold* (0 / 11): Woglinde, Wellgunde, Flosshilde, Fricka, Freia, Donner, Loge, Fasolt, Fafner, Mime, Erda
+- [ ] *Die Walküre* (0 / 6): Siegmund, Sieglinde, Hunding, Gerhilde, Helmwige, Waltraute
+- [ ] *Siegfried* (0 / 1): the Woodbird
+- [ ] *Götterdämmerung* (0 / 4): a Norn, Gunther, Gutrune, Hagen
+
+Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1920, set per stage in `backdrop` (0 / 36; a plain background until then):
+
+- [ ] *Das Rheingold* (0 / 9):
+  - [ ] Duel introductions (0 / 5)
+  - [ ] Interludes (0 / 4)
+- [ ] *Die Walküre* (0 / 9):
+  - [ ] Duel introductions (0 / 6)
+  - [ ] Interludes (0 / 3)
+- [ ] *Siegfried* (0 / 8):
+  - [ ] Duel introductions (0 / 5)
+  - [ ] Interludes (0 / 3)
+- [ ] *Götterdämmerung* (0 / 10):
+  - [ ] Duel introductions (0 / 5)
+  - [ ] Interludes (0 / 4)
+  - [ ] Epilogue (0 / 1)
+
+## 10 — Audio
+
 - [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
+
+## 11 — Release
+
+- [ ] Every card illustrated (no placeholder left), see [milestone 9](#9--art)
+- [ ] Store listing: screenshots, descriptions in EN / DE / ES / FR (the graphics in [milestone 9](#9--art))
+- [ ] Privacy policy, data safety form, content rating ([store checklist](technical/10-build-and-release.md#store-requirements-checklist))
+- [ ] Native-speaker review of the DE / ES / FR texts: menus, cards, tutorial and the campaign's dialogues, Interludes and endings (drafts today)
+- [ ] Manual test checklist on reference + low-end + tall-aspect devices ([testing](technical/09-testing.md#manual-test-checklist-release))
+- [ ] Signed `.aab` → Internal testing → Closed testing

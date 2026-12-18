@@ -7,7 +7,7 @@
 
 Tools and export specs: [tools/art-tools.md](../tools/art-tools.md).
 
-> **Decision (2026-10-15):** **Romantic painting** — inspired by Arthur Rackham's *Ring* illustrations (1910–11) and 19th-century German Romanticism: ink line art, muted palette, gold highlights. Next step: a mood board, which also validates the [faction palette](#faction-palette-draft).
+> **Decision (2026-10-15):** **Romantic painting** — inspired by Arthur Rackham's *Ring* illustrations (1910–11) and 19th-century German Romanticism: ink line art, muted palette, gold highlights. **Decision (2026-12-18):** no mood board — the [faction palette](#faction-palette), used in the game since October and adjusted twice, and the four Leaders' paintings set the direction.
 
 Directions considered and set aside: stylised stained glass / woodcut (strong outlines, cheap to produce) and Art nouveau (ornate frames, flat colours).
 
@@ -29,7 +29,7 @@ Why faction rather than type: decks are one faction + Neutral, so colour tells a
 
 **Accessibility:** every faction also has an **icon**, shown in the top-right corner of the card, so cards can be identified without relying on colour (colour-blind players).
 
-### Faction palette (draft)
+### Faction palette
 
 Muted, slightly desaturated tones to match the Romantic direction (aged pigments, not saturated UI colours). Each faction has a **frame** colour (main fill) and a **trim** colour (borders, ornaments, type line). Hues are spread around the colour wheel, and the two light frames (Valkyries, Neutral) are told apart by hue (pink vs parchment).
 
@@ -102,7 +102,7 @@ Game logo for *Nothung: The Ring Card Game* built around the sword Nothung (e.g.
 
 ### Card frames
 
-> **Decision (2026-10-23):** Frames are **drawn by the game** (Godot `StyleBox` shapes and colours, no image), not painted. They stay sharp at any size and need no art. Only the illustrations and the card-type icons are drawn by hand. **Update (2026-10-23):** the faction colour is on the frame (thin border) and on the name banner only; the card background stays dark until the illustrations, which include their own background.
+> **Decision (2026-10-23):** Frames are **drawn by the game** (Godot `StyleBox` shapes and colours, no image), not painted. They stay sharp at any size and need no art. Only the illustrations are drawn by hand (no card-type icons since 2026-12-18). **Update (2026-10-23):** the faction colour is on the frame (thin border) and on the name banner only; the card background stays dark until the illustrations, which include their own background.
 
 Frames follow the [card colour system](#card-colour-system): 4 frames (thin border, 3 double-border motifs) × the faction colours + the dark-gold Ring / Cursed variant. Colours: `game/ui/theme/card_palette.gd` (checked against the tables above by a test).
 
@@ -117,10 +117,10 @@ Frames follow the [card colour system](#card-colour-system): 4 frames (thin bord
 
 > **Decision (2026-10-30):** every frame is a **rectangle** (no more rounded spells). Spells, artifacts and relics get a **double border** whose motif tells the type: zigzag (spell), diagonal hatching (artifact), beads (relic); small diamonds fill the corners. The card face and the name banner sit inside the inner line. This replaces the rounded frame and the artifact type tab.
 
-- Every frame: a thin border in the **faction frame colour** (dark gold for the Ring) and the card **name on a banner** in that colour (full-width band), on a **dark background** (`#16181D`) that the card illustration will cover. Top row: cost (left) and the **rarity badge** (letter C / R / E / L on the rarity colour) on the right; no faction icon, the frame colour tells the faction (2026-12-15). Bottom row: attack and health (units, left) and the **card type** (name, then its icon once drawn) on the right. Cost, attack and health are bare icon + number, without a pill.
+- Every frame: a thin border in the **faction frame colour** (dark gold for the Ring) and the card **name on a banner** in that colour (full-width band), on a **dark background** (`#16181D`) that the card illustration will cover. Top row: cost (left) and the **rarity badge** (letter C / R / E / L on the rarity colour) on the right; no faction icon, the frame colour tells the faction (2026-12-15). Bottom row: attack and health (units, left) and the **card type** (its name) on the right. Cost, attack and health are bare icon + number, without a pill.
 - The illustration (`assets/art/cards/<id>.png`) is shown between the name and the bottom row when it exists. Without one, the rules text sits above the bottom row. `wotans_ravens.png` is a crop of the author's photo of the original painting; it was not cleaned up or retouched. The card pipeline attaches it by card ID.
 - Selection, "ready to attack" and "target" are an outer **glow** (gold / red), so the faction frame stays visible.
-- Rules text is always light (`#F4EFE4`) on the dark background; the name uses the "Card text" colour of the [faction palette](#faction-palette-draft) on its banner (dark ink on Valkyries and Neutral).
+- Rules text is always light (`#F4EFE4`) on the dark background; the name uses the "Card text" colour of the [faction palette](#faction-palette) on its banner (dark ink on Valkyries and Neutral).
 
 ### Icons
 
@@ -133,9 +133,7 @@ Frames follow the [card colour system](#card-colour-system): 4 frames (thin bord
 - Format: **SVG** rather than an icon font. Godot imports SVG as a crisp texture at any size and tints it in game; icon fonts need codepoints and rich-text labels.
 - In-game icons are single-colour on a transparent background (white or black, any shade): the game tints them (`modulate`).
 - Faction icons: `game/ui/icons/faction_<faction id>.svg` (`faction_gods.svg`, `faction_nibelungs.svg`, `faction_walsungs.svg`, `faction_valkyries.svg`, `faction_neutral.svg`); a new faction only needs its file.
-- Hand-drawn icons still to deliver, in `game/ui/icons/`:
-  - Card types: `type_unit.svg`, `type_spell.svg`, `type_artifact.svg`, `type_relic.svg`.
-  - SVG (vectorised in Inkscape from a scanned drawing) or PNG **256 × 256**; one solid shape, no thin details: they are shown at 24–48 px.
+- No card-type icons (decided 2026-12-18): the card type is told by its name and its frame's motif. The code would still show `game/ui/icons/type_<type>.svg` if one were added.
 
 ### Decorated buttons
 
@@ -150,7 +148,7 @@ Buttons can get a painted frame instead of the flat theme colours:
 
 > **Decision (2026-10-21):** Duel backgrounds are **visual** boards (Valhalla, Nibelheim, Rhine depths, Gibichung hall…). Bonuses or penalties tied to a place exist only as [campaign duel special rules](05-game-modes.md#campaign).
 
-- File: `game/assets/art/boards/<artwork_name>.png`, **1080 × 640** (landscape), shown dimmed behind each player's play area; a purchased board overrides the player's faction default. The opponent uses their faction's default board. Cosmetic IDs stored in profiles may differ from artwork filenames ([cosmetics](06-progression.md#cosmetics)). Home backgrounds: `game/assets/art/backgrounds/<id>.png`, **1080 × 1920**, behind the main menu. Campaign dialogue portraits: `game/assets/art/portraits/<speaker>.png`, the character cut out on a transparent background (any size; shown 640 px high), made from the Leaders' paintings by `tools/cutout_portrait.py` (Pillow, NumPy, SciPy) until dedicated art exists. Campaign dialogue backdrops: `game/assets/art/dialogues/<id>.png`, **1080 × 1920**, one per stage (`backdrop` in `campaign/<chapter>.md`; to paint — a plain background until then). Interlude step illustrations: `game/assets/art/interludes/<stage>/<step>.png`, **1080 × 1920**, found by name (the step ids are in the Interlude lines of `campaign/<chapter>.md`), shown behind that step's lines instead of the stage's backdrop; optional, step by step.
+- File: `game/assets/art/boards/<artwork_name>.png`, **1080 × 640** (landscape), shown dimmed behind each player's play area; a purchased board overrides the player's faction default. The opponent uses their faction's default board. Cosmetic IDs stored in profiles may differ from artwork filenames ([cosmetics](06-progression.md#cosmetics)). Home backgrounds: `game/assets/art/backgrounds/<id>.png`, **1080 × 1920**, behind the main menu. Campaign dialogue portraits: `game/assets/art/portraits/<speaker>.png`, the character cut out on a transparent background (any size; shown 640 px high), cut out by `tools/cutout_portrait.py` (Pillow, NumPy, SciPy) from existing paintings, never painted apart (decided 2026-12-18): the Leaders' art for Wotan, Alberich, Brünnhilde and Siegfried (Wotan's for the Wanderer), the speaker's card illustration for the others (same id; the Norn from *The Norns*), once painted. Campaign dialogue backdrops: `game/assets/art/dialogues/<id>.png`, **1080 × 1920**, one per stage (`backdrop` in `campaign/<chapter>.md`; to paint — a plain background until then). Interlude step illustrations: none planned — one backdrop per stage covers its Interlude (2026-12-18); the game would still show `game/assets/art/interludes/<stage>/<step>.png` (**1080 × 1920**, the step ids in the Interlude lines of `campaign/<chapter>.md`) behind that step's lines.
 - The default Gods, Nibelungs, Walsungs and Valkyries boards are cropped from the author's paintings; campaign-only Neutral opponents use their own painted default. They are used when no cosmetic board is selected. The Gibichung Hall bonus board is also hand-painted. Other board files are generated placeholders (gradients and shapes made by a script — not drawn, not AI) and must be replaced before release.
 
 > **Decision (2026-11-26):** a board covers only the player's play area (not the whole duel); boards and home backgrounds are cosmetics bought in Nibelheim.

@@ -119,7 +119,7 @@ An Interlude is a short gamebook-style sequence told in **dialogue**, that opens
 - **No failure:** every ending completes the Interlude and the campaign moves on.
 - **Replayable** from the Campaign screen, which shows the endings found and the ones still missing. Each ending's reward is granted once.
 - **Canon:** one ending follows the libretto. The others leave it — nothing marks them on screen (decision 2026-12-09: no "What if…") — and never change the story that follows ([canon notes](02-lore-and-setting.md#canon-notes-libretto)).
-- An illustration per step: each step can have its own painting, shown behind its lines (and the reply chosen there) instead of the stage's backdrop, fading in; a step not painted shows the stage's backdrop. Painted by the author; the code is ready (2026-12-17).
+- An illustration per step: each step can have its own painting, shown behind its lines (and the reply chosen there) instead of the stage's backdrop, fading in; a step not painted shows the stage's backdrop. Optional: the art plans one backdrop per stage, covering its Interlude, and no step illustration (2026-12-18); the code is ready if one is added.
 
 > **Decision (2026-12-08):** one Interlude **per scene** in *Das Rheingold* (no acts) and **per act** in the other operas, **opening** it; its choices are the **hero's replies** in a dialogue, with endings that give rewards only.
 

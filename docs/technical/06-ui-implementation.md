@@ -64,7 +64,7 @@
 - Presses are read in `_input()` (long press, drag): a card reacts only when `is_topmost_at()` — the press is on it and no sibling card is drawn over it there (the next card of the overlapping hand, or a raised `z_index` one) — so a long press opens the card seen under the finger and a drag takes only that card.
 - Highlights are a `shadow` glow on the style; neither the card nor its face clip, so the glow and the full-width name banner can draw outside the face (the rules text clips itself).
 - The duel reconstructs hand/board/Leader/Energy/Life views from `Match` state after authoritative `GameEvent`s; views never mutate the rules engine.
-- A unit carrying a Relic shows the `RelicBadge` (above the stats: `RelicName`, and the `type_relic.svg` icon once drawn); the duel zoom of the bearer adds `RelicInfo` (`UI_CARRIES_RELIC`, bonus, the Relic's rules).
+- A unit carrying a Relic shows the `RelicBadge` (above the stats: `RelicName`, and the `type_relic.svg` icon if one is added); the duel zoom of the bearer adds `RelicInfo` (`UI_CARRIES_RELIC`, bonus, the Relic's rules).
 - The duel's long-press zoom (`_show_card_zoom()`) shows a `CardView` (`ZoomedCard`, `ZOOM_CARD_SCALE` 2.6, with the instance) like `CardDetail` in the menus, then `RulesText` (`rules_without_traits()`), `TraitLegend`, the block reasons (`RarityLabel` above the card), `RelicInfo` and Close (no icon).
 - Exhausted and ready units have distinct visual states. Pooling is not implemented yet.
 
