@@ -125,12 +125,95 @@ func test_chapter_two_follows_the_three_acts_of_siegfried() -> void:
 	assert_str(String(chapter.stages[1].opponent_deck.leader.id)).is_equal("mime")
 
 
+func test_chapter_three_follows_gotterdammerung_and_ends_with_the_epilogue() -> void:
+	var chapter: CampaignChapterData = CardDatabase.get_chapter(&"gotterdammerung")
+	assert_object(chapter).is_same(CardDatabase.chapters()[3])
+	assert_int(chapter.difficulty).is_equal(AIProfile.Difficulty.HARD)
+	var acts: Array[int] = []
+	var kinds: Array[int] = []
+	var heroes: Array[String] = []
+	for stage: CampaignStageData in chapter.stages:
+		acts.append(stage.act)
+		kinds.append(stage.kind)
+		assert_str(tr(stage.name_key())).is_not_equal(stage.name_key())
+		if stage.is_duel():
+			heroes.append(String(stage.player_deck.leader.id))
+			assert_bool(stage.before.is_empty()).is_false()
+	# The opera's prologue (act 0), then its three acts; the epilogue last.
+	assert_array(acts).is_equal([0, 1, 1, 1, 2, 2, 3, 3, 3, 3])
+	for index: int in [0, 1, 4, 6]:
+		assert_int(kinds[index]).is_equal(CampaignStageData.Kind.INTERLUDE)
+	assert_int(kinds[7]).is_equal(CampaignStageData.Kind.BOSS)
+	assert_int(kinds[8]).is_equal(CampaignStageData.Kind.BOSS)
+	assert_int(kinds[9]).is_equal(CampaignStageData.Kind.EPILOGUE)
+	# Siegfried, then Brünnhilde for Hagen's call and the immolation; Hagen in the last duels.
+	assert_array(heroes).is_equal(["siegfried", "siegfried", "brunnhilde", "siegfried", "brunnhilde"])
+	assert_str(String(chapter.stages[8].opponent_deck.leader.id)).is_equal("hagen")
+	assert_str(String(chapter.stages[2].opponent_deck.leader.id)).is_equal("gunther")
+	assert_str(String(chapter.stages[1].hero().speaker)).is_equal("hagen")
+	assert_str(String(chapter.stages[4].hero().speaker)).is_equal("hagen")
+	# Brünnhilde holds the Ring when it is torn away; Siegfried holds it at his death.
+	assert_int(chapter.stages[3].rules.ring_holder).is_equal(1)
+	assert_int(chapter.stages[7].rules.ring_holder).is_equal(0)
+	# The epilogue is a dialogue only, paid once read.
+	var epilogue: CampaignStageData = chapter.stages[9]
+	assert_bool(epilogue.is_duel()).is_false()
+	assert_bool(epilogue.is_interlude()).is_false()
+	assert_int(epilogue.before.size()).is_greater(3)
+	assert_int(epilogue.rhinegold).is_greater(0)
+	assert_str(CampaignProgress.scene_text(epilogue)).is_equal(tr("UI_CAMPAIGN_EPILOGUE"))
+	assert_str(CampaignProgress.scene_text(chapter.stages[0])).is_equal(tr("UI_CAMPAIGN_PROLOGUE"))
+
+
+func test_the_epilogue_is_read_then_done_and_finishes_the_campaign() -> void:
+	for chapter: CampaignChapterData in CardDatabase.chapters():
+		for stage: CampaignStageData in chapter.stages:
+			if stage.id != &"gd_10":
+				CampaignProgress.complete(stage)
+	var epilogue: CampaignStageData = CardDatabase.get_stage(&"gd_10")
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	# Its own heading, the prologue's too; no scene heading for them.
+	assert_object(map.find_child("Epilogue_gotterdammerung", true, false)).is_not_null()
+	assert_object(map.find_child("Prologue_gotterdammerung", true, false)).is_not_null()
+	assert_object(map.find_child("Scene_gotterdammerung_0_1", true, false)).is_null()
+	map.call("show_stage", epilogue)
+	# "Epilogue" once, not "Epilogue · Epilogue".
+	assert_str((map.find_child("StageScene", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_KIND_EPILOGUE"))
+	assert_str((map.find_child("StageReward", true, false) as Label).text).is_equal(
+		tr("UI_CAMPAIGN_FIRST_READ").format({"amount": epilogue.rhinegold}))
+	assert_object(map.find_child("Versus", true, false)).is_null()
+	(map.find_child("PlayStageButton", true, false) as Button).pressed.emit()
+	var dialogue: DialogueBox = map.find_child("DialogueBox", false, false) as DialogueBox
+	assert_object(dialogue).is_not_null()
+	# Back closes it unread: not done.
+	dialogue.back()
+	await get_tree().process_frame
+	assert_bool(CampaignProgress.is_done(epilogue)).is_false()
+	map.call("play_stage", epilogue)
+	dialogue = map.find_child("DialogueBox", false, false) as DialogueBox
+	for line: DialogueLineData in epilogue.before:
+		dialogue.next_line()
+	await get_tree().process_frame
+	assert_bool(CampaignProgress.is_done(epilogue)).is_true()
+	assert_int(SaveManager.rhinegold()).is_equal(epilogue.rhinegold)
+	assert_bool(Achievements.is_reached("ring_returned")).is_true()
+	# Read again: nothing more.
+	map.call("play_stage", epilogue)
+	dialogue = map.find_child("DialogueBox", false, false) as DialogueBox
+	for line: DialogueLineData in epilogue.before:
+		dialogue.next_line()
+	await get_tree().process_frame
+	assert_int(SaveManager.rhinegold()).is_equal(epilogue.rhinegold)
+	map.queue_free()
+	await get_tree().process_frame
+
+
 func test_every_interlude_offers_choices_that_lead_to_its_endings() -> void:
 	var stages: Array[CampaignStageData] = []
 	for chapter: CampaignChapterData in CardDatabase.chapters():
 		stages.append_array(chapter.stages)
 	for stage: CampaignStageData in stages:
-		if stage.is_duel():
+		if not stage.is_interlude():
 			assert_bool(stage.nodes.is_empty()).is_true()
 			continue
 		assert_int(stage.endings.size()).is_between(2, 3)
@@ -368,6 +451,33 @@ func test_an_interlude_plays_the_hero_s_chosen_reply_then_the_next_step() -> voi
 	dialogue.next_line()
 	assert_str(_line(dialogue)).is_equal(tr(interlude.node(choice.next).lines[0].text))
 	assert_bool(CampaignProgress.is_done(interlude)).is_false()
+	map.queue_free()
+	await get_tree().process_frame
+
+
+func test_an_interlude_step_shows_its_illustration_and_the_next_step_the_backdrop() -> void:
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	var start: InterludeNodeData = interlude.nodes[0]
+	# A painted step: assets/art/interludes/<stage>/<step>.png (cached here, no file needed).
+	var image: Image = Image.create(4, 4, false, Image.FORMAT_RGB8)
+	var picture: ImageTexture = ImageTexture.create_from_image(image)
+	picture.take_over_path(CampaignStageData.ILLUSTRATION_PATH % [interlude.id, start.id])
+	assert_object(interlude.illustration(start.id)).is_same(picture)
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	map.call("play_stage", interlude)
+	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
+	assert_object(dialogue.backdrop_texture()).is_same(picture)
+	assert_bool((dialogue.find_child("Backdrop", true, false) as TextureRect).visible).is_true()
+	# Its reply keeps it; the next step, not painted, goes back to the stage's (plain) backdrop.
+	for index: int in start.lines.size():
+		dialogue.next_line()
+	(dialogue.find_child("ChoiceButton_2", true, false) as Button).pressed.emit()
+	assert_object(dialogue.backdrop_texture()).is_same(picture)
+	dialogue.next_line()
+	assert_object(interlude.illustration(start.choices[1].next)).is_null()
+	assert_object(dialogue.backdrop_texture()).is_null()
+	assert_bool((dialogue.find_child("Backdrop", true, false) as TextureRect).visible).is_false()
+	picture.take_over_path("")
 	map.queue_free()
 	await get_tree().process_frame
 

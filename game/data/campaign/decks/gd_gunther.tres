@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_p23f4"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="2_5ffrh"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gutrune.tres" id="3_x7ssk"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gunther.tres" id="4_srxy7"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="5_7dd28"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_spear.tres" id="6_aaign"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_call.tres" id="7_656c5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="8_y1vx8"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="9_euoqv"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_rhinegold.tres" id="10_sjbu5"]
+[ext_resource type="Resource" path="res://data/cards/neutral/erda.tres" id="11_mlts1"]
+[ext_resource type="Resource" path="res://data/cards/neutral/potion_of_forgetfulness.tres" id="12_adi8g"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/gunther.tres" id="13_qpkxe"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="14_kphbd"]
+
+[resource]
+script = ExtResource("14_kphbd")
+id = &"gd_gunther"
+leader = ExtResource("13_qpkxe")
+cards = Array[ExtResource("1_p23f4")]([ExtResource("2_5ffrh"), ExtResource("2_5ffrh"), ExtResource("3_x7ssk"), ExtResource("3_x7ssk"), ExtResource("4_srxy7"), ExtResource("4_srxy7"), ExtResource("5_7dd28"), ExtResource("5_7dd28"), ExtResource("6_aaign"), ExtResource("6_aaign"), ExtResource("7_656c5"), ExtResource("7_656c5"), ExtResource("8_y1vx8"), ExtResource("8_y1vx8"), ExtResource("9_euoqv"), ExtResource("9_euoqv"), ExtResource("10_sjbu5"), ExtResource("10_sjbu5"), ExtResource("11_mlts1"), ExtResource("12_adi8g")])

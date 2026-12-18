@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="DeckData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="1_jyp3o"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagen.tres" id="2_oafll"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="3_vicff"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gunther.tres" id="4_c52eh"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gutrune.tres" id="5_ar71w"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="6_6j0bg"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_call.tres" id="7_y3i38"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hagens_spear.tres" id="8_rcbxk"]
+[ext_resource type="Resource" path="res://data/cards/neutral/potion_of_forgetfulness.tres" id="9_i4a27"]
+[ext_resource type="Resource" path="res://data/cards/neutral/the_norns.tres" id="10_3h2d4"]
+[ext_resource type="Resource" path="res://data/cards/neutral/giants_wage.tres" id="11_rid48"]
+[ext_resource type="Resource" path="res://data/cards/neutral/valhalla_in_flames.tres" id="12_hjccb"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hunding.tres" id="13_1d804"]
+[ext_resource type="Resource" path="res://data/campaign/leaders/hagen.tres" id="14_nnupy"]
+[ext_resource type="Script" path="res://data/decks/deck_data.gd" id="15_a7gb3"]
+
+[resource]
+script = ExtResource("15_a7gb3")
+id = &"gd_hagen"
+leader = ExtResource("14_nnupy")
+cards = Array[ExtResource("1_jyp3o")]([ExtResource("2_oafll"), ExtResource("3_vicff"), ExtResource("3_vicff"), ExtResource("4_c52eh"), ExtResource("4_c52eh"), ExtResource("5_ar71w"), ExtResource("5_ar71w"), ExtResource("6_6j0bg"), ExtResource("6_6j0bg"), ExtResource("7_y3i38"), ExtResource("7_y3i38"), ExtResource("8_rcbxk"), ExtResource("8_rcbxk"), ExtResource("9_i4a27"), ExtResource("10_3h2d4"), ExtResource("10_3h2d4"), ExtResource("11_rid48"), ExtResource("11_rid48"), ExtResource("12_hjccb"), ExtResource("13_1d804")])

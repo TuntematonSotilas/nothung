@@ -1,0 +1,872 @@
+[gd_resource type="Resource" script_class="CampaignChapterData" format=3]
+
+[ext_resource type="Script" path="res://data/campaign/campaign_chapter_data.gd" id="1_s2jmq"]
+[ext_resource type="Script" path="res://data/campaign/campaign_stage_data.gd" id="2_54mu1"]
+[ext_resource type="Script" path="res://data/campaign/dialogue_line_data.gd" id="3_j3h2c"]
+[ext_resource type="Script" path="res://data/campaign/interlude_ending_data.gd" id="4_u2gc0"]
+[ext_resource type="Script" path="res://data/campaign/interlude_node_data.gd" id="5_qwy0x"]
+[ext_resource type="Script" path="res://data/campaign/interlude_choice_data.gd" id="6_dnun8"]
+[ext_resource type="Resource" path="res://data/campaign/decks/gd_gunther.tres" id="7_mnkoa"]
+[ext_resource type="Resource" path="res://data/decks/walsungs_starter.tres" id="8_7c35a"]
+[ext_resource type="Resource" path="res://data/decks/valkyries_starter.tres" id="9_60ip6"]
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="10_kjt8u"]
+[ext_resource type="Script" path="res://core/match/match_rules.gd" id="11_rtnga"]
+[ext_resource type="Resource" path="res://data/campaign/decks/gd_hagen.tres" id="12_yud8o"]
+
+[sub_resource type="Resource" id="Resource_yjl1t"]
+script = ExtResource("4_u2gc0")
+id = &"ring_given"
+rhinegold = 30
+xp = 30
+stage = &"gd_1"
+
+[sub_resource type="Resource" id="Resource_8c3yh"]
+script = ExtResource("4_u2gc0")
+id = &"dawn_lingers"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_1"
+
+[sub_resource type="Resource" id="Resource_dkwoa"]
+script = ExtResource("4_u2gc0")
+id = &"fate_defied"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_1"
+
+[sub_resource type="Resource" id="Resource_inv6s"]
+script = ExtResource("3_j3h2c")
+speaker = &"norn"
+text = "CAMPAIGN_GD_1_START_1"
+
+[sub_resource type="Resource" id="Resource_okkam"]
+script = ExtResource("3_j3h2c")
+speaker = &"norn"
+text = "CAMPAIGN_GD_1_START_2"
+
+[sub_resource type="Resource" id="Resource_li6wa"]
+script = ExtResource("3_j3h2c")
+speaker = &"norn"
+text = "CAMPAIGN_GD_1_START_3"
+
+[sub_resource type="Resource" id="Resource_0mw6r"]
+script = ExtResource("5_qwy0x")
+id = &"start"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_inv6s"), SubResource("Resource_okkam"), SubResource("Resource_li6wa")])
+next = &"dawn"
+
+[sub_resource type="Resource" id="Resource_7f77w"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_DAWN_CHOICE_1"
+next = &"ring"
+
+[sub_resource type="Resource" id="Resource_83bog"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_DAWN_CHOICE_2"
+next = &"stay"
+
+[sub_resource type="Resource" id="Resource_ijwa4"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_DAWN_CHOICE_3"
+next = &"norns"
+
+[sub_resource type="Resource" id="Resource_qhp4p"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_DAWN_1"
+
+[sub_resource type="Resource" id="Resource_s0ykb"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_DAWN_2"
+
+[sub_resource type="Resource" id="Resource_r5sd1"]
+script = ExtResource("5_qwy0x")
+id = &"dawn"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_qhp4p"), SubResource("Resource_s0ykb")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_7f77w"), SubResource("Resource_83bog"), SubResource("Resource_ijwa4")])
+
+[sub_resource type="Resource" id="Resource_j2cak"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_RING_1"
+
+[sub_resource type="Resource" id="Resource_cbqyv"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_RING_2"
+
+[sub_resource type="Resource" id="Resource_iiuqa"]
+script = ExtResource("5_qwy0x")
+id = &"ring"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_j2cak"), SubResource("Resource_cbqyv")])
+ending = &"ring_given"
+
+[sub_resource type="Resource" id="Resource_1clbk"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_STAY_CHOICE_1"
+next = &"ring"
+
+[sub_resource type="Resource" id="Resource_rmyff"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_STAY_CHOICE_2"
+next = &"lingering"
+
+[sub_resource type="Resource" id="Resource_lbkum"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_STAY_1"
+
+[sub_resource type="Resource" id="Resource_a33yq"]
+script = ExtResource("5_qwy0x")
+id = &"stay"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_lbkum")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_1clbk"), SubResource("Resource_rmyff")])
+
+[sub_resource type="Resource" id="Resource_g8n4g"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_LINGERING_1"
+
+[sub_resource type="Resource" id="Resource_wra47"]
+script = ExtResource("5_qwy0x")
+id = &"lingering"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_g8n4g")])
+ending = &"dawn_lingers"
+
+[sub_resource type="Resource" id="Resource_cxbmp"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_NORNS_CHOICE_1"
+next = &"ring"
+
+[sub_resource type="Resource" id="Resource_d2dw4"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_1_NORNS_CHOICE_2"
+next = &"defiant"
+
+[sub_resource type="Resource" id="Resource_ir5if"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_NORNS_1"
+
+[sub_resource type="Resource" id="Resource_wdls0"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_NORNS_2"
+
+[sub_resource type="Resource" id="Resource_wqv73"]
+script = ExtResource("5_qwy0x")
+id = &"norns"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_ir5if"), SubResource("Resource_wdls0")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_cxbmp"), SubResource("Resource_d2dw4")])
+
+[sub_resource type="Resource" id="Resource_maupx"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_1_DEFIANT_1"
+
+[sub_resource type="Resource" id="Resource_w1hsq"]
+script = ExtResource("5_qwy0x")
+id = &"defiant"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_maupx")])
+ending = &"fate_defied"
+
+[sub_resource type="Resource" id="Resource_8gy3e"]
+script = ExtResource("2_54mu1")
+id = &"gd_1"
+kind = 3
+nodes = Array[ExtResource("5_qwy0x")]([SubResource("Resource_0mw6r"), SubResource("Resource_r5sd1"), SubResource("Resource_iiuqa"), SubResource("Resource_a33yq"), SubResource("Resource_wra47"), SubResource("Resource_wqv73"), SubResource("Resource_w1hsq")])
+endings = Array[ExtResource("4_u2gc0")]([SubResource("Resource_yjl1t"), SubResource("Resource_8c3yh"), SubResource("Resource_dkwoa")])
+
+[sub_resource type="Resource" id="Resource_pa5af"]
+script = ExtResource("4_u2gc0")
+id = &"potion_brewed"
+rhinegold = 30
+xp = 30
+stage = &"gd_2"
+
+[sub_resource type="Resource" id="Resource_u8k61"]
+script = ExtResource("4_u2gc0")
+id = &"hall_feasts"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_2"
+
+[sub_resource type="Resource" id="Resource_qoq4o"]
+script = ExtResource("4_u2gc0")
+id = &"honest_welcome"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_2"
+
+[sub_resource type="Resource" id="Resource_2rnus"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_START_CHOICE_1"
+next = &"bride"
+
+[sub_resource type="Resource" id="Resource_vbvpd"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_START_CHOICE_2"
+next = &"hero"
+
+[sub_resource type="Resource" id="Resource_dvgrs"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_START_1"
+
+[sub_resource type="Resource" id="Resource_jhe0e"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_START_2"
+
+[sub_resource type="Resource" id="Resource_uvoen"]
+script = ExtResource("5_qwy0x")
+id = &"start"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_dvgrs"), SubResource("Resource_jhe0e")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_2rnus"), SubResource("Resource_vbvpd")])
+
+[sub_resource type="Resource" id="Resource_3ia13"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_BRIDE_CHOICE_1"
+next = &"plan"
+
+[sub_resource type="Resource" id="Resource_iy3sc"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_BRIDE_CHOICE_2"
+next = &"feast"
+
+[sub_resource type="Resource" id="Resource_pl0b7"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_BRIDE_1"
+
+[sub_resource type="Resource" id="Resource_43b00"]
+script = ExtResource("5_qwy0x")
+id = &"bride"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_pl0b7")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_3ia13"), SubResource("Resource_iy3sc")])
+
+[sub_resource type="Resource" id="Resource_2ephn"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_FEAST_1"
+
+[sub_resource type="Resource" id="Resource_y4cle"]
+script = ExtResource("5_qwy0x")
+id = &"feast"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_2ephn")])
+ending = &"hall_feasts"
+
+[sub_resource type="Resource" id="Resource_ikfdx"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_HERO_1"
+
+[sub_resource type="Resource" id="Resource_8do06"]
+script = ExtResource("3_j3h2c")
+speaker = &"gutrune"
+text = "CAMPAIGN_GD_2_HERO_2"
+
+[sub_resource type="Resource" id="Resource_og177"]
+script = ExtResource("5_qwy0x")
+id = &"hero"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_ikfdx"), SubResource("Resource_8do06")])
+next = &"plan"
+
+[sub_resource type="Resource" id="Resource_x8ps2"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_PLAN_CHOICE_1"
+next = &"potion"
+
+[sub_resource type="Resource" id="Resource_bths0"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_PLAN_CHOICE_2"
+next = &"honest"
+
+[sub_resource type="Resource" id="Resource_3nkk5"]
+script = ExtResource("3_j3h2c")
+speaker = &"gutrune"
+text = "CAMPAIGN_GD_2_PLAN_1"
+
+[sub_resource type="Resource" id="Resource_okk3u"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_PLAN_2"
+
+[sub_resource type="Resource" id="Resource_2rq8k"]
+script = ExtResource("5_qwy0x")
+id = &"plan"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_3nkk5"), SubResource("Resource_okk3u")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_x8ps2"), SubResource("Resource_bths0")])
+
+[sub_resource type="Resource" id="Resource_ec1ti"]
+script = ExtResource("3_j3h2c")
+speaker = &"gutrune"
+text = "CAMPAIGN_GD_2_POTION_1"
+
+[sub_resource type="Resource" id="Resource_xhd1c"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_POTION_2"
+
+[sub_resource type="Resource" id="Resource_n6jvq"]
+script = ExtResource("5_qwy0x")
+id = &"potion"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_ec1ti"), SubResource("Resource_xhd1c")])
+ending = &"potion_brewed"
+
+[sub_resource type="Resource" id="Resource_m8ro1"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_2_HONEST_1"
+
+[sub_resource type="Resource" id="Resource_8dd20"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_2_HONEST_2"
+
+[sub_resource type="Resource" id="Resource_7dgxn"]
+script = ExtResource("5_qwy0x")
+id = &"honest"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_m8ro1"), SubResource("Resource_8dd20")])
+ending = &"honest_welcome"
+
+[sub_resource type="Resource" id="Resource_7b70k"]
+script = ExtResource("2_54mu1")
+id = &"gd_2"
+act = 1
+kind = 3
+nodes = Array[ExtResource("5_qwy0x")]([SubResource("Resource_uvoen"), SubResource("Resource_43b00"), SubResource("Resource_y4cle"), SubResource("Resource_og177"), SubResource("Resource_2rq8k"), SubResource("Resource_n6jvq"), SubResource("Resource_7dgxn")])
+endings = Array[ExtResource("4_u2gc0")]([SubResource("Resource_pa5af"), SubResource("Resource_u8k61"), SubResource("Resource_qoq4o")])
+
+[sub_resource type="Resource" id="Resource_8255m"]
+script = ExtResource("3_j3h2c")
+speaker = &"gunther"
+text = "CAMPAIGN_GD_3_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_4o0ad"]
+script = ExtResource("3_j3h2c")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_3_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_kbulm"]
+script = ExtResource("2_54mu1")
+id = &"gd_3"
+act = 1
+scene = 2
+player_deck = ExtResource("8_7c35a")
+opponent_deck = ExtResource("7_mnkoa")
+ai_personality = 2
+rhinegold = 60
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_8255m"), SubResource("Resource_4o0ad")])
+
+[sub_resource type="Resource" id="Resource_hf63t"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_4_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_ecad2"]
+script = ExtResource("3_j3h2c")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_4_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_1hnbl"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_4_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_ax8c5"]
+script = ExtResource("11_rtnga")
+life = Array[int]([0, 25])
+ring_holder = 1
+
+[sub_resource type="Resource" id="Resource_h14k8"]
+script = ExtResource("2_54mu1")
+id = &"gd_4"
+act = 1
+scene = 3
+player_deck = ExtResource("8_7c35a")
+opponent_deck = ExtResource("9_60ip6")
+rules = SubResource("Resource_ax8c5")
+ai_personality = 2
+rhinegold = 70
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_hf63t"), SubResource("Resource_ecad2"), SubResource("Resource_1hnbl")])
+
+[sub_resource type="Resource" id="Resource_fief7"]
+script = ExtResource("4_u2gc0")
+id = &"oath_sworn"
+rhinegold = 30
+xp = 30
+stage = &"gd_5"
+
+[sub_resource type="Resource" id="Resource_bhanr"]
+script = ExtResource("4_u2gc0")
+id = &"hagens_ring"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_5"
+
+[sub_resource type="Resource" id="Resource_vxbdv"]
+script = ExtResource("4_u2gc0")
+id = &"father_banished"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_5"
+
+[sub_resource type="Resource" id="Resource_7nxga"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_START_CHOICE_1"
+next = &"listen"
+
+[sub_resource type="Resource" id="Resource_7sxsl"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_START_CHOICE_2"
+next = &"scorn"
+
+[sub_resource type="Resource" id="Resource_ubaku"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_START_1"
+
+[sub_resource type="Resource" id="Resource_we2m0"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_START_2"
+
+[sub_resource type="Resource" id="Resource_6bx4p"]
+script = ExtResource("5_qwy0x")
+id = &"start"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_ubaku"), SubResource("Resource_we2m0")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_7nxga"), SubResource("Resource_7sxsl")])
+
+[sub_resource type="Resource" id="Resource_5vt2i"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_LISTEN_CHOICE_1"
+next = &"oath"
+
+[sub_resource type="Resource" id="Resource_7iw0j"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_LISTEN_CHOICE_2"
+next = &"own"
+
+[sub_resource type="Resource" id="Resource_r0i2c"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_LISTEN_1"
+
+[sub_resource type="Resource" id="Resource_6hx5i"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_LISTEN_2"
+
+[sub_resource type="Resource" id="Resource_mm7kv"]
+script = ExtResource("5_qwy0x")
+id = &"listen"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_r0i2c"), SubResource("Resource_6hx5i")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_5vt2i"), SubResource("Resource_7iw0j")])
+
+[sub_resource type="Resource" id="Resource_658ly"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_OATH_1"
+
+[sub_resource type="Resource" id="Resource_xewut"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_OATH_2"
+
+[sub_resource type="Resource" id="Resource_18a27"]
+script = ExtResource("5_qwy0x")
+id = &"oath"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_658ly"), SubResource("Resource_xewut")])
+ending = &"oath_sworn"
+
+[sub_resource type="Resource" id="Resource_mxj66"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_OWN_1"
+
+[sub_resource type="Resource" id="Resource_3t6ac"]
+script = ExtResource("5_qwy0x")
+id = &"own"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_mxj66")])
+ending = &"hagens_ring"
+
+[sub_resource type="Resource" id="Resource_lobwt"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_SCORN_CHOICE_1"
+next = &"listen"
+
+[sub_resource type="Resource" id="Resource_qdhtr"]
+script = ExtResource("6_dnun8")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_5_SCORN_CHOICE_2"
+next = &"banished"
+
+[sub_resource type="Resource" id="Resource_3adqf"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_SCORN_1"
+
+[sub_resource type="Resource" id="Resource_0ifpq"]
+script = ExtResource("5_qwy0x")
+id = &"scorn"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_3adqf")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_lobwt"), SubResource("Resource_qdhtr")])
+
+[sub_resource type="Resource" id="Resource_85nfw"]
+script = ExtResource("3_j3h2c")
+speaker = &"alberich"
+faction = &"nibelungs"
+text = "CAMPAIGN_GD_5_BANISHED_1"
+
+[sub_resource type="Resource" id="Resource_txm2e"]
+script = ExtResource("5_qwy0x")
+id = &"banished"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_85nfw")])
+ending = &"father_banished"
+
+[sub_resource type="Resource" id="Resource_btwld"]
+script = ExtResource("2_54mu1")
+id = &"gd_5"
+act = 2
+kind = 3
+nodes = Array[ExtResource("5_qwy0x")]([SubResource("Resource_6bx4p"), SubResource("Resource_mm7kv"), SubResource("Resource_18a27"), SubResource("Resource_3t6ac"), SubResource("Resource_0ifpq"), SubResource("Resource_txm2e")])
+endings = Array[ExtResource("4_u2gc0")]([SubResource("Resource_fief7"), SubResource("Resource_bhanr"), SubResource("Resource_vxbdv")])
+
+[sub_resource type="Resource" id="Resource_b6anp"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_6_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_4tddj"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_6_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_2upku"]
+script = ExtResource("11_rtnga")
+objective = 1
+turns = 6
+
+[sub_resource type="Resource" id="Resource_xb4f1"]
+script = ExtResource("2_54mu1")
+id = &"gd_6"
+act = 2
+scene = 3
+player_deck = ExtResource("9_60ip6")
+opponent_deck = ExtResource("12_yud8o")
+rules = SubResource("Resource_2upku")
+ai_personality = 1
+rhinegold = 70
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_b6anp"), SubResource("Resource_4tddj")])
+
+[sub_resource type="Resource" id="Resource_8vocf"]
+script = ExtResource("4_u2gc0")
+id = &"ring_refused"
+rhinegold = 30
+xp = 30
+stage = &"gd_7"
+
+[sub_resource type="Resource" id="Resource_umu1q"]
+script = ExtResource("4_u2gc0")
+id = &"ring_given_back"
+canon = false
+rhinegold = 25
+xp = 25
+stage = &"gd_7"
+
+[sub_resource type="Resource" id="Resource_eg88s"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_7_START_CHOICE_1"
+next = &"teased"
+
+[sub_resource type="Resource" id="Resource_ptchx"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_7_START_CHOICE_2"
+next = &"offer"
+
+[sub_resource type="Resource" id="Resource_lvmc8"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_7_START_1"
+
+[sub_resource type="Resource" id="Resource_ikrcg"]
+script = ExtResource("3_j3h2c")
+speaker = &"wellgunde"
+text = "CAMPAIGN_GD_7_START_2"
+
+[sub_resource type="Resource" id="Resource_gdqbt"]
+script = ExtResource("3_j3h2c")
+speaker = &"flosshilde"
+text = "CAMPAIGN_GD_7_START_3"
+
+[sub_resource type="Resource" id="Resource_oxloq"]
+script = ExtResource("5_qwy0x")
+id = &"start"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_lvmc8"), SubResource("Resource_ikrcg"), SubResource("Resource_gdqbt")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_eg88s"), SubResource("Resource_ptchx")])
+
+[sub_resource type="Resource" id="Resource_gl4u2"]
+script = ExtResource("3_j3h2c")
+speaker = &"wellgunde"
+text = "CAMPAIGN_GD_7_TEASED_1"
+
+[sub_resource type="Resource" id="Resource_cpl38"]
+script = ExtResource("3_j3h2c")
+speaker = &"flosshilde"
+text = "CAMPAIGN_GD_7_TEASED_2"
+
+[sub_resource type="Resource" id="Resource_okn0k"]
+script = ExtResource("5_qwy0x")
+id = &"teased"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_gl4u2"), SubResource("Resource_cpl38")])
+next = &"warn"
+
+[sub_resource type="Resource" id="Resource_rahfj"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_7_OFFER_1"
+
+[sub_resource type="Resource" id="Resource_jr7v3"]
+script = ExtResource("5_qwy0x")
+id = &"offer"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_rahfj")])
+next = &"warn"
+
+[sub_resource type="Resource" id="Resource_hkrck"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_7_WARN_CHOICE_1"
+next = &"refuse"
+
+[sub_resource type="Resource" id="Resource_umuwh"]
+script = ExtResource("6_dnun8")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_7_WARN_CHOICE_2"
+next = &"returned"
+
+[sub_resource type="Resource" id="Resource_cbwt5"]
+script = ExtResource("3_j3h2c")
+speaker = &"flosshilde"
+text = "CAMPAIGN_GD_7_WARN_1"
+
+[sub_resource type="Resource" id="Resource_ik84u"]
+script = ExtResource("3_j3h2c")
+speaker = &"wellgunde"
+text = "CAMPAIGN_GD_7_WARN_2"
+
+[sub_resource type="Resource" id="Resource_yxxsp"]
+script = ExtResource("5_qwy0x")
+id = &"warn"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_cbwt5"), SubResource("Resource_ik84u")])
+choices = Array[ExtResource("6_dnun8")]([SubResource("Resource_hkrck"), SubResource("Resource_umuwh")])
+
+[sub_resource type="Resource" id="Resource_oitx3"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_7_REFUSE_1"
+
+[sub_resource type="Resource" id="Resource_ghf1a"]
+script = ExtResource("5_qwy0x")
+id = &"refuse"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_oitx3")])
+ending = &"ring_refused"
+
+[sub_resource type="Resource" id="Resource_d4bn3"]
+script = ExtResource("3_j3h2c")
+speaker = &"flosshilde"
+text = "CAMPAIGN_GD_7_RETURNED_1"
+
+[sub_resource type="Resource" id="Resource_6erdg"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_7_RETURNED_2"
+
+[sub_resource type="Resource" id="Resource_aiyed"]
+script = ExtResource("5_qwy0x")
+id = &"returned"
+lines = Array[ExtResource("3_j3h2c")]([SubResource("Resource_d4bn3"), SubResource("Resource_6erdg")])
+ending = &"ring_given_back"
+
+[sub_resource type="Resource" id="Resource_qxe20"]
+script = ExtResource("2_54mu1")
+id = &"gd_7"
+act = 3
+kind = 3
+nodes = Array[ExtResource("5_qwy0x")]([SubResource("Resource_oxloq"), SubResource("Resource_okn0k"), SubResource("Resource_jr7v3"), SubResource("Resource_yxxsp"), SubResource("Resource_ghf1a"), SubResource("Resource_aiyed")])
+endings = Array[ExtResource("4_u2gc0")]([SubResource("Resource_8vocf"), SubResource("Resource_umu1q")])
+
+[sub_resource type="Resource" id="Resource_okwln"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_8_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_g4vge"]
+script = ExtResource("3_j3h2c")
+speaker = &"siegfried"
+faction = &"walsungs"
+text = "CAMPAIGN_GD_8_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_istke"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_8_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_jcsuk"]
+script = ExtResource("11_rtnga")
+life = Array[int]([0, 28])
+ring_holder = 0
+
+[sub_resource type="Resource" id="Resource_yqa3j"]
+script = ExtResource("2_54mu1")
+id = &"gd_8"
+act = 3
+scene = 2
+kind = 2
+player_deck = ExtResource("8_7c35a")
+opponent_deck = ExtResource("12_yud8o")
+rules = SubResource("Resource_jcsuk")
+ai_personality = 1
+rhinegold = 90
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_okwln"), SubResource("Resource_g4vge"), SubResource("Resource_istke")])
+
+[sub_resource type="Resource" id="Resource_mmhbe"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_9_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_q5d8u"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_9_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_xfl2b"]
+script = ExtResource("11_rtnga")
+energy = Array[int]([1, 0])
+ring_holder = 0
+
+[sub_resource type="Resource" id="Resource_kv6lu"]
+script = ExtResource("2_54mu1")
+id = &"gd_9"
+act = 3
+scene = 3
+kind = 2
+player_deck = ExtResource("9_60ip6")
+opponent_deck = ExtResource("12_yud8o")
+rules = SubResource("Resource_xfl2b")
+ai_personality = 1
+rhinegold = 100
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_mmhbe"), SubResource("Resource_q5d8u")])
+
+[sub_resource type="Resource" id="Resource_253tg"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_10_BEFORE_1"
+
+[sub_resource type="Resource" id="Resource_pwoon"]
+script = ExtResource("3_j3h2c")
+speaker = &"brunnhilde"
+faction = &"valkyries"
+text = "CAMPAIGN_GD_10_BEFORE_2"
+
+[sub_resource type="Resource" id="Resource_wbgd4"]
+script = ExtResource("3_j3h2c")
+speaker = &"hagen"
+text = "CAMPAIGN_GD_10_BEFORE_3"
+
+[sub_resource type="Resource" id="Resource_oh6a1"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_10_BEFORE_4"
+
+[sub_resource type="Resource" id="Resource_raaag"]
+script = ExtResource("3_j3h2c")
+speaker = &"flosshilde"
+text = "CAMPAIGN_GD_10_BEFORE_5"
+
+[sub_resource type="Resource" id="Resource_nxyku"]
+script = ExtResource("3_j3h2c")
+speaker = &"wellgunde"
+text = "CAMPAIGN_GD_10_BEFORE_6"
+
+[sub_resource type="Resource" id="Resource_k2ev8"]
+script = ExtResource("3_j3h2c")
+speaker = &"woglinde"
+text = "CAMPAIGN_GD_10_BEFORE_7"
+
+[sub_resource type="Resource" id="Resource_vhngu"]
+script = ExtResource("2_54mu1")
+id = &"gd_10"
+act = 3
+scene = 3
+kind = 4
+rhinegold = 50
+before = Array[ExtResource("3_j3h2c")]([SubResource("Resource_253tg"), SubResource("Resource_pwoon"), SubResource("Resource_wbgd4"), SubResource("Resource_oh6a1"), SubResource("Resource_raaag"), SubResource("Resource_nxyku"), SubResource("Resource_k2ev8")])
+
+[resource]
+script = ExtResource("1_s2jmq")
+id = &"gotterdammerung"
+order = 3
+difficulty = 2
+stages = Array[ExtResource("2_54mu1")]([SubResource("Resource_8gy3e"), SubResource("Resource_7b70k"), SubResource("Resource_kbulm"), SubResource("Resource_h14k8"), SubResource("Resource_btwld"), SubResource("Resource_xb4f1"), SubResource("Resource_qxe20"), SubResource("Resource_yqa3j"), SubResource("Resource_kv6lu"), SubResource("Resource_vhngu")])

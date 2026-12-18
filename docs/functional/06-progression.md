@@ -84,8 +84,11 @@ Quick matches count (a duel without rewards, or a campaign duel, does not): wins
 | *Dragon Slayer* | Defeat Fafner in *The Dragon* (*Siegfried* boss) | 75 |
 | *The Broken Spear* | Defeat the Wanderer and break his spear (*Siegfried* final boss) | 75 |
 | *Brünnhilde Awakened* | Finish *Siegfried* | 150 |
+| *Siegfried's Funeral March* | Defeat Hagen with Siegfried in *Siegfried's Death* (*Götterdämmerung* boss) | 100 |
+| *Zurück vom Ring!* | Defeat Hagen at Brünnhilde's pyre (*Götterdämmerung* final boss) | 100 |
+| *The Ring Returned to the Rhine* | Finish *Götterdämmerung*, epilogue included | 200 |
 
-**Campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03) — the prologue's two above (2026-12-11): a boss 50 Rhinegold, a chapter 100; *Die Walküre*'s and *Siegfried*'s three each: a boss 75, the chapter 150. They become claimable when the duel is won (shown in its results; undoing the winning play takes them back) or the chapter's last stage done.
+**Campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03) — the prologue's two above (2026-12-11): a boss 50 Rhinegold, a chapter 100; *Die Walküre*'s and *Siegfried*'s three each: a boss 75, the chapter 150; *Götterdämmerung*'s three (2026-12-17): a boss 100, the chapter (its epilogue read) 200. They become claimable when the duel is won (shown in its results; undoing the winning play takes them back) or the chapter's last stage done.
 
 > **Decision (2026-11-20):** the initial set paid Rhinegold (and, since the [player level](#player-level), 25 XP each); *Renunciation of Love* means "win holding the Ring, the opponent never having had it" (the Ring does not exist at the start of a match). Bronze / silver / gold badges were dropped on 2026-11-26; cumulative milestone achievements were added on 2026-11-27.
 

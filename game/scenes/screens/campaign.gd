@@ -4,7 +4,8 @@ extends Control
 ## opera's name and progress, its acts (Das Rheingold: its scenes) and one row per stage. Done stages
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
 ## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
-## Interlude plays with its choices (InterludePlayer) up to one of its endings.
+## Interlude plays with its choices (InterludePlayer) up to one of its endings; the epilogue is a
+## dialogue, done once read.
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
 const KIND_ICONS: Dictionary = {
@@ -12,12 +13,14 @@ const KIND_ICONS: Dictionary = {
 	CampaignStageData.Kind.DUEL: "attack",
 	CampaignStageData.Kind.BOSS: "boss",
 	CampaignStageData.Kind.INTERLUDE: "interlude",
+	CampaignStageData.Kind.EPILOGUE: "ring",
 }
 const KIND_KEYS: Dictionary = {
 	CampaignStageData.Kind.TUTORIAL: "UI_CAMPAIGN_KIND_TUTORIAL",
 	CampaignStageData.Kind.DUEL: "UI_CAMPAIGN_KIND_DUEL",
 	CampaignStageData.Kind.BOSS: "UI_CAMPAIGN_KIND_BOSS",
 	CampaignStageData.Kind.INTERLUDE: "UI_CAMPAIGN_KIND_INTERLUDE",
+	CampaignStageData.Kind.EPILOGUE: "UI_CAMPAIGN_KIND_EPILOGUE",
 }
 const DIFFICULTY_KEYS: Array[String] = ["UI_DIFFICULTY_EASY", "UI_DIFFICULTY_NORMAL", "UI_DIFFICULTY_HARD"]
 
@@ -52,16 +55,25 @@ func _refresh() -> void:
 		_list.add_child(_chapter_heading(chapter, open))
 		var act: int = -1
 		var scene: int = -1
+		# An opera with acts may open with a prologue (act 0): "Prologue", no scene heading.
+		var has_acts: bool = CampaignProgress.has_acts(chapter)
 		for stage: CampaignStageData in chapter.stages:
-			if stage.act != act:
-				act = stage.act
-				scene = -1
-				if act > 0:
-					_list.add_child(_group_heading(CampaignProgress.act_text(act), 30, "Act_%s_%d" % [chapter.id, act], open))
-			if stage.scene != scene:
-				scene = stage.scene
-				var key: String = TranslationServer.translate("UI_CAMPAIGN_SCENE").format({"scene": scene})
-				_list.add_child(_group_heading(key, 26, "Scene_%s_%d_%d" % [chapter.id, act, scene], open))
+			if stage.kind == CampaignStageData.Kind.EPILOGUE:
+				if act != -2:
+					act = -2
+					_list.add_child(_group_heading(tr("UI_CAMPAIGN_EPILOGUE"), 30, "Epilogue_%s" % chapter.id, open))
+			else:
+				if stage.act != act:
+					act = stage.act
+					scene = -1
+					if act > 0:
+						_list.add_child(_group_heading(CampaignProgress.act_text(act), 30, "Act_%s_%d" % [chapter.id, act], open))
+					elif has_acts:
+						_list.add_child(_group_heading(tr("UI_CAMPAIGN_PROLOGUE"), 30, "Prologue_%s" % chapter.id, open))
+				if stage.scene != scene and not (act == 0 and has_acts):
+					scene = stage.scene
+					var key: String = TranslationServer.translate("UI_CAMPAIGN_SCENE").format({"scene": scene})
+					_list.add_child(_group_heading(key, 26, "Scene_%s_%d_%d" % [chapter.id, act, scene], open))
 			var row: Button = _stage_row(stage)
 			_list.add_child(row)
 			if next == null and CampaignProgress.is_open(stage) and not CampaignProgress.is_done(stage):
@@ -177,7 +189,7 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	state.name = "StageState"
 	state.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	if done and not stage.is_duel():
+	if done and stage.is_interlude():
 		state.text = tr("UI_CAMPAIGN_ENDINGS_FOUND").format({
 			"found": CampaignProgress.endings_found(stage).size(),
 			"total": stage.endings.size(),
@@ -245,7 +257,12 @@ func show_stage(stage: CampaignStageData) -> void:
 	panel.add_child(content)
 
 	var scene: Label = _centered("", 24, Palette.TEXT_MUTED)
-	scene.text = "%s · %s" % [CampaignProgress.scene_text(stage), tr(KIND_KEYS[stage.kind])]
+	scene.name = "StageScene"
+	# The epilogue's place and kind are the same word: say it once.
+	if stage.kind == CampaignStageData.Kind.EPILOGUE:
+		scene.text = tr(KIND_KEYS[stage.kind])
+	else:
+		scene.text = "%s · %s" % [CampaignProgress.scene_text(stage), tr(KIND_KEYS[stage.kind])]
 	content.add_child(scene)
 	var title: Label = _centered(stage.name_key(), 40, Palette.ACCENT)
 	title.name = "StageName"
@@ -265,11 +282,11 @@ func show_stage(stage: CampaignStageData) -> void:
 			rules_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			rules_label.text = "\n".join(rules)
 			content.add_child(rules_label)
-	else:
+	elif stage.is_interlude():
 		content.add_child(_endings(stage))
 	var reward: Label = _centered("", 26, Palette.ACCENT if not done else Palette.TEXT_MUTED)
 	reward.name = "StageReward"
-	if not stage.is_duel():
+	if stage.is_interlude():
 		reward.text = tr("UI_INTERLUDE_ENDINGS").format({
 			"found": CampaignProgress.endings_found(stage).size(),
 			"total": stage.endings.size(),
@@ -277,7 +294,8 @@ func show_stage(stage: CampaignStageData) -> void:
 	elif done:
 		reward.text = tr("UI_CAMPAIGN_STAGE_DONE")
 	elif stage.rhinegold > 0:
-		reward.text = tr("UI_CAMPAIGN_FIRST_WIN").format({"amount": stage.rhinegold})
+		var reward_key: String = "UI_CAMPAIGN_FIRST_WIN" if stage.is_duel() else "UI_CAMPAIGN_FIRST_READ"
+		reward.text = tr(reward_key).format({"amount": stage.rhinegold})
 	content.add_child(reward)
 	if not open:
 		var locked: Label = _centered("UI_CAMPAIGN_LOCKED", 24, Palette.TEXT_MUTED)
@@ -296,19 +314,30 @@ func show_stage(stage: CampaignStageData) -> void:
 
 
 ## Plays the stage: a duel's introduction, full screen, then the duel; an Interlude with its choices,
-## done once one of its endings is reached.
+## done once one of its endings is reached; the epilogue's dialogue, done once read to its end.
 func play_stage(stage: CampaignStageData) -> void:
 	if not CampaignProgress.is_open(stage):
 		return
 	_close_overlay()
-	if not stage.is_duel():
+	if stage.is_interlude():
 		InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
+		return
+	if stage.kind == CampaignStageData.Kind.EPILOGUE:
+		DialogueBox.play(self, stage.before, _on_epilogue_read.bind(stage), stage)
 		return
 	DialogueBox.play(self, stage.before, _start_stage.bind(stage), stage)
 
 
 func _on_interlude_done(_ending: StringName, stage: CampaignStageData) -> void:
 	_on_stage_finished(stage)
+
+
+## The epilogue read: done (its Rhinegold the first time, said in a toast), then the chapter's end.
+func _on_epilogue_read(stage: CampaignStageData) -> void:
+	var change: Dictionary = CampaignProgress.record_epilogue(stage)
+	_on_stage_finished(stage)
+	if int(change.get("rhinegold", 0)) > 0:
+		MenuUI.toast(self, tr("UI_REWARD").format({"amount": change["rhinegold"]}), "victory")
 
 
 func _start_stage(stage: CampaignStageData) -> void:

@@ -82,6 +82,7 @@ const STAGE_KINDS: Dictionary = {
 	"duel": CampaignStageData.Kind.DUEL,
 	"boss": CampaignStageData.Kind.BOSS,
 	"interlude": CampaignStageData.Kind.INTERLUDE,
+	"epilogue": CampaignStageData.Kind.EPILOGUE,
 }
 ## Display names of subtypes used in generated rules text (e.g. "Bearer: Wälsung.").
 const SUBTYPE_NAMES: Dictionary = {"walsung": "Wälsung"}
@@ -280,6 +281,29 @@ func _load_campaign(directory: String) -> void:
 			_translation_entries["CAMPAIGN_SPEAKER_%s_NAME" % speaker_id.to_upper()] = String(row["name"])
 	for path: String in files:
 		_load_chapter(path, speakers)
+	_check_interlude_illustrations()
+
+
+## Every Interlude illustration (assets/art/interludes/<stage>/<step>.png) belongs to a step of an
+## Interlude: a misnamed picture would never show.
+func _check_interlude_illustrations() -> void:
+	var root: String = "res://assets/art/interludes"
+	if not DirAccess.dir_exists_absolute(root):
+		return
+	for stage_id: String in DirAccess.get_directories_at(root):
+		var stage: CampaignStageData = null
+		for chapter: CampaignChapterData in _chapters.values():
+			for candidate: CampaignStageData in chapter.stages:
+				if String(candidate.id) == stage_id:
+					stage = candidate
+		for filename: String in DirAccess.get_files_at(root.path_join(stage_id)):
+			if filename.get_extension() != "png":
+				continue
+			var file_path: String = root.path_join(stage_id).path_join(filename)
+			if stage == null or not stage.is_interlude():
+				_error(file_path, 0, "No Interlude %s for this illustration." % stage_id)
+			elif stage.node(StringName(filename.get_basename())) == null:
+				_error(file_path, 0, "No step %s in Interlude %s for this illustration." % [filename.get_basename(), stage_id])
 
 
 func _load_chapter(path: String, speakers: Dictionary) -> void:
@@ -426,16 +450,19 @@ func _load_interludes(path: String, stages: Dictionary, speakers: Dictionary) ->
 		else:
 			_error(path, link[2], "Unknown step: %s" % target)
 	for stage: CampaignStageData in stages.values():
-		if stage.is_duel():
+		if not stage.is_interlude():
 			if not stage.nodes.is_empty() or not stage.endings.is_empty():
 				_error(path, 0, "Only an Interlude has steps and endings: %s" % stage.id)
+			# The epilogue is only its dialogue.
+			if stage.kind == CampaignStageData.Kind.EPILOGUE and stage.before.is_empty():
+				_error(path, 0, "The epilogue %s needs its lines in Dialogues." % stage.id)
 			continue
 		_check_interlude(stage, path, node_lines)
 
 
 func _interlude_of(row: Dictionary, stages: Dictionary) -> CampaignStageData:
 	var stage: CampaignStageData = stages.get(String(row["stage"]), null)
-	return stage if stage != null and not stage.is_duel() else null
+	return stage if stage != null and stage.is_interlude() else null
 
 
 func _links_from(links: Array, owner: Object) -> bool:
@@ -508,7 +535,7 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 		_error(path, line, "A stage needs a valid id and a name.")
 		return null
 	if not STAGE_KINDS.has(String(row["kind"])):
-		_error(path, line, "kind must be tutorial, duel, boss or interlude.")
+		_error(path, line, "kind must be tutorial, duel, boss, interlude or epilogue.")
 		return null
 	var stage := CampaignStageData.new()
 	stage.id = StringName(stage_id)
@@ -522,9 +549,9 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 		return null
 	var player_id: String = String(row["player_deck"])
 	var opponent_id: String = String(row["opponent_deck"])
-	if stage.kind == CampaignStageData.Kind.INTERLUDE:
+	if not stage.is_duel():
 		if not player_id.is_empty() or not opponent_id.is_empty():
-			_error(path, line, "An Interlude has no decks.")
+			_error(path, line, "An Interlude or the epilogue has no decks.")
 			return null
 		return stage
 	stage.player_deck = _decks.get(player_id, _campaign_decks.get(player_id, null)) as DeckData

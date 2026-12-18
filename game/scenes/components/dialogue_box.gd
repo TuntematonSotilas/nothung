@@ -35,7 +35,9 @@ var _manual: bool = false
 var _choosing: bool = false
 ## Who stands on the left (the stage's hero; else the first speaker); the others on the right.
 var _hero: StringName = &""
+## The stage's backdrop; an Interlude step's illustration replaces it while the step plays.
 var _backdrop: Texture2D
+var _backdrop_rect: TextureRect
 var _left: PanelContainer
 var _right: PanelContainer
 ## The text column, beside the speaker.
@@ -85,15 +87,15 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
-	if _backdrop != null:
-		var backdrop := TextureRect.new()
-		backdrop.name = "Backdrop"
-		backdrop.texture = _backdrop
-		backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(backdrop)
+	_backdrop_rect = TextureRect.new()
+	_backdrop_rect.name = "Backdrop"
+	_backdrop_rect.texture = _backdrop
+	_backdrop_rect.visible = _backdrop != null
+	_backdrop_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_backdrop_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_backdrop_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_backdrop_rect)
 
 	add_child(_build_text_box())
 	# Centred on the screen at the bottom of the band, whoever speaks.
@@ -238,6 +240,24 @@ func next_line() -> void:
 
 
 ## Plays `lines`, then calls `done` (the box stays open).
+## Shows `texture` behind the lines (an Interlude step's illustration); null shows the stage's
+## backdrop again. A new picture fades in.
+func set_backdrop(texture: Texture2D) -> void:
+	var shown: Texture2D = texture if texture != null else _backdrop
+	if shown == _backdrop_rect.texture:
+		return
+	_backdrop_rect.texture = shown
+	_backdrop_rect.visible = shown != null
+	if shown != null and Settings.animation_speed > 0.0:
+		_backdrop_rect.modulate.a = 0.0
+		create_tween().tween_property(_backdrop_rect, "modulate:a", 1.0, 0.4 / Settings.animation_speed)
+
+
+## The picture behind the lines, or null.
+func backdrop_texture() -> Texture2D:
+	return _backdrop_rect.texture
+
+
 func play_lines(lines: Array[DialogueLineData], done: Callable) -> void:
 	_lines = lines
 	_index = -1

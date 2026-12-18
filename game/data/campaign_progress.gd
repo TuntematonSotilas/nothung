@@ -6,6 +6,7 @@ extends RefCounted
 ## open in story order, a chapter once the previous one is finished. A duel pays its Rhinegold on the
 ## first win; every finished duel gives the XP of a Quick match at the chapter's difficulty (a loss
 ## too). An Interlude is done once an ending is found; each ending pays its Rhinegold and XP once.
+## The epilogue is done once read, paying its Rhinegold the first time.
 
 
 static func is_done(stage: CampaignStageData) -> bool:
@@ -153,6 +154,17 @@ static func record_ending(stage: CampaignStageData, ending: InterludeEndingData)
 	return change
 
 
+## The epilogue read to its end: done, and the first time its Rhinegold. Returns {"new", "rhinegold"}
+## and the campaign achievements reached (the chapter finished).
+static func record_epilogue(stage: CampaignStageData) -> Dictionary:
+	var change: Dictionary = {"new": complete(stage), "rhinegold": 0}
+	if change["new"] and stage.rhinegold > 0:
+		change["rhinegold"] = stage.rhinegold
+		SaveManager.add_rhinegold(stage.rhinegold)
+	change.merge(Achievements.refresh_reached())
+	return change
+
+
 ## Takes back record_duel().
 static func revert(change: Dictionary) -> void:
 	PlayerLevel.revert(change.get("level", {}))
@@ -171,14 +183,29 @@ static func revert(change: Dictionary) -> void:
 const ROMAN: Array[String] = ["", "I", "II", "III"]
 
 
-## "Scene 3" (an opera without acts) or "Act II, scene 5".
+## "Scene 3" (an opera without acts), "Act II, scene 5", "Prologue" (an opera's prologue, before
+## its acts) or "Epilogue".
 static func scene_text(stage: CampaignStageData) -> String:
+	if stage.kind == CampaignStageData.Kind.EPILOGUE:
+		return TranslationServer.translate("UI_CAMPAIGN_EPILOGUE")
+	if stage.act == 0 and has_acts(CardDatabase.chapter_of(stage)):
+		return TranslationServer.translate("UI_CAMPAIGN_PROLOGUE")
 	if stage.act == 0:
 		return TranslationServer.translate("UI_CAMPAIGN_SCENE").format({"scene": stage.scene})
 	return TranslationServer.translate("UI_CAMPAIGN_ACT_SCENE").format({
 		"act": ROMAN[clampi(stage.act, 0, 3)],
 		"scene": stage.scene,
 	})
+
+
+## Whether the chapter's opera has acts (Das Rheingold has none): an act 0 stage is then its prologue.
+static func has_acts(chapter: CampaignChapterData) -> bool:
+	if chapter == null:
+		return false
+	for stage: CampaignStageData in chapter.stages:
+		if stage.act > 0:
+			return true
+	return false
 
 
 ## "Act II", heading the act's scenes in the campaign list.

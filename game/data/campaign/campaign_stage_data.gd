@@ -2,16 +2,20 @@ class_name CampaignStageData
 extends Resource
 
 ## A stage of a campaign chapter (docs/functional/05-game-modes.md#campaign): a duel against a fixed
-## opponent, or an Interlude; named after its act and scene. Source: campaign/<chapter>.md.
+## opponent, an Interlude, or the epilogue (a dialogue, done once read); named after its act and
+## scene. Source: campaign/<chapter>.md.
 
-enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
+enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE, EPILOGUE }
+
+## An Interlude step's illustration: the stage's id, then the step's.
+const ILLUSTRATION_PATH: String = "res://assets/art/interludes/%s/%s.png"
 
 @export var id: StringName
-## The opera's act (0 when it has none, like Das Rheingold) and scene.
+## The opera's act (0 when it has none, like Das Rheingold, or for an opera's prologue) and scene.
 @export var act: int = 0
 @export var scene: int = 1
 @export var kind: Kind = Kind.DUEL
-## The player's side (hero and deck, set by the story) and the opponent's; null for an Interlude.
+## The player's side (hero and deck, set by the story) and the opponent's; null for an Interlude or the epilogue.
 @export var player_deck: DeckData
 @export var opponent_deck: DeckData
 ## The art behind its dialogues: res://assets/art/dialogues/<id>.png; "" for none (plain background).
@@ -19,9 +23,9 @@ enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
 ## A duel's special rules (MatchRules), or null; the AI's personality (AIProfile.Personality).
 @export var rules: MatchRules
 @export var ai_personality: int = 0
-## Paid on the first win.
+## Paid on the first win (the epilogue: once read).
 @export var rhinegold: int = 0
-## A duel's introduction, told before it.
+## A duel's introduction, told before it; the epilogue's whole dialogue.
 @export var before: Array[DialogueLineData] = []
 ## An Interlude's steps (the first one starts it) and endings; empty for a duel.
 @export var nodes: Array[InterludeNodeData] = []
@@ -29,13 +33,26 @@ enum Kind { TUTORIAL, DUEL, BOSS, INTERLUDE }
 
 
 func is_duel() -> bool:
-	return kind != Kind.INTERLUDE
+	return kind in [Kind.TUTORIAL, Kind.DUEL, Kind.BOSS]
+
+
+func is_interlude() -> bool:
+	return kind == Kind.INTERLUDE
 
 
 ## The backdrop's texture, or null.
 func backdrop_texture() -> Texture2D:
 	var path: String = "res://assets/art/dialogues/%s.png" % backdrop
 	if not backdrop.is_empty() and ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	return null
+
+
+## An Interlude step's illustration (assets/art/interludes/<stage>/<step>.png), or null: shown behind
+## the step's lines instead of the backdrop.
+func illustration(node_id: StringName) -> Texture2D:
+	var path: String = ILLUSTRATION_PATH % [id, node_id]
+	if ResourceLoader.has_cached(path) or ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	return null
 

@@ -2,7 +2,8 @@ class_name InterludePlayer
 extends Node
 
 ## Plays an Interlude (docs/functional/05-game-modes.md#interludes-non-combat-stages) in a full-screen
-## DialogueBox: each step's lines, then the hero's replies to choose from; the chosen reply is said,
+## DialogueBox: each step's lines (over its illustration, if painted), then the hero's replies to
+## choose from; the chosen reply is said,
 ## then the story goes on to its step or ending. Back closes it without an ending (it starts over next
 ## time). The ending is recorded (CampaignProgress.record_ending()) and shown full screen:
 ## its name, its reward (or "Already found"), the endings
@@ -34,6 +35,8 @@ static func play(parent: Control, interlude: CampaignStageData, done: Callable =
 func _enter(node: InterludeNodeData) -> void:
 	_node = node
 	_reply = null
+	# The step's illustration, else the stage's backdrop.
+	_box.set_backdrop(stage.illustration(node.id))
 	_box.play_lines(node.lines, _after_lines)
 
 
