@@ -796,7 +796,7 @@ text = "CAMPAIGN_RG_6_BEFORE_2"
 
 [sub_resource type="Resource" id="Resource_4uq0u"]
 script = ExtResource("11_77pyw")
-life = Array[int]([0, 25])
+energy = Array[int]([1, 0])
 ring_holder = 1
 
 [sub_resource type="Resource" id="Resource_p8u72"]

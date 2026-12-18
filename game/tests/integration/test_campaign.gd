@@ -573,6 +573,9 @@ func test_campaign_duels_play_their_special_rules() -> void:
 	assert_int(CampaignProgress.setup_for(heights).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
 	var boss: CampaignStageData = CardDatabase.get_stage(&"rg_6")
 	assert_int(boss.rules.ring_holder).is_equal(1)
+	# Wotan gets 1 more Energy; Alberich keeps his Leader's Life (the boss was too hard).
+	assert_array(boss.rules.energy).is_equal([1, 0])
+	assert_array(boss.rules.life).is_equal([0, 0])
 	# The tutorial only deals its showcase unit in the opening hand, which the panel does not list.
 	var tutorial: CampaignStageData = CardDatabase.get_stage(&"rg_2")
 	assert_array(tutorial.rules.hand_0.map(func(card: CardData) -> StringName: return card.id)).is_equal([&"hoard_bearers"])

@@ -109,7 +109,7 @@ defensive). `side`: player or opponent.
 | rg_4 | survive | player | 6 |
 | rg_4 | ai | opponent | aggressive |
 | rg_6 | ring | opponent | |
-| rg_6 | life | opponent | 25 |
+| rg_6 | energy | player | 1 |
 | rg_6 | ai | opponent | aggressive |
 | rg_8 | life | opponent | 30 |
 | rg_8 | ai | opponent | defensive |
