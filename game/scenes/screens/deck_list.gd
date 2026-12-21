@@ -2,7 +2,7 @@ extends Control
 
 ## My decks: one tile per player deck — one per faction, the starter decks' copies — with its faction,
 ## name, Leader and whether it can be played. Tapping a deck opens the editor; decks are not created,
-## duplicated or deleted (the board, like the Leader's power, is chosen in the editor). See
+## duplicated or deleted (the Leader's power is chosen in the editor). See
 ## docs/functional/07-ui-ux.md.
 
 const EDITOR_SCENE: String = "res://scenes/screens/deck_editor.tscn"

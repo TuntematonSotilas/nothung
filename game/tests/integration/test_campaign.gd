@@ -74,9 +74,12 @@ func test_chapter_one_follows_the_three_acts_of_die_walkure() -> void:
 		assert_str(tr(stage.name_key())).is_not_equal(stage.name_key())
 		assert_bool(stage.before.is_empty()).is_equal(not stage.is_duel())
 	assert_array(acts).is_equal([1, 1, 1, 2, 2, 2, 3, 3, 3])
-	# An Interlude opens each act; a boss ends acts II and III.
-	for index: int in [0, 3, 6]:
+	# An Interlude opens each act; a boss ends acts II and III. The annunciation of death is an
+	# Interlude too: in the libretto, Brünnhilde and Siegmund do not fight.
+	for index: int in [0, 3, 4, 6]:
 		assert_int(kinds[index]).is_equal(CampaignStageData.Kind.INTERLUDE)
+	assert_str(String(chapter.stages[4].hero().speaker)).is_equal("siegmund")
+	assert_object(chapter.stages[4].player_deck).is_null()
 	assert_int(kinds[5]).is_equal(CampaignStageData.Kind.BOSS)
 	assert_int(kinds[8]).is_equal(CampaignStageData.Kind.BOSS)
 	# Siegmund in acts I and II, Brünnhilde in act III; the Interludes' heroes follow.
@@ -374,6 +377,34 @@ func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 	await get_tree().process_frame
 
 
+func test_a_swipe_over_the_list_scrolls_it_and_a_tap_opens_the_stage() -> void:
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	await get_tree().process_frame
+	# Nothing in the list stops a swipe before the scroll.
+	var stoppers: Array[String] = []
+	var queue: Array[Node] = [map.find_child("CampaignList", true, false)]
+	while not queue.is_empty():
+		var node: Node = queue.pop_back()
+		if node is Control and (node as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			stoppers.append(String(node.name))
+		queue.append_array(node.get_children())
+	assert_array(stoppers).is_empty()
+	# A press that scrolled the list is a swipe: no panel.
+	var scroll: ScrollContainer = map.find_child("CampaignScroll", true, false) as ScrollContainer
+	var row: Button = map.find_child("Stage_rg_4", true, false) as Button
+	scroll.scroll_vertical = 0
+	row.button_down.emit()
+	scroll.scroll_vertical = 200
+	row.pressed.emit()
+	assert_object(map.find_child("PlayStageButton", true, false)).is_null()
+	# A tap opens it.
+	row.button_down.emit()
+	row.pressed.emit()
+	assert_object(map.find_child("PlayStageButton", true, false)).is_not_null()
+	map.queue_free()
+	await get_tree().process_frame
+
+
 func test_an_interlude_panel_lists_the_endings_found_and_missing() -> void:
 	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
 	CampaignProgress.record_ending(interlude, interlude.endings[0])
@@ -405,8 +436,17 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	# as her name. "Tap to continue" stays centred on the screen.
 	var left: TextureRect = dialogue.find_child("LeftPortrait", true, false).get_child(0) as TextureRect
 	assert_str(left.texture.resource_path).is_equal("res://assets/art/portraits/alberich.png")
+	# Woglinde arrives with a fade while Alberich fades out (instant at animation speed 0).
+	Settings.animation_speed = 1.0
 	dialogue.next_line()
 	assert_str(dialogue.speaker_side()).is_equal("right")
+	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
+	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
+	assert_float(right_frame.modulate.a).is_less(1.0)
+	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
+	assert_float(right_frame.modulate.a).is_equal(1.0)
+	assert_float(left_frame.modulate.a).is_equal(0.0)
+	Settings.animation_speed = 0.0
 	var right: TextureRect = dialogue.find_child("RightPortrait", true, false).get_child(0) as TextureRect
 	assert_str(right.texture.resource_path).is_equal(DialogueBox.PLACEHOLDER_PORTRAIT)
 	assert_object(right.modulate).is_equal(DialogueBox.speaker_color(&"neutral"))

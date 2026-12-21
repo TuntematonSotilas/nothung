@@ -116,7 +116,7 @@ Achievements, the player level, Leader powers and cosmetics are done; the backgr
 - [x] Decide the scope: achievements, a player level that locks nothing (Rhinegold, then cosmetics), campaign chapters story-gated (decided 2026-11-20); Leader powers decided the same day (upgrades, level + Rhinegold); cosmetics keep their open questions in their own item below
 - [x] Achievements: 33 achievements paying Rhinegold and XP once claimed in their screen, with cumulative milestones for wins, match actions, crafting, Leader powers and backgrounds; Quick-match progress is taken back with an undone winning play. Achievements screen (trophy in the main menu), shown on the results and in Nibelheim ([achievements](functional/06-progression.md#achievements))
 - [x] Player level: XP from every finished Quick match (10, or 20 / 30 / 40 for a win) and from achievements (25); 20 + 10 × (n − 1) XP a level, up to level 30; +40 Rhinegold a level, claimed in the main menu; shown in the main menu and on the results; chapters stay story-gated ([player level](functional/06-progression.md#player-level))
-- [x] Cosmetics: 3 home backgrounds and 3 boards, from levels 5 to 30, bought with Rhinegold in Nibelheim (Backgrounds tab); home background chosen in Settings, board per deck in the deck editor, shown behind the player's play area ([cosmetics](functional/06-progression.md#cosmetics))
+- [x] Cosmetics: 3 home backgrounds and 2 themes (Bronze, Silver), from levels 5 to 25, bought with Rhinegold in Nibelheim (Cosmetics tab), both chosen in Settings; a theme recolours the UI accent and the duel frames; the deck boards were dropped ([cosmetics](functional/06-progression.md#cosmetics))
 - [x] Leader powers: two upgraded versions of each Leader's ability, unlocked in Nibelheim (Leaders tab) with a level and Rhinegold (5 / 300, 10 / 600), chosen per deck in the deck editor; the AI draws one at random; tuned with the soak to about +10 points ([Leader powers](functional/06-progression.md#leader-powers))
 - [x] Profile v4 (achievements claimed by hand) and v5 (level rewards claimed by hand in the main menu); unlocked cosmetics will add their own keys
 
@@ -146,7 +146,7 @@ Rules decided on 2026-12-03 ([campaign](functional/05-game-modes.md#campaign)).
 - [x] Campaign achievements (each chapter, each boss): the prologue's *The Toad Caught* (Alberich) and *Entry into Valhalla*; *Die Walküre*'s *Nothung!* (Hunding), *Wotan's Farewell* and *The Magic Fire*; *Siegfried*'s *Dragon Slayer*, *The Broken Spear* and *Brünnhilde Awakened*; *Götterdämmerung*'s *Siegfried's Funeral March*, *Zurück vom Ring!* and *The Ring Returned to the Rhine*
 - [x] Tutorial in scene 1: the duel pauses the first time a card kind, an action, a trait or the Ring appears, the rest dimmed, and explains it (Got it / Skip the explanations); decided 2026-12-11 instead of scripted hands and AI moves; 2026-12-17: card parts on an enlarged card, traits after the basics, "Tutorial complete" in a frame centred above the result on the victory screen (2026-12-18), a Tutorial badge
 - [x] Stages by the operas' acts and scenes (decided 2026-12-04); an Interlude per scene or act, about 9 stages a chapter (decided 2026-12-08)
-- [x] Prologue (*Das Rheingold*, 9 stages: four Interludes — the Rhine's depths, the price of Valhalla, the Nibelheim hoard, the Giants' wage — and the tutorial against the Rhinemaidens, the Giants, Alberich, the ransom, Fafner against Fasolt; draft texts, native review to do), chapter 1 (*Die Walküre*, 9 stages in `campaign/walkure.md`: three Interludes — the storm-driven guest, flight through the forest, the Valkyries' rock — and Hunding's challenge, the sword in the ash tree, the annunciation of death, the fight (Hunding), the ride of the Valkyries, Wotan's farewell; draft texts, native review to do), chapter 2 (*Siegfried*, 8 stages in `campaign/siegfried.md`: three Interludes — the Wanderer's wager, tracking Fafner, through the magic fire — and the forging of Nothung (Mime), the dragon (Fafner), before Neidhöhle (Alberich), Mime's betrayal, the broken spear (the Wanderer); draft texts, native review to do), chapter 3 (*Götterdämmerung*, 10 stages in `campaign/gotterdammerung.md`, decided 2026-12-17: four Interludes — dawn on the rock, the potion of forgetting, Hagen's watch, the Rhine journey — and the Gibichung hall (Gunther), the Ring torn away (Brünnhilde), Hagen's call, Siegfried's death (Hagen), the immolation (Hagen), then the epilogue, a dialogue; Siegfried, then Brünnhilde for Hagen's call and the immolation; draft texts, native review to do)
+- [x] Prologue (*Das Rheingold*, 9 stages: four Interludes — the Rhine's depths, the price of Valhalla, the Nibelheim hoard, the Giants' wage — and the tutorial against the Rhinemaidens, the Giants, Alberich, the ransom, Fafner against Fasolt; draft texts, native review to do), chapter 1 (*Die Walküre*, 9 stages in `campaign/walkure.md`: four Interludes — the storm-driven guest, flight through the forest, the annunciation of death (a duel until 2026-12-21: the libretto has no fight), the Valkyries' rock — and Hunding's challenge, the sword in the ash tree, the fight (Hunding), the ride of the Valkyries, Wotan's farewell; draft texts, native review to do), chapter 2 (*Siegfried*, 8 stages in `campaign/siegfried.md`: three Interludes — the Wanderer's wager, tracking Fafner, through the magic fire — and the forging of Nothung (Mime), the dragon (Fafner), before Neidhöhle (Alberich), Mime's betrayal, the broken spear (the Wanderer); draft texts, native review to do), chapter 3 (*Götterdämmerung*, 10 stages in `campaign/gotterdammerung.md`, decided 2026-12-17: four Interludes — dawn on the rock, the potion of forgetting, Hagen's watch, the Rhine journey — and the Gibichung hall (Gunther), the Ring torn away (Brünnhilde), Hagen's call, Siegfried's death (Hagen), the immolation (Hagen), then the epilogue, a dialogue; Siegfried, then Brünnhilde for Hagen's call and the immolation; draft texts, native review to do)
 
 ## 9 — Art
 
@@ -180,17 +180,13 @@ Card illustrations — `game/assets/art/cards/<card_id>.png` (1 / 81):
 - [ ] Valkyries (0 / 15)
 - [ ] Neutral (0 / 21)
 
-Backgrounds and boards (6 / 11):
+Backgrounds and boards (5 / 8):
 
 - [ ] Home backgrounds, 1080 × 1920 (0 / 3; generated placeholders today):
   - [ ] *The Rhine Depths* — `backgrounds/home_rhine_depths.png`
   - [ ] *Nibelheim* — `backgrounds/home_nibelheim.png`
   - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
 - [x] Default duel boards, 1080 × 640 (5 / 5): Gods, Nibelungs, Walsungs, Valkyries, Neutral campaign opponents — `boards/board_<faction>_default.png`
-- [ ] Cosmetic duel boards, 1080 × 640 (1 / 3):
-  - [x] *The Gibichung Hall* — `boards/board_gibichung_hall.png`
-  - [ ] *Fafnir's Forest* — `boards/board_fafnir_forest.png`
-  - [ ] *The Ring* — `boards/board_ring.png`
 
 Campaign — speakers' portraits, `game/assets/art/portraits/<speaker>.png` (5 / 27; a silhouette in the faction's colour until then): no separate painting, each is cut out of the speaker's card illustration (same id; the Norn from *The Norns*) by `tools/cutout_portrait.py`, once that card is painted:
 
@@ -206,8 +202,8 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
   - [ ] Duel introductions (0 / 5)
   - [ ] Interludes (0 / 4)
 - [ ] *Die Walküre* (0 / 9):
-  - [ ] Duel introductions (0 / 6)
-  - [ ] Interludes (0 / 3)
+  - [ ] Duel introductions (0 / 5)
+  - [ ] Interludes (0 / 4)
 - [ ] *Siegfried* (0 / 8):
   - [ ] Duel introductions (0 / 5)
   - [ ] Interludes (0 / 3)

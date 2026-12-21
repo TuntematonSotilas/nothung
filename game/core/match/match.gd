@@ -494,7 +494,9 @@ func _play_card(action: PlayCardAction) -> void:
 	var cost: int = card.data.cost
 	player.energy -= cost
 	_emit(&"energy_changed", action.player, card.uid, -cost)
-	_emit(&"card_played", action.player, card.uid)
+	var played := GameEvent.new(&"card_played", action.player, card.uid, -1, 0, _state.turn)
+	played.card_id = card.data.id
+	event_emitted.emit(played)
 
 	match card.data.type:
 		CardData.Type.UNIT:

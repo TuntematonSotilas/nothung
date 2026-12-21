@@ -11,6 +11,8 @@ const MOVE_TOLERANCE: int = 12
 
 var _scroll: ScrollContainer
 var _scroll_at_press: Vector2i = Vector2i.ZERO
+## A press began with a finger (button_down); a press emitted by code is always a tap.
+var _down: bool = false
 
 
 static func attach(button: BaseButton, scroll: ScrollContainer) -> PressPick:
@@ -23,11 +25,13 @@ static func attach(button: BaseButton, scroll: ScrollContainer) -> PressPick:
 
 
 func _on_down() -> void:
+	_down = true
 	_scroll_at_press = _offset()
 
 
 func _on_pressed() -> void:
-	var scrolled: Vector2i = (_offset() - _scroll_at_press).abs()
+	var scrolled: Vector2i = (_offset() - _scroll_at_press).abs() if _down else Vector2i.ZERO
+	_down = false
 	if maxi(scrolled.x, scrolled.y) <= MOVE_TOLERANCE:
 		tapped.emit()
 

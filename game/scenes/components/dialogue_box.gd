@@ -25,6 +25,8 @@ const PORTRAIT_PATH: String = "res://assets/art/portraits/%s.png"
 const PLACEHOLDER_PORTRAIT: String = "res://assets/art/placeholders/portrait_silhouette.png"
 ## Contrast of a speaker's colour (name, silhouette) against the black band.
 const SPEAKER_COLOR_CONTRAST: float = 7.0
+## A speaker arriving fades in, the one leaving fades out (seconds, at animation speed 1; instant at 0).
+const PORTRAIT_FADE: float = 0.3
 
 var _lines: Array[DialogueLineData] = []
 var _index: int = -1
@@ -40,6 +42,9 @@ var _backdrop: Texture2D
 var _backdrop_rect: TextureRect
 var _left: PanelContainer
 var _right: PanelContainer
+## The one speaking now, and on which side; a new speaker fades in.
+var _speaker: StringName = &""
+var _on_left: bool = true
 ## The text column, beside the speaker.
 var _column: MarginContainer
 var _hint: Label
@@ -339,13 +344,33 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 	var on_left: bool = speaker == _hero
 	var shown: PanelContainer = _left if on_left else _right
 	var width: int = _style_portrait(shown, speaker, faction)
-	shown.modulate.a = 1.0
-	(_right if on_left else _left).modulate.a = 0.0
+	if speaker != _speaker:
+		# Someone arrives: from transparent, even on the side of the one who just spoke.
+		shown.modulate.a = 0.0
+		_fade(shown, 1.0)
+		_fade(_right if on_left else _left, 0.0)
+	_speaker = speaker
+	_on_left = on_left
 	# The text column takes the band beside the speaker.
 	_column.add_theme_constant_override("margin_left", width + TEXT_GAP if on_left else MenuUI.SCREEN_MARGIN)
 	_column.add_theme_constant_override("margin_right", MenuUI.SCREEN_MARGIN if on_left else width + TEXT_GAP)
 	_name.text = tr("CAMPAIGN_SPEAKER_%s_NAME" % String(speaker).to_upper())
 	_name.add_theme_color_override("font_color", speaker_color(faction))
+
+
+## Fades a portrait to `alpha`, replacing the fade it was in.
+func _fade(portrait: PanelContainer, alpha: float) -> void:
+	var running: Tween = portrait.get_meta(&"fade", null) as Tween
+	if running != null and running.is_valid():
+		running.kill()
+	if Settings.animation_speed <= 0.0:
+		portrait.modulate.a = alpha
+		return
+	if is_equal_approx(portrait.modulate.a, alpha):
+		return
+	var tween: Tween = create_tween()
+	tween.tween_property(portrait, "modulate:a", alpha, PORTRAIT_FADE / Settings.animation_speed)
+	portrait.set_meta(&"fade", tween)
 
 
 ## A faction's colour, lightened until it reads on the black band (the speaker's name, the silhouette).
@@ -359,7 +384,7 @@ static func speaker_color(faction: StringName) -> Color:
 
 ## The side the current speaker stands on ("left" for the hero).
 func speaker_side() -> String:
-	return "left" if _left.modulate.a > 0.0 else "right"
+	return "left" if _on_left else "right"
 
 
 func line_index() -> int:

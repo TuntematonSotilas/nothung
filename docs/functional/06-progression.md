@@ -161,23 +161,24 @@ Each Leader has its base ability and **two powers**: other versions of it, a lit
 
 ## Cosmetics
 
-Backgrounds are **bought in Nibelheim** (Backgrounds tab), like Leader powers: each one from a player level, for Rhinegold.
+Home backgrounds and themes are **bought in Nibelheim** (Cosmetics tab), like Leader powers: each one from a player level, for Rhinegold.
 
-| Background | Kind | Level | Rhinegold |
-|------------|------|-------|-----------|
-| *The Rhine Depths* | Home | 5 | 150 |
-| *The Gibichung Hall* | Board | 10 | 200 |
-| *Nibelheim* | Home | 15 | 300 |
-| *Fafnir's Forest* | Board | 20 | 400 |
-| *Valhalla in Flames* | Home | 25 | 500 |
-| *The Ring* | Board | 30 | 600 |
+| Cosmetic | Kind | Level | Rhinegold |
+|----------|------|-------|-----------|
+| *The Rhine Depths* | Home background | 5 | 150 |
+| *Bronze* | Theme | 10 | 200 |
+| *Nibelheim* | Home background | 15 | 300 |
+| *Silver* | Theme | 20 | 400 |
+| *Valhalla in Flames* | Home background | 25 | 500 |
 
 - **Home background**: behind the main menu; chosen in **Settings** (Default or one owned).
-- **Board**: behind the player's own play area in a match; chosen **per deck** in the deck editor (**Change the board**, under the Leader's power). The opponent's area keeps the plain background.
-- The pictures are **generated placeholders** (gradients and shapes) until the author draws them ([art](08-art-and-audio.md#duel-backgrounds)).
+- **Theme**: replaces the gold accent of the whole UI (buttons, selection, focus, the splash emblem) and colours the frames of the play areas in a match; chosen in **Settings** (Gold, the default, or one owned). Applied as soon as it is chosen and at every launch.
+- The home background pictures are **generated placeholders** (gradients and shapes) until the author draws them ([art](08-art-and-audio.md#duel-backgrounds)).
 
 > **Decision (2026-11-26):** 3 home backgrounds and 3 boards, alternating every 5 levels, bought with Rhinegold in a Nibelheim tab once the level is reached; the board shows only behind the player's units. Prices are draft values.
 
-Later ideas: card backs, Leader portraits, more boards (Gibichung hall).
+> **Decision (2026-12-21):** The deck boards are dropped (the duel always shows the faction's default board) and replaced by 2 **themes**, Bronze (level 10, 200) and Silver (level 20, 400), that recolour the UI accent and the duel frames.
+
+Later ideas: card backs, Leader portraits, more themes.
 
 > **Decision (2026-10-09):** Cosmetics are not sold — the game is entirely free ([01-vision](01-vision.md#scope)). They are unlocked through achievements, campaign progress or Rhinegold.

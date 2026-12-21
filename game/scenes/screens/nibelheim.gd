@@ -3,8 +3,8 @@ extends Control
 ## Nibelheim, two tabs. Cards: forge cards with Rhinegold — the cards the player can still add copies of
 ## (up to the copies a deck can hold), each with its price; a tap shows the card large with Forge (greyed
 ## with what is missing when the Rhinegold is short). Leaders: each Leader's ability and its two powers,
-## unlocked from a player level for Rhinegold. Backgrounds: home backgrounds and boards, bought the same
-## way. See docs/functional/06-progression.md#meta-currency, #leader-powers and #cosmetics.
+## unlocked from a player level for Rhinegold. Cosmetics: home backgrounds and themes (the interface's
+## accent), bought the same way. See docs/functional/06-progression.md#meta-currency, #leader-powers and #cosmetics.
 
 const FACTIONS: Array[StringName] = [&"gods", &"nibelungs", &"walsungs", &"valkyries", &"neutral"]
 
@@ -281,13 +281,15 @@ func _background_card(cosmetic: Dictionary) -> VBoxContainer:
 	style.set_content_margin_all(6)
 	frame.add_theme_stylebox_override("panel", style)
 	card.add_child(frame)
-	var picture: TextureRect = Cosmetics.backdrop(Cosmetics.texture(cosmetic_id))
-	picture.custom_minimum_size = BackgroundTile.HOME_PICTURE_SIZE if home else Vector2(0, 240)
+	# A home background's picture; a theme's swatch.
+	var picture: Control = Cosmetics.backdrop(Cosmetics.texture(cosmetic_id)) if home \
+			else BackgroundTile.swatch(Cosmetics.theme_color(cosmetic_id))
+	picture.custom_minimum_size = BackgroundTile.HOME_PICTURE_SIZE if home else Vector2(0, 200)
 	frame.add_child(picture)
 	var title: Label = MenuUI.label(Cosmetics.name_key(cosmetic_id), 26, Palette.ACCENT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(title)
-	var kind: Label = MenuUI.label("UI_HOME_BACKGROUND" if home else "UI_BOARD", 20, Palette.TEXT_MUTED)
+	var kind: Label = MenuUI.label("UI_HOME_BACKGROUND" if home else "UI_THEME", 20, Palette.TEXT_MUTED)
 	kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	card.add_child(kind)
 	if Cosmetics.is_owned(cosmetic_id):

@@ -97,6 +97,6 @@ Relics use `CardData.bearer` subtype/card IDs and `attachable`; they add their c
 
 ## Events
 
-`GameEvent` is a compact event record with `type`, owner, card/target IDs, amount, and turn. Current event types include `card_drawn`, `card_played`, `unit_summoned`, `damage_dealt`, `unit_destroyed`, `energy_changed`, `turn_started`, `turn_ended`, `relic_attached`, `relic_detached`, `ring_taken`, `ring_cursed`, and `match_ended`.
+`GameEvent` is a compact event record with `type`, owner, card/target IDs, amount, and turn; `card_played` also carries the card's `card_id` (the card is then between zones; not part of `to_record()`). Current event types include `card_drawn`, `card_played`, `unit_summoned`, `damage_dealt`, `unit_destroyed`, `energy_changed`, `turn_started`, `turn_ended`, `relic_attached`, `relic_detached`, `ring_taken`, `ring_cursed`, and `match_ended`.
 
 Events carry only what the receiving player is allowed to see (hidden information filter applied before emission to the human player's view).

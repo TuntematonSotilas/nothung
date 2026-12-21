@@ -16,8 +16,6 @@ var personality: AIProfile.Personality = AIProfile.Personality.BALANCED
 var resume: MatchRecord
 ## Whether a win pays Rhinegold (Quick match: Progression.quick_match_reward()).
 var rewards: bool = false
-## The background of the player's play area (a Cosmetics board ID, "" = none): the deck's board.
-var player_board: String = ""
 ## The campaign stage this duel plays, or null (Quick match): its results pay the campaign rewards
 ## (CampaignProgress.record_duel()) and leaving goes back to the campaign screen.
 var campaign_stage: CampaignStageData

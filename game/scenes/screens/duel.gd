@@ -30,8 +30,6 @@ const RESULTS_PAUSE: float = 1.0
 const MAIN_MENU_SCENE: String = "res://scenes/screens/main_menu.tscn"
 const CAMPAIGN_SCENE: String = "res://scenes/screens/campaign.tscn"
 
-## Board art to show behind the duel (campaign duels will set it; see assets/art/boards/).
-@export var board_id: String = "default"
 
 ## The player left from the opening hand (leave_before_start()).
 signal left_before_start
@@ -151,19 +149,6 @@ func _build_ui() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
-	# Painted board, if any: res://assets/art/boards/<board_id>.png, dimmed so cards stay readable.
-	var board_path: String = "res://assets/art/boards/%s.png" % board_id
-	if ResourceLoader.exists(board_path):
-		var board_art: TextureRect = TextureRect.new()
-		board_art.name = "BoardBackground"
-		board_art.texture = load(board_path) as Texture2D
-		board_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		board_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		board_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		board_art.modulate = Color(0.45, 0.45, 0.45)
-		board_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(board_art)
-
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(margin)
@@ -249,10 +234,8 @@ func _build_ui() -> void:
 
 	# Player: play area, then leader panel.
 	_own_zone_frame = _zone_frame("UI_YOUR_UNITS")
-	# A chosen cosmetic board overrides the painted faction default.
-	var board: Texture2D = Cosmetics.texture(_setup.player_board)
-	if board == null:
-		board = Cosmetics.default_board_texture(_setup.player_deck.leader.faction)
+	# The painted board of the player's faction.
+	var board: Texture2D = Cosmetics.default_board_texture(_setup.player_deck.leader.faction)
 	if board != null:
 		var backdrop: TextureRect = Cosmetics.backdrop(board, BOARD_DIM)
 		backdrop.name = "OwnBoardBackdrop"
@@ -2427,7 +2410,8 @@ func _event_message(event: GameEvent) -> String:
 				"player": _leader_name(event.player),
 			})
 		&"card_played":
-			return _player_message("UI_LOG_CARD_PLAYED", event.player)
+			var card_name: String = tr("CARD_%s_NAME" % String(event.card_id).to_upper())
+			return _player_message("UI_LOG_CARD_PLAYED", event.player, {"card": card_name})
 		&"damage_dealt":
 			return tr("UI_LOG_DAMAGE").format({
 				"player": _leader_name(event.player),
@@ -2458,10 +2442,13 @@ func _amount_message(key: String, event: GameEvent) -> String:
 	return tr(key).format({"player": _leader_name(event.player), "amount": event.amount})
 
 
-func _player_message(key: String, player: int) -> String:
+## `values` fills the key's other placeholders (the card played…).
+func _player_message(key: String, player: int, values: Dictionary = {}) -> String:
 	if player == HUMAN_PLAYER:
-		return tr(key + "_YOU")
-	return tr(key).format({"player": _leader_name(player)})
+		return tr(key + "_YOU").format(values)
+	var all_values: Dictionary = values.duplicate()
+	all_values["player"] = _leader_name(player)
+	return tr(key).format(all_values)
 
 
 ## Units rows keep a card's height when empty so the layout never jumps.
@@ -2538,7 +2525,8 @@ func _framed_panel(background_color: Color, border_color: Color) -> PanelContain
 
 ## A framed play area (units + artifacts) replacing separator lines between the two sides.
 func _zone_frame(title: String) -> PanelContainer:
-	var frame: PanelContainer = _framed_panel(Color(Palette.SURFACE, 0.55), Palette.BORDER)
+	# Grey with the gold theme; a bought theme colours the play areas' frames.
+	var frame: PanelContainer = _framed_panel(Color(Palette.SURFACE, 0.55), Palette.DUEL_FRAME)
 	frame.name = title.to_pascal_case() + "Zone"
 	frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var box: VBoxContainer = VBoxContainer.new()

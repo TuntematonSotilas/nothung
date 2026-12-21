@@ -787,7 +787,7 @@ func test_main_menu_trophy_calls_for_attention_while_an_achievement_waits() -> v
 	menu.queue_free()
 
 
-func test_backgrounds_are_bought_in_nibelheim_and_chosen_in_settings_and_the_deck_editor() -> void:
+func test_backgrounds_and_themes_are_bought_in_nibelheim_and_chosen_in_settings() -> void:
 	SaveManager.profile["xp"] = 10000
 	SaveManager.add_rhinegold(400)
 	var screen: Control = await _open("res://scenes/screens/nibelheim.tscn")
@@ -798,44 +798,50 @@ func test_backgrounds_are_bought_in_nibelheim_and_chosen_in_settings_and_the_dec
 	assert_bool(Cosmetics.is_owned("home_rhine_depths")).is_true()
 	assert_bool(Achievements.is_claimable("background_unlock_1")).is_true()
 	assert_object(screen.find_child("Background_home_rhine_depths", true, false).find_child("State", true, false)).is_not_null()
-	(screen.find_child("Background_board_valhalla", true, false).find_child("BuyButton", true, false) as Button).pressed.emit()
+	# A theme shows its swatch, not a picture.
+	var bronze: Node = screen.find_child("Background_theme_bronze", true, false)
+	assert_object(bronze.find_child("Swatch", true, false)).is_not_null()
+	(bronze.find_child("BuyButton", true, false) as Button).pressed.emit()
 	assert_bool(Achievements.is_claimable("background_unlock_2")).is_true()
 	assert_int(SaveManager.rhinegold()).is_equal(50)
 	# Too expensive now: greyed with what is missing.
-	var ring: Node = screen.find_child("Background_board_ring", true, false)
-	assert_bool((ring.find_child("BuyButton", true, false) as Button).disabled).is_true()
+	var silver: Node = screen.find_child("Background_theme_silver", true, false)
+	assert_bool((silver.find_child("BuyButton", true, false) as Button).disabled).is_true()
+	# No deck boards are sold any more.
+	assert_object(screen.find_child("Background_board_valhalla", true, false)).is_null()
 	screen.queue_free()
 
 	# Settings: the home background; the main menu shows it.
 	var settings: Control = await _open("res://scenes/screens/settings_menu.tscn")
 	(settings.find_child("Home_home_rhine_depths", true, false) as Button).pressed.emit()
 	assert_str(Cosmetics.home_background()).is_equal("home_rhine_depths")
+	# Settings: the theme recolours the interface at once; gold brings it back.
+	assert_bool((settings.find_child("Theme_gold", true, false) as Button).button_pressed).is_true()
+	(settings.find_child("Theme_theme_bronze", true, false) as Button).pressed.emit()
+	assert_str(Cosmetics.theme()).is_equal("theme_bronze")
+	assert_bool(Palette.ACCENT.is_equal_approx(Cosmetics.theme_color("theme_bronze"))).is_true()
+	await get_tree().process_frame
+	assert_bool((settings.find_child("Theme_theme_bronze", true, false) as Button).button_pressed).is_true()
 	settings.queue_free()
 	var menu: Control = await _open("res://scenes/screens/main_menu.tscn")
 	assert_object(menu.find_child("HomeBackdrop", true, false)).is_not_null()
 	menu.queue_free()
-
-	# The deck editor: the board of the deck; Quick match plays it behind the player's units.
+	# The duel's play areas take the theme's colour.
 	var entry: Dictionary = SaveManager.decks()[0]
-	DeckEditor.deck_id = str(entry["id"])
-	var editor: DeckEditor = await _open("res://scenes/screens/deck_editor.tscn") as DeckEditor
-	var board_label: Label = editor.find_child("DeckBoard", true, false) as Label
-	assert_str(board_label.text).contains(tr("UI_DEFAULT"))
-	(editor.find_child("ChangeBoardButton", true, false) as Button).pressed.emit()
-	var picker: Node = editor.find_child("BoardPicker", true, false)
-	assert_object(picker.find_child("Board_board_ring", true, false)).is_null()
-	(picker.find_child("Board_board_valhalla", true, false) as Button).pressed.emit()
-	assert_str(Cosmetics.board_of(entry)).is_equal("board_valhalla")
-	assert_str(board_label.text).contains(tr("COSMETIC_BOARD_VALHALLA_NAME"))
-	assert_bool(editor.choose_board("board_ring")).is_false()
-	editor.queue_free()
 	Settings.quick_match_deck = str(entry["id"])
 	var quick: Control = await _open("res://scenes/screens/quick_match.tscn")
 	var setup: DuelSetup = quick.call("build_setup")
-	assert_str(setup.player_board).is_equal("board_valhalla")
 	quick.queue_free()
 	DuelSetup.next = setup
 	var duel: Control = await _open("res://scenes/screens/duel.tscn")
+	var zone: PanelContainer = duel.find_child("UiYourUnitsZone", true, false) as PanelContainer
+	assert_object(zone).is_not_null()
+	var frame_color: Color = (zone.get_theme_stylebox("panel") as StyleBoxFlat).border_color
+	assert_bool(frame_color.is_equal_approx(Palette.DUEL_FRAME)).is_true()
+	assert_bool(frame_color.is_equal_approx(Palette.BORDER)).is_false()
+	# Behind the units, the board of the player's faction (no deck board to choose any more).
 	assert_object(duel.find_child("OwnBoardBackdrop", true, false)).is_not_null()
 	duel.queue_free()
+	assert_bool(Cosmetics.set_theme("")).is_true()
+	assert_bool(Palette.ACCENT.is_equal_approx(Palette.GOLD)).is_true()
 	await get_tree().process_frame

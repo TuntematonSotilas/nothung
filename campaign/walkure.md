@@ -47,7 +47,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_2 | 1 | 2 | duel | Hunding's Challenge | wk_siegmund | wk_hunding | 40 | |
 | wk_3 | 1 | 3 | duel | The Sword in the Ash Tree | wk_siegmund | wk_hunding | 40 | |
 | wk_4 | 2 | 3 | interlude | Flight through the Forest | | | 0 | |
-| wk_5 | 2 | 4 | duel | The Annunciation of Death | wk_siegmund | valkyries_starter | 50 | |
+| wk_5 | 2 | 4 | interlude | The Annunciation of Death | | | 0 | |
 | wk_6 | 2 | 5 | boss | The Fight | wk_siegmund | wk_hunding | 70 | |
 | wk_7 | 3 | 1 | interlude | The Valkyries' Rock | | | 0 | |
 | wk_8 | 3 | 1 | duel | The Ride of the Valkyries | valkyries_starter | gods_starter | 50 | |
@@ -61,9 +61,6 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_2 | siegmund | No sword in my hand… but I will live to see the dawn. |
 | wk_3 | sieglinde | I put a drug in his drink: Hunding sleeps. But his kinsmen are awake! |
 | wk_3 | siegmund | Nothung! Nothung! So I name you, sword. Now come, Hunding's men! |
-| wk_5 | brunnhilde | Siegmund, look at me. Only those doomed to die see me. |
-| wk_5 | siegmund | If Valhalla will not take Sieglinde, I will not follow you. |
-| wk_5 | brunnhilde | Then show me, Wälsung, that your love is worth defying Wotan! |
 | wk_6 | hunding | Woeful! Stand and fight, or let my hounds hold you! |
 | wk_6 | brunnhilde | Strike him, Siegmund! Trust the sword! |
 | wk_8 | wotan | Stop, Brünnhilde! Where are you hiding, rebel? |
@@ -82,7 +79,6 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_3 | card | player | sieglinde |
 | wk_3 | card | opponent | hundings_kinsmen |
 | wk_3 | card | opponent | gibichung_vassal |
-| wk_5 | ai | opponent | defensive |
 | wk_6 | life | opponent | 30 |
 | wk_6 | energy | opponent | 1 |
 | wk_6 | ai | opponent | aggressive |
@@ -101,6 +97,9 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_4 | sieglinde_sleeps | Sieglinde Sleeps | yes | 25 | 25 |
 | wk_4 | river_crossing | Across the River | no | 20 | 20 |
 | wk_4 | turned_to_fight | Turned to Fight | no | 20 | 20 |
+| wk_5 | shield_promised | The Valkyrie's Promise | yes | 25 | 25 |
+| wk_5 | death_accepted | Bound for Valhalla | no | 20 | 20 |
+| wk_5 | alone_against_fate | Alone against Fate | no | 20 | 20 |
 | wk_7 | siegfried_named | Siegfried Named | yes | 25 | 25 |
 | wk_7 | sisters_united | The Sisters United | no | 20 | 20 |
 | wk_7 | ride_alone | Riding Alone | no | 20 | 20 |
@@ -147,6 +146,20 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_4 | crossing | sieglinde | The other bank… The horns are fading. Have we escaped them? | end:river_crossing |
 | wk_4 | fight | siegmund | Enough running! Hunding, I am here: come and find me! | |
 | wk_4 | fight | sieglinde | No! Not without me! | end:turned_to_fight |
+| wk_5 | start | brunnhilde | Siegmund, look at me. Only those doomed to die see me. | |
+| wk_5 | start | brunnhilde | I am the one you soon must follow. Valhalla awaits you. | |
+| wk_5 | who | brunnhilde | I choose the fallen for Wotan. Heroes feast in his hall, and his wish-maidens serve them. | |
+| wk_5 | who | brunnhilde | Your father Wälse waits for you there. | |
+| wk_5 | who | siegmund | And Sieglinde? Will she come with me? | sieglinde |
+| wk_5 | sieglinde | brunnhilde | She must still breathe the air of the earth. Siegmund will not see Sieglinde there. | |
+| wk_5 | refuse | brunnhilde | You have seen the Valkyrie's face: you must go with me. Hunding will strike you down. | |
+| wk_5 | refuse | siegmund | Then this sword will take her life first, and mine after, rather than leave her alone! | |
+| wk_5 | refuse | brunnhilde | Stop, Wälsung! Hear me! | |
+| wk_5 | refuse | brunnhilde | Sieglinde shall live, and Siegmund with her. I will shield you in the fight! | end:shield_promised |
+| wk_5 | accept | brunnhilde | I will carry her far from Hunding's wrath. No harm will find her. | |
+| wk_5 | accept | siegmund | Then I am ready. Lead me, Valkyrie. | end:death_accepted |
+| wk_5 | alone | brunnhilde | Your sword has lost its strength, Wälsung: the god has turned away from it. | |
+| wk_5 | alone | siegmund | Then I will fall as I lived: free, and beside her. | end:alone_against_fate |
 | wk_7 | start | helmwige | Hojotoho! Heiaha! Sisters, here comes Brünnhilde, riding like the storm! | |
 | wk_7 | start | waltraute | No hero on her saddle… a woman! | |
 | wk_7 | start | brunnhilde | Help me, sisters! Wotan is hunting me! | |
@@ -166,7 +179,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 
 | stage | node | speaker | text | next |
 |-------|------|---------|------|------|
-| wk_1 | start | siegmund | A drink, woman! Water! | drink |
+| wk_1 | start | siegmund | Water, I beg you… a little water. | drink |
 | wk_1 | start | siegmund | I bring misfortune wherever I go. I should leave. | stay |
 | wk_1 | hunding | siegmund | Call me Woeful. My father was Wolf; my mother was killed, my twin sister lost. | story |
 | wk_1 | hunding | siegmund | My name is my own. A guest owes you no more. | silent |
@@ -178,6 +191,11 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_4 | river | siegmund | Rest here. I will keep watch. | horns |
 | wk_4 | horns | siegmund | Lay your head on my knee. Nothing will reach you. | sleep |
 | wk_4 | horns | siegmund | I will go and meet Hunding, before he finds you. | fight |
+| wk_5 | start | siegmund | Who are you, so fair and so grave? | who |
+| wk_5 | start | siegmund | Will Sieglinde come with me to Valhalla? | sieglinde |
+| wk_5 | sieglinde | siegmund | Then greet Valhalla for me, and Wotan, and Wälse. I will not follow you. | refuse |
+| wk_5 | sieglinde | siegmund | If she lives on, watch over her for me, and I will follow you. | accept |
+| wk_5 | sieglinde | siegmund | Go back to Wotan. My sword will decide, not the gods. | alone |
 | wk_7 | start | brunnhilde | I protected Siegmund against Father's order. Save his bride! | confess |
 | wk_7 | start | brunnhilde | Lend me your fastest horse. Ask nothing. | horse |
 | wk_7 | horse | brunnhilde | I protected Siegmund against Father's order. | confess |

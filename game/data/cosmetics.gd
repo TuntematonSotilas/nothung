@@ -1,27 +1,22 @@
 class_name Cosmetics
 extends RefCounted
 
-## Backgrounds bought in Nibelheim (docs/functional/06-progression.md#cosmetics): home backgrounds
-## (main menu, chosen in Settings) and boards (the player's play area in a match, chosen per deck in
-## My decks). Each one is offered from a player level, for Rhinegold. Owned IDs are kept in
-## profile["cosmetics"], the home background in profile["home_background"] and a deck's board in its
-## entry ("board"); "" is the default. Cosmetic IDs are persisted, so keep them stable when their
+## Cosmetics bought in Nibelheim (docs/functional/06-progression.md#cosmetics): home backgrounds
+## (main menu) and themes (the interface's accent and the duel's frames: bronze, silver; gold by
+## default), both chosen in Settings. Each one is offered from a player level, for Rhinegold. Owned IDs
+## are kept in profile["cosmetics"], the home background in profile["home_background"] and the theme in
+## profile["theme"]; "" is the default. Cosmetic IDs are persisted, so keep them stable when their
 ## displayed names or artwork change.
 
 const HOME: String = "home"
-const BOARD: String = "board"
-const ART_FILES: Dictionary = {
-	"board_valhalla": "board_gibichung_hall",
-	"board_valkyrie_rock": "board_fafnir_forest",
-}
+const THEME: String = "theme"
 ## id, kind, player level from which it can be bought, Rhinegold. Order = order in Nibelheim.
 const LIST: Array[Dictionary] = [
 	{"id": "home_rhine_depths", "kind": HOME, "level": 5, "price": 150},
-	{"id": "board_valhalla", "kind": BOARD, "level": 10, "price": 200},
+	{"id": "theme_bronze", "kind": THEME, "level": 10, "price": 200},
 	{"id": "home_nibelheim", "kind": HOME, "level": 15, "price": 300},
-	{"id": "board_valkyrie_rock", "kind": BOARD, "level": 20, "price": 400},
+	{"id": "theme_silver", "kind": THEME, "level": 20, "price": 400},
 	{"id": "home_valhalla_burning", "kind": HOME, "level": 25, "price": 500},
-	{"id": "board_ring", "kind": BOARD, "level": 30, "price": 600},
 ]
 
 
@@ -32,15 +27,18 @@ static func find(cosmetic_id: String) -> Dictionary:
 	return {}
 
 
-## The picture of a background (null for "" or an unknown ID).
+## The picture of a home background (null for "", a theme or an unknown ID).
 static func texture(cosmetic_id: String) -> Texture2D:
 	var cosmetic: Dictionary = find(cosmetic_id)
-	if cosmetic.is_empty():
+	if cosmetic.is_empty() or cosmetic["kind"] != HOME:
 		return null
-	var folder: String = "backgrounds" if cosmetic["kind"] == HOME else "boards"
-	var art_name: String = str(ART_FILES.get(cosmetic_id, cosmetic_id))
-	var path: String = "res://assets/art/%s/%s.png" % [folder, art_name]
+	var path: String = "res://assets/art/backgrounds/%s.png" % cosmetic_id
 	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+## A theme's accent ("" = gold).
+static func theme_color(cosmetic_id: String) -> Color:
+	return (Palette.THEMES.get(cosmetic_id, Palette.THEMES[""]) as Array)[0]
 
 
 ## The painted default board for a faction, including campaign-only neutral, or null without artwork.
@@ -57,7 +55,7 @@ static func is_owned(cosmetic_id: String) -> bool:
 	return (SaveManager.profile.get("cosmetics", []) as Array).has(cosmetic_id)
 
 
-## Owned backgrounds of a kind, in LIST order.
+## Owned cosmetics of a kind, in LIST order.
 static func owned(kind: String) -> Array[String]:
 	var ids: Array[String] = []
 	for cosmetic: Dictionary in LIST:
@@ -106,17 +104,19 @@ static func set_home_background(cosmetic_id: String) -> bool:
 	return true
 
 
-## The board of a deck entry ("" = default, or one no longer owned).
-static func board_of(entry: Dictionary) -> String:
-	var chosen: String = str(entry.get("board", ""))
-	return chosen if is_owned(chosen) else ""
+## The theme in use ("" = gold, or one no longer owned).
+static func theme() -> String:
+	var chosen: String = str(SaveManager.profile.get("theme", ""))
+	return chosen if is_owned(chosen) and find(chosen)["kind"] == THEME else ""
 
 
-static func set_board(entry: Dictionary, cosmetic_id: String) -> bool:
-	if not cosmetic_id.is_empty() and (not is_owned(cosmetic_id) or find(cosmetic_id)["kind"] != BOARD):
+## Uses an owned theme ("" = gold) at once (Palette.apply_theme()) and saves it.
+static func set_theme(cosmetic_id: String) -> bool:
+	if not cosmetic_id.is_empty() and (not is_owned(cosmetic_id) or find(cosmetic_id)["kind"] != THEME):
 		return false
-	entry["board"] = cosmetic_id
-	SaveManager.update_deck(entry)
+	SaveManager.profile["theme"] = cosmetic_id
+	SaveManager.save_profile()
+	Palette.apply_theme(cosmetic_id)
 	return true
 
 

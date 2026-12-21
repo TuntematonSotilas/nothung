@@ -316,6 +316,9 @@ func test_undoing_a_play_restores_effects_and_returns_card_to_hand() -> void:
 	assert_int(player.energy).is_equal(0)
 	assert_int(player.board.find(target.uid).attack).is_equal(2)
 	assert_bool((duel.get("_undo_play_button") as Button).visible).is_true()
+	# The battle log names the card played.
+	var played_line: String = tr("UI_LOG_CARD_PLAYED_YOU").format({"card": tr("CARD_%s_NAME" % String(spell.data.id).to_upper())})
+	assert_str((duel.get("_log_label") as Label).text).contains(played_line)
 
 	duel.call("_on_undo_play_pressed")
 
@@ -326,7 +329,7 @@ func test_undoing_a_play_restores_effects_and_returns_card_to_hand() -> void:
 	assert_int(restored_player.hand.cards[0].uid).is_equal(spell.uid)
 	assert_int(restored_player.deck.size()).is_equal(original_deck_size)
 	assert_bool((duel.get("_undo_play_button") as Button).visible).is_false()
-	assert_bool((duel.get("_log_label") as Label).text.contains("played a card")).is_false()
+	assert_bool((duel.get("_log_label") as Label).text.contains("You played")).is_false()
 	duel.queue_free()
 	await get_tree().process_frame
 

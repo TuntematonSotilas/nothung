@@ -5,7 +5,8 @@ Needs Pillow, NumPy and SciPy. The paper (low saturation, close to the sheet's b
 border) touching the border, and large paper holes inside the figure, become transparent. The grey paper
 smudged along the edges of thick parts goes too (thin parts such as a whip or a spear keep their pixels),
 the edge is softened and its paper tint removed; the result is cropped to the figure.
-Raise max_saturation (default 0.13) for a bluish paper (Brünnhilde: 0.19).
+Raise max_saturation (default 0.13) for a bluish paper (Brünnhilde: 0.17; at 0.19 her dull purple shield
+went with the paper).
 """
 import sys, numpy as np
 from PIL import Image

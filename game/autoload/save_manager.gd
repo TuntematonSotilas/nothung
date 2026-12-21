@@ -42,9 +42,10 @@ static func default_profile() -> Dictionary:
 		"level_rewards_claimed": 1,
 		# Leader powers unlocked in Nibelheim, per Leader: {"wotan": [1, 2]} (LeaderPowers).
 		"leader_powers": {},
-		# Backgrounds bought in Nibelheim, and the home background in use ("" = default) (Cosmetics).
+		# Cosmetics bought in Nibelheim, the home background and the theme in use ("" = default) (Cosmetics).
 		"cosmetics": [],
 		"home_background": "",
+		"theme": "",
 		# Until the campaign unlocks factions, a new player owns the four starter decks, and gets a
 		# copy of each as an editable deck.
 		"starter_collection_granted": false,
@@ -71,6 +72,7 @@ func load_profile() -> void:
 				return CardDatabase.get_card(id) != null or CardDatabase.get_leader(id) != null)
 	if _grant_starter_collection():
 		save_profile()
+	Palette.apply_theme(Cosmetics.theme())
 	profile_changed.emit()
 
 
@@ -84,6 +86,7 @@ func reset_profile() -> Error:
 	_discard_main_file = false
 	_grant_starter_collection()
 	var error: Error = save_profile()
+	Palette.apply_theme("")
 	profile_changed.emit()
 	return error
 

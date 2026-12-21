@@ -105,7 +105,6 @@ func build_setup(rng: RandomNumberGenerator = null) -> DuelSetup:
 			rng.randomize()
 		opponent = candidates[rng.randi_range(0, candidates.size() - 1)]
 	var setup := DuelSetup.new(player, with_random_power(CardDatabase.get_deck(opponent), rng), _difficulty)
-	setup.player_board = Cosmetics.board_of(_player_entry)
 	return setup
 
 

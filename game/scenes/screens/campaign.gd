@@ -45,6 +45,15 @@ func _ready() -> void:
 	_refresh()
 
 
+## Lets a swipe that starts on anything in the list (headings, gaps, rows) reach the scroll.
+static func _pass_to_scroll(control: Control) -> void:
+	if control.mouse_filter == Control.MOUSE_FILTER_STOP:
+		control.mouse_filter = Control.MOUSE_FILTER_PASS
+	for child: Node in control.get_children():
+		if child is Control:
+			_pass_to_scroll(child)
+
+
 func _refresh() -> void:
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
@@ -78,6 +87,7 @@ func _refresh() -> void:
 			_list.add_child(row)
 			if next == null and CampaignProgress.is_open(stage) and not CampaignProgress.is_done(stage):
 				next = row
+	_pass_to_scroll(_list)
 	if next != null:
 		_scroll_to.call_deferred(next)
 
@@ -150,7 +160,10 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var style: StyleBoxFlat = MenuUI._tile_style(Palette.SURFACE, border, 5 if current else 3)
 		row.add_theme_stylebox_override(state, style)
-	row.pressed.connect(show_stage.bind(stage))
+	# A swipe over the rows scrolls the list: the row lets it through, and a press that scrolled is
+	# not a tap.
+	row.mouse_filter = Control.MOUSE_FILTER_PASS
+	PressPick.attach(row, _scroll).tapped.connect(show_stage.bind(stage))
 	var line := HBoxContainer.new()
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

@@ -1,7 +1,12 @@
 extends Control
 
-const EMBLEM_COLOR: Color = Color(Palette.ACCENT, 0.9)
-const EMBLEM_GLOW: Color = Color(Palette.ACCENT, 0.12)
+# The theme's accent (read when the splash is drawn).
+var EMBLEM_COLOR: Color:
+	get:
+		return Color(Palette.ACCENT, 0.9)
+var EMBLEM_GLOW: Color:
+	get:
+		return Color(Palette.ACCENT, 0.12)
 
 @onready var background: ColorRect = %Background
 @onready var content: VBoxContainer = %Content

@@ -1,8 +1,8 @@
 extends Control
 
-## Settings: music and sound-effect volumes, language, reset progress.
-## Every change is applied and saved at once (Settings); the screen is rebuilt when the language
-## changes, so its own texts follow. Resetting progress asks for confirmation first.
+## Settings: music and sound-effect volumes, language, home background, theme, reset progress.
+## Every change is applied and saved at once (Settings); the screen is rebuilt when the language or the
+## theme changes, so its own texts and colours follow. Resetting progress asks for confirmation first.
 
 const LANGUAGES: Array[String] = ["", "en", "de", "es", "fr"]
 ## Language names are written in their own language (not translated).
@@ -48,6 +48,9 @@ func _build() -> void:
 	body.add_child(_section("UI_HOME_BACKGROUND_SECTION"))
 	body.add_child(_home_backgrounds())
 
+	body.add_child(_section("UI_THEME_SECTION"))
+	body.add_child(_themes())
+
 	body.add_child(_section("UI_PROGRESS"))
 	var progress := VBoxContainer.new()
 	progress.name = "Progress"
@@ -78,6 +81,38 @@ func _home_backgrounds() -> Control:
 		tile.pressed.connect(func() -> void: Cosmetics.set_home_background(cosmetic_id))
 		row.add_child(tile)
 	return row
+
+
+## Gold and each theme owned (a swatch each); the one in use is selected. Without any, a line says
+## where to buy them. Choosing one recolours the interface at once (this screen is rebuilt).
+func _themes() -> Control:
+	var owned: Array[String] = Cosmetics.owned(Cosmetics.THEME)
+	if owned.is_empty():
+		var hint: Label = MenuUI.label("UI_THEMES_HINT", 24, Palette.TEXT_MUTED)
+		hint.name = "ThemesHint"
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		return hint
+	var row := HBoxContainer.new()
+	row.name = "Themes"
+	row.add_theme_constant_override("separation", 16)
+	var group := ButtonGroup.new()
+	var current: String = Cosmetics.theme()
+	for cosmetic_id: String in [""] + owned:
+		var tile: Button = BackgroundTile.create(cosmetic_id, Vector2(160, 120), "", Cosmetics.THEME)
+		tile.name = "Theme_%s" % (cosmetic_id if not cosmetic_id.is_empty() else "gold")
+		tile.button_group = group
+		tile.button_pressed = cosmetic_id == current
+		tile.pressed.connect(choose_theme.bind(cosmetic_id))
+		row.add_child(tile)
+	return row
+
+
+## Uses a theme and rebuilds the screen in its colours; false when it is not owned.
+func choose_theme(cosmetic_id: String) -> bool:
+	if not Cosmetics.set_theme(cosmetic_id):
+		return false
+	_rebuild.call_deferred()
+	return true
 
 
 func _section(key: String) -> Label:

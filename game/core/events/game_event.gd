@@ -9,6 +9,9 @@ var card_uid: int
 var target_uid: int
 var amount: int
 var turn: int
+## The card's id for card_played: the card is between zones then (out of the hand, not yet resolved).
+## Not part of to_record().
+var card_id: StringName = &""
 
 
 func _init(
