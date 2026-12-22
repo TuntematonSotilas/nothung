@@ -668,6 +668,13 @@ func test_campaign_duels_play_their_special_rules() -> void:
 	assert_str(objective.text).starts_with(tr("UI_OBJECTIVE_SURVIVE").format({"turns": 6}))
 	var record: MatchRecord = MatchRecord.from_dict(SaveManager.load_match())
 	assert_object(record.replay(CardDatabase).get_state().rules).is_same(heights.rules)
+	# Won by surviving, Fasolt still standing: the results say why.
+	state.phase = GameState.Phase.GAME_OVER
+	state.winner = 0
+	duel.call("_show_results")
+	var reason: Label = duel.find_child("WinReason", true, false) as Label
+	assert_object(reason).is_not_null()
+	assert_str(reason.text).is_equal(tr("UI_WIN_SURVIVED").format({"turns": 6}))
 	duel.queue_free()
 	await get_tree().process_frame
 

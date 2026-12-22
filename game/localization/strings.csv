@@ -658,6 +658,8 @@ Al jugarse: Roba 1 carta.","Vol.
 "UI_OBJECTIVE_SURVIVE","Objective: survive {turns} turns.","Ziel: Überlebe {turns} Züge.","Objetivo: sobrevive {turns} turnos.","Objectif : survis {turns} tours."
 "UI_OBJECTIVE_DESTROY","Objective: destroy {card}.","Ziel: Zerstöre {card}.","Objetivo: destruye a {card}.","Objectif : détruis {card}."
 "UI_OBJECTIVE_PROGRESS","{done} / {turns}","{done} / {turns}","{done} / {turns}","{done} / {turns}"
+"UI_WIN_SURVIVED","Objective reached: you survived {turns} turns!","Ziel erreicht: Du hast {turns} Züge überlebt!","Objetivo cumplido: ¡has sobrevivido {turns} turnos!","Objectif atteint : tu as survécu {turns} tours !"
+"UI_WIN_DESTROYED","Objective reached: you destroyed {card}!","Ziel erreicht: Du hast {card} zerstört!","Objetivo cumplido: ¡has destruido a {card}!","Objectif atteint : tu as détruit {card} !"
 "UI_INTERLUDE_UNKNOWN_ENDING","???","???","???","???"
 "CAMPAIGN_SPEAKER_FREIA_NAME","Freia","Freia","Freia","Freia"
 "CAMPAIGN_SPEAKER_DONNER_NAME","Donner","Donner","Donner","Donner"

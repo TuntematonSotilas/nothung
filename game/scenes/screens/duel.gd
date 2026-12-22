@@ -494,6 +494,19 @@ func _turn_text(state: GameState) -> String:
 	return text
 
 
+## Why the player won a campaign duel while the enemy Leader still stands ("You survived 6 turns!");
+## "" otherwise.
+func _win_reason_text(state: GameState) -> String:
+	if state.winner != HUMAN_PLAYER or state.rules == null or state.player(AI_PLAYER).life <= 0:
+		return ""
+	match state.rules.objective:
+		MatchRules.Objective.SURVIVE:
+			return tr("UI_WIN_SURVIVED").format({"turns": state.rules.turns})
+		MatchRules.Objective.DESTROY:
+			return tr("UI_WIN_DESTROYED").format({"card": tr("CARD_%s_NAME" % String(state.rules.target.id).to_upper())})
+	return ""
+
+
 func _status_text(state: GameState) -> String:
 	if state.phase == GameState.Phase.REDRAW:
 		return tr("UI_CHOOSE_REDRAW") if state.redraw_player == HUMAN_PLAYER else tr("UI_OPPONENT_REDRAW")
@@ -2068,6 +2081,15 @@ func _show_results() -> void:
 	heading.add_theme_constant_override("separation", roundi(8 * _ui_scale))
 	heading.add_child(_result_icon(_match.get_state().winner))
 	heading.add_child(status)
+	var reason_text: String = _win_reason_text(_match.get_state())
+	if not reason_text.is_empty():
+		var reason: Label = _label(reason_text, 22, Palette.TEXT)
+		reason.name = "WinReason"
+		reason.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		reason.custom_minimum_size.x = roundi(440 * _ui_scale)
+		heading.add_child(reason)
 	# The tutorial won: its frame first, centred above the result.
 	if _setup.campaign_stage != null and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \
 			and _match.get_state().winner == HUMAN_PLAYER:
