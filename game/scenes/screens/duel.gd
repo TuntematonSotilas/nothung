@@ -51,8 +51,6 @@ var _selected_attacker_uid: int = -1
 var _selected_ability: bool = false
 var _log_lines: Array[String] = []
 var _turn_label: Label
-## A campaign duel's objective besides winning (survive, destroy), under the turn.
-var _objective_label: Label
 var _status_label: Label
 var _enemy_leader_button: Button
 var _enemy_leader_label: Label
@@ -193,13 +191,6 @@ func _build_ui() -> void:
 	info_box.add_child(_status_label)
 	_turn_label = _label("UI_TURN", 15, Palette.TEXT_MUTED)
 	info_box.add_child(_turn_label)
-	_objective_label = _label("", 15, Palette.ACCENT)
-	_objective_label.name = "ObjectiveLabel"
-	_objective_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective_label.custom_minimum_size.x = 1
-	_objective_label.visible = false
-	info_box.add_child(_objective_label)
 	var back_button: Button = _button("UI_PAUSE", 120)
 	_set_button_icon(back_button, "pause", Palette.TEXT)
 	back_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -431,8 +422,6 @@ func _refresh() -> void:
 		state.phase == GameState.Phase.MAIN and state.active_player == HUMAN_PLAYER
 	)
 	_turn_label.text = _turn_text(state)
-	_objective_label.text = _objective_text(state)
-	_objective_label.visible = not _objective_label.text.is_empty()
 	# Greyed out when the ability cannot be used now (Energy, already used, no target): no message needed.
 	_ability_button.disabled = true
 	if state.phase == GameState.Phase.MAIN and state.active_player == HUMAN_PLAYER:
@@ -472,17 +461,6 @@ func _refresh() -> void:
 
 ## Turn number of the active player (each player counts their own turns, like the Götterdämmerung rule).
 ## The countdown appears 3 turns before the Götterdämmerung, then the clock stays shown once it burns.
-## "Objective: survive 6 turns (2 / 6)" or "Objective: destroy Fasolt"; "" without one.
-func _objective_text(state: GameState) -> String:
-	var text: String = CampaignProgress.objective_text(state.rules)
-	if not text.is_empty() and state.rules.objective == MatchRules.Objective.SURVIVE:
-		text += " (%s)" % tr("UI_OBJECTIVE_PROGRESS").format({
-			"done": state.player(HUMAN_PLAYER).turns_taken,
-			"turns": state.rules.turns,
-		})
-	return text
-
-
 func _turn_text(state: GameState) -> String:
 	var turn: int = maxi(state.player(state.active_player).turns_taken, 1)
 	var text: String = "%s %d" % [tr("UI_TURN"), turn]
@@ -492,19 +470,6 @@ func _turn_text(state: GameState) -> String:
 	elif remaining <= 3:
 		text += "  ·  %s %d" % [tr("UI_DOOM_IN"), remaining]
 	return text
-
-
-## Why the player won a campaign duel while the enemy Leader still stands ("You survived 6 turns!");
-## "" otherwise.
-func _win_reason_text(state: GameState) -> String:
-	if state.winner != HUMAN_PLAYER or state.rules == null or state.player(AI_PLAYER).life <= 0:
-		return ""
-	match state.rules.objective:
-		MatchRules.Objective.SURVIVE:
-			return tr("UI_WIN_SURVIVED").format({"turns": state.rules.turns})
-		MatchRules.Objective.DESTROY:
-			return tr("UI_WIN_DESTROYED").format({"card": tr("CARD_%s_NAME" % String(state.rules.target.id).to_upper())})
-	return ""
 
 
 func _status_text(state: GameState) -> String:
@@ -2081,15 +2046,6 @@ func _show_results() -> void:
 	heading.add_theme_constant_override("separation", roundi(8 * _ui_scale))
 	heading.add_child(_result_icon(_match.get_state().winner))
 	heading.add_child(status)
-	var reason_text: String = _win_reason_text(_match.get_state())
-	if not reason_text.is_empty():
-		var reason: Label = _label(reason_text, 22, Palette.TEXT)
-		reason.name = "WinReason"
-		reason.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		reason.custom_minimum_size.x = roundi(440 * _ui_scale)
-		heading.add_child(reason)
 	# The tutorial won: its frame first, centred above the result.
 	if _setup.campaign_stage != null and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \
 			and _match.get_state().winner == HUMAN_PLAYER:

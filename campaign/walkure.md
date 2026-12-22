@@ -72,8 +72,6 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 
 | stage | rule | side | value |
 |-------|------|------|-------|
-| wk_2 | survive | player | 6 |
-| wk_2 | card | opponent | hundings_kinsmen |
 | wk_2 | ai | opponent | aggressive |
 | wk_3 | life | opponent | 15 |
 | wk_3 | card | player | sieglinde |
@@ -82,7 +80,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_6 | life | opponent | 30 |
 | wk_6 | energy | opponent | 1 |
 | wk_6 | ai | opponent | aggressive |
-| wk_8 | survive | player | 6 |
+| wk_8 | energy | player | 1 |
 | wk_8 | ai | opponent | aggressive |
 | wk_9 | life | opponent | 30 |
 | wk_9 | ai | opponent | balanced |

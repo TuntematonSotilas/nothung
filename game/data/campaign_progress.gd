@@ -65,16 +65,13 @@ static func setup_for(stage: CampaignStageData) -> DuelSetup:
 	return setup
 
 
-## A duel's special rules, as lines for the stage panel: the objective first, then each side's
+## A duel's special rules, as lines for the stage panel: each side's
 ## start (Life, Energy, cards in play, the Ring). Empty without special rules.
 static func rule_texts(stage: CampaignStageData) -> Array[String]:
 	var texts: Array[String] = []
 	var rules: MatchRules = stage.rules
 	if rules == null:
 		return texts
-	var objective: String = objective_text(rules)
-	if not objective.is_empty():
-		texts.append(objective)
 	var decks: Array[DeckData] = [stage.player_deck, stage.opponent_deck]
 	for side: int in 2:
 		var leader: String = TranslationServer.translate("LEADER_%s_NAME" % String(decks[side].leader.id).to_upper())
@@ -90,19 +87,6 @@ static func rule_texts(stage: CampaignStageData) -> Array[String]:
 		if rules.ring_holder == side:
 			texts.append(TranslationServer.translate("UI_RULE_RING").format({"leader": leader}))
 	return texts
-
-
-## The player's objective besides winning ("Objective: survive 6 turns"), or "".
-static func objective_text(rules: MatchRules) -> String:
-	if rules == null:
-		return ""
-	match rules.objective:
-		MatchRules.Objective.SURVIVE:
-			return TranslationServer.translate("UI_OBJECTIVE_SURVIVE").format({"turns": rules.turns})
-		MatchRules.Objective.DESTROY:
-			var card: String = TranslationServer.translate("CARD_%s_NAME" % String(rules.target.id).to_upper())
-			return TranslationServer.translate("UI_OBJECTIVE_DESTROY").format({"card": card})
-	return ""
 
 
 ## A finished campaign duel: its XP, and on the first win the stage done and its Rhinegold. Returns

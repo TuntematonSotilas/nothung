@@ -144,7 +144,7 @@ The end-game clock, themed on the burning of Valhalla.
 
 - Enemy Leader Life ≤ 0 → victory.
 - Both Leaders reach 0 at the same time (e.g. Götterdämmerung, area damage) → draw.
-- Campaign duels may add an **objective** for the player besides this: survive n turns (won at the end of their n-th turn) or destroy a given enemy unit ([campaign](05-game-modes.md#campaign)).
+- Every match, campaign duels included, is won only this way: no alternative objective (survive n turns, destroy a unit — dropped on 2026-12-22, [campaign](05-game-modes.md#campaign)).
 
 ## Timing and effect resolution
 

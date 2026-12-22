@@ -9,10 +9,10 @@
 [ext_resource type="Resource" path="res://data/campaign/decks/wk_hunding.tres" id="7_0v8kt"]
 [ext_resource type="Resource" path="res://data/campaign/decks/wk_siegmund.tres" id="8_i1ftg"]
 [ext_resource type="Script" path="res://data/cards/card_data.gd" id="9_lt2g3"]
-[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="10_6jchj"]
-[ext_resource type="Script" path="res://core/match/match_rules.gd" id="11_c81uf"]
-[ext_resource type="Resource" path="res://data/cards/walsungs/sieglinde.tres" id="12_au7ep"]
-[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="13_xdy81"]
+[ext_resource type="Resource" path="res://data/cards/walsungs/sieglinde.tres" id="10_6jchj"]
+[ext_resource type="Resource" path="res://data/cards/neutral/hundings_kinsmen.tres" id="11_c81uf"]
+[ext_resource type="Resource" path="res://data/cards/neutral/gibichung_vassal.tres" id="12_au7ep"]
+[ext_resource type="Script" path="res://core/match/match_rules.gd" id="13_xdy81"]
 [ext_resource type="Resource" path="res://data/decks/gods_starter.tres" id="14_ab2oo"]
 [ext_resource type="Resource" path="res://data/decks/valkyries_starter.tres" id="15_wiqmk"]
 
@@ -274,60 +274,53 @@ faction = &"walsungs"
 text = "CAMPAIGN_WK_2_BEFORE_2"
 
 [sub_resource type="Resource" id="Resource_xeagg"]
-script = ExtResource("11_c81uf")
-cards_1 = Array[ExtResource("9_lt2g3")]([ExtResource("10_6jchj")])
-objective = 1
-turns = 6
-
-[sub_resource type="Resource" id="Resource_iv221"]
 script = ExtResource("2_kt3vm")
 id = &"wk_2"
 act = 1
 scene = 2
 player_deck = ExtResource("8_i1ftg")
 opponent_deck = ExtResource("7_0v8kt")
-rules = SubResource("Resource_xeagg")
 ai_personality = 1
 rhinegold = 40
 before = Array[ExtResource("3_i3806")]([SubResource("Resource_ekip0"), SubResource("Resource_43g7p")])
 
-[sub_resource type="Resource" id="Resource_jp000"]
+[sub_resource type="Resource" id="Resource_iv221"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_3_BEFORE_1"
 
-[sub_resource type="Resource" id="Resource_jeth8"]
+[sub_resource type="Resource" id="Resource_jp000"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_3_BEFORE_2"
 
-[sub_resource type="Resource" id="Resource_stjld"]
-script = ExtResource("11_c81uf")
+[sub_resource type="Resource" id="Resource_jeth8"]
+script = ExtResource("13_xdy81")
 life = Array[int]([0, 15])
-cards_0 = Array[ExtResource("9_lt2g3")]([ExtResource("12_au7ep")])
-cards_1 = Array[ExtResource("9_lt2g3")]([ExtResource("10_6jchj"), ExtResource("13_xdy81")])
+cards_0 = Array[ExtResource("9_lt2g3")]([ExtResource("10_6jchj")])
+cards_1 = Array[ExtResource("9_lt2g3")]([ExtResource("11_c81uf"), ExtResource("12_au7ep")])
 
-[sub_resource type="Resource" id="Resource_kl1ld"]
+[sub_resource type="Resource" id="Resource_stjld"]
 script = ExtResource("2_kt3vm")
 id = &"wk_3"
 act = 1
 scene = 3
 player_deck = ExtResource("8_i1ftg")
 opponent_deck = ExtResource("7_0v8kt")
-rules = SubResource("Resource_stjld")
+rules = SubResource("Resource_jeth8")
 rhinegold = 40
-before = Array[ExtResource("3_i3806")]([SubResource("Resource_jp000"), SubResource("Resource_jeth8")])
+before = Array[ExtResource("3_i3806")]([SubResource("Resource_iv221"), SubResource("Resource_jp000")])
 
-[sub_resource type="Resource" id="Resource_wtbyc"]
+[sub_resource type="Resource" id="Resource_kl1ld"]
 script = ExtResource("4_jg47r")
 id = &"sieglinde_sleeps"
 rhinegold = 25
 xp = 25
 stage = &"wk_4"
 
-[sub_resource type="Resource" id="Resource_43rht"]
+[sub_resource type="Resource" id="Resource_wtbyc"]
 script = ExtResource("4_jg47r")
 id = &"river_crossing"
 canon = false
@@ -335,7 +328,7 @@ rhinegold = 20
 xp = 20
 stage = &"wk_4"
 
-[sub_resource type="Resource" id="Resource_tt15n"]
+[sub_resource type="Resource" id="Resource_43rht"]
 script = ExtResource("4_jg47r")
 id = &"turned_to_fight"
 canon = false
@@ -343,203 +336,203 @@ rhinegold = 20
 xp = 20
 stage = &"wk_4"
 
-[sub_resource type="Resource" id="Resource_gk4gp"]
+[sub_resource type="Resource" id="Resource_tt15n"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_START_CHOICE_1"
 next = &"comfort"
 
-[sub_resource type="Resource" id="Resource_xixs8"]
+[sub_resource type="Resource" id="Resource_gk4gp"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_START_CHOICE_2"
 next = &"river"
 
-[sub_resource type="Resource" id="Resource_j3mue"]
+[sub_resource type="Resource" id="Resource_xixs8"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_START_1"
 
-[sub_resource type="Resource" id="Resource_qk35f"]
+[sub_resource type="Resource" id="Resource_j3mue"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_START_2"
 
-[sub_resource type="Resource" id="Resource_m3dom"]
+[sub_resource type="Resource" id="Resource_qk35f"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_START_3"
 
-[sub_resource type="Resource" id="Resource_bdu23"]
+[sub_resource type="Resource" id="Resource_m3dom"]
 script = ExtResource("5_pdyuy")
 id = &"start"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_j3mue"), SubResource("Resource_qk35f"), SubResource("Resource_m3dom")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_gk4gp"), SubResource("Resource_xixs8")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_xixs8"), SubResource("Resource_j3mue"), SubResource("Resource_qk35f")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_tt15n"), SubResource("Resource_gk4gp")])
 
-[sub_resource type="Resource" id="Resource_o8vg8"]
+[sub_resource type="Resource" id="Resource_bdu23"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_COMFORT_1"
 
-[sub_resource type="Resource" id="Resource_p3sd2"]
+[sub_resource type="Resource" id="Resource_o8vg8"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_COMFORT_2"
 
-[sub_resource type="Resource" id="Resource_uw6og"]
+[sub_resource type="Resource" id="Resource_p3sd2"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_COMFORT_3"
 
-[sub_resource type="Resource" id="Resource_rrn2g"]
+[sub_resource type="Resource" id="Resource_uw6og"]
 script = ExtResource("5_pdyuy")
 id = &"comfort"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_o8vg8"), SubResource("Resource_p3sd2"), SubResource("Resource_uw6og")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_bdu23"), SubResource("Resource_o8vg8"), SubResource("Resource_p3sd2")])
 next = &"horns"
 
-[sub_resource type="Resource" id="Resource_yun67"]
+[sub_resource type="Resource" id="Resource_rrn2g"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_RIVER_CHOICE_1"
 next = &"crossing"
 
-[sub_resource type="Resource" id="Resource_2ifsp"]
+[sub_resource type="Resource" id="Resource_yun67"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_RIVER_CHOICE_2"
 next = &"horns"
 
-[sub_resource type="Resource" id="Resource_yspd2"]
+[sub_resource type="Resource" id="Resource_2ifsp"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_RIVER_1"
 
-[sub_resource type="Resource" id="Resource_hjb6d"]
+[sub_resource type="Resource" id="Resource_yspd2"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_RIVER_2"
 
-[sub_resource type="Resource" id="Resource_ye6dk"]
+[sub_resource type="Resource" id="Resource_hjb6d"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_RIVER_3"
 
-[sub_resource type="Resource" id="Resource_bgmp3"]
+[sub_resource type="Resource" id="Resource_ye6dk"]
 script = ExtResource("5_pdyuy")
 id = &"river"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_yspd2"), SubResource("Resource_hjb6d"), SubResource("Resource_ye6dk")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_yun67"), SubResource("Resource_2ifsp")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_2ifsp"), SubResource("Resource_yspd2"), SubResource("Resource_hjb6d")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_rrn2g"), SubResource("Resource_yun67")])
 
-[sub_resource type="Resource" id="Resource_ymgxm"]
+[sub_resource type="Resource" id="Resource_bgmp3"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_HORNS_CHOICE_1"
 next = &"sleep"
 
-[sub_resource type="Resource" id="Resource_6n5s8"]
+[sub_resource type="Resource" id="Resource_ymgxm"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_HORNS_CHOICE_2"
 next = &"fight"
 
-[sub_resource type="Resource" id="Resource_nu80c"]
+[sub_resource type="Resource" id="Resource_6n5s8"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_HORNS_1"
 
-[sub_resource type="Resource" id="Resource_25hyo"]
+[sub_resource type="Resource" id="Resource_nu80c"]
 script = ExtResource("5_pdyuy")
 id = &"horns"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_nu80c")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_ymgxm"), SubResource("Resource_6n5s8")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_6n5s8")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_bgmp3"), SubResource("Resource_ymgxm")])
 
-[sub_resource type="Resource" id="Resource_i351s"]
+[sub_resource type="Resource" id="Resource_25hyo"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_SLEEP_1"
 
-[sub_resource type="Resource" id="Resource_my6aq"]
+[sub_resource type="Resource" id="Resource_i351s"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_SLEEP_2"
 
-[sub_resource type="Resource" id="Resource_757mq"]
+[sub_resource type="Resource" id="Resource_my6aq"]
 script = ExtResource("5_pdyuy")
 id = &"sleep"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_i351s"), SubResource("Resource_my6aq")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_25hyo"), SubResource("Resource_i351s")])
 ending = &"sieglinde_sleeps"
 
-[sub_resource type="Resource" id="Resource_shfld"]
+[sub_resource type="Resource" id="Resource_757mq"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_CROSSING_1"
 
-[sub_resource type="Resource" id="Resource_sw3fs"]
+[sub_resource type="Resource" id="Resource_shfld"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_CROSSING_2"
 
-[sub_resource type="Resource" id="Resource_xa8cm"]
+[sub_resource type="Resource" id="Resource_sw3fs"]
 script = ExtResource("5_pdyuy")
 id = &"crossing"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_shfld"), SubResource("Resource_sw3fs")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_757mq"), SubResource("Resource_shfld")])
 ending = &"river_crossing"
 
-[sub_resource type="Resource" id="Resource_r5ta2"]
+[sub_resource type="Resource" id="Resource_xa8cm"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_FIGHT_1"
 
-[sub_resource type="Resource" id="Resource_r7m0s"]
+[sub_resource type="Resource" id="Resource_r5ta2"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_4_FIGHT_2"
 
-[sub_resource type="Resource" id="Resource_th3rm"]
+[sub_resource type="Resource" id="Resource_r7m0s"]
 script = ExtResource("5_pdyuy")
 id = &"fight"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_r5ta2"), SubResource("Resource_r7m0s")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_xa8cm"), SubResource("Resource_r5ta2")])
 ending = &"turned_to_fight"
 
-[sub_resource type="Resource" id="Resource_p726j"]
+[sub_resource type="Resource" id="Resource_th3rm"]
 script = ExtResource("2_kt3vm")
 id = &"wk_4"
 act = 2
 scene = 3
 kind = 3
-nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_bdu23"), SubResource("Resource_rrn2g"), SubResource("Resource_bgmp3"), SubResource("Resource_25hyo"), SubResource("Resource_757mq"), SubResource("Resource_xa8cm"), SubResource("Resource_th3rm")])
-endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_wtbyc"), SubResource("Resource_43rht"), SubResource("Resource_tt15n")])
+nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_m3dom"), SubResource("Resource_uw6og"), SubResource("Resource_ye6dk"), SubResource("Resource_nu80c"), SubResource("Resource_my6aq"), SubResource("Resource_sw3fs"), SubResource("Resource_r7m0s")])
+endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_kl1ld"), SubResource("Resource_wtbyc"), SubResource("Resource_43rht")])
 
-[sub_resource type="Resource" id="Resource_5s0tw"]
+[sub_resource type="Resource" id="Resource_p726j"]
 script = ExtResource("4_jg47r")
 id = &"shield_promised"
 rhinegold = 25
 xp = 25
 stage = &"wk_5"
 
-[sub_resource type="Resource" id="Resource_xa1j5"]
+[sub_resource type="Resource" id="Resource_5s0tw"]
 script = ExtResource("4_jg47r")
 id = &"death_accepted"
 canon = false
@@ -547,7 +540,7 @@ rhinegold = 20
 xp = 20
 stage = &"wk_5"
 
-[sub_resource type="Resource" id="Resource_547ft"]
+[sub_resource type="Resource" id="Resource_xa1j5"]
 script = ExtResource("4_jg47r")
 id = &"alone_against_fate"
 canon = false
@@ -555,187 +548,187 @@ rhinegold = 20
 xp = 20
 stage = &"wk_5"
 
-[sub_resource type="Resource" id="Resource_17gcs"]
+[sub_resource type="Resource" id="Resource_547ft"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_START_CHOICE_1"
 next = &"who"
 
-[sub_resource type="Resource" id="Resource_gpftq"]
+[sub_resource type="Resource" id="Resource_17gcs"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_START_CHOICE_2"
 next = &"sieglinde"
 
-[sub_resource type="Resource" id="Resource_cgxvo"]
+[sub_resource type="Resource" id="Resource_gpftq"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_START_1"
 
-[sub_resource type="Resource" id="Resource_0lyxu"]
+[sub_resource type="Resource" id="Resource_cgxvo"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_START_2"
 
-[sub_resource type="Resource" id="Resource_k6qpd"]
+[sub_resource type="Resource" id="Resource_0lyxu"]
 script = ExtResource("5_pdyuy")
 id = &"start"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_cgxvo"), SubResource("Resource_0lyxu")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_17gcs"), SubResource("Resource_gpftq")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_gpftq"), SubResource("Resource_cgxvo")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_547ft"), SubResource("Resource_17gcs")])
 
-[sub_resource type="Resource" id="Resource_f5t6o"]
+[sub_resource type="Resource" id="Resource_k6qpd"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_WHO_1"
 
-[sub_resource type="Resource" id="Resource_mgywv"]
+[sub_resource type="Resource" id="Resource_f5t6o"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_WHO_2"
 
-[sub_resource type="Resource" id="Resource_ibmum"]
+[sub_resource type="Resource" id="Resource_mgywv"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_WHO_3"
 
-[sub_resource type="Resource" id="Resource_fd23b"]
+[sub_resource type="Resource" id="Resource_ibmum"]
 script = ExtResource("5_pdyuy")
 id = &"who"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_f5t6o"), SubResource("Resource_mgywv"), SubResource("Resource_ibmum")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_k6qpd"), SubResource("Resource_f5t6o"), SubResource("Resource_mgywv")])
 next = &"sieglinde"
 
-[sub_resource type="Resource" id="Resource_i512w"]
+[sub_resource type="Resource" id="Resource_fd23b"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_1"
 next = &"refuse"
 
-[sub_resource type="Resource" id="Resource_xnb1q"]
+[sub_resource type="Resource" id="Resource_i512w"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_2"
 next = &"accept"
 
-[sub_resource type="Resource" id="Resource_i77fu"]
+[sub_resource type="Resource" id="Resource_xnb1q"]
 script = ExtResource("6_xnhm0")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_3"
 next = &"alone"
 
-[sub_resource type="Resource" id="Resource_v00ka"]
+[sub_resource type="Resource" id="Resource_i77fu"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_SIEGLINDE_1"
 
-[sub_resource type="Resource" id="Resource_evaf4"]
+[sub_resource type="Resource" id="Resource_v00ka"]
 script = ExtResource("5_pdyuy")
 id = &"sieglinde"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_v00ka")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_i512w"), SubResource("Resource_xnb1q"), SubResource("Resource_i77fu")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_i77fu")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_fd23b"), SubResource("Resource_i512w"), SubResource("Resource_xnb1q")])
 
-[sub_resource type="Resource" id="Resource_uyaeh"]
+[sub_resource type="Resource" id="Resource_evaf4"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_REFUSE_1"
 
-[sub_resource type="Resource" id="Resource_i3dxo"]
+[sub_resource type="Resource" id="Resource_uyaeh"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_REFUSE_2"
 
-[sub_resource type="Resource" id="Resource_s1jx7"]
+[sub_resource type="Resource" id="Resource_i3dxo"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_REFUSE_3"
 
-[sub_resource type="Resource" id="Resource_fitfu"]
+[sub_resource type="Resource" id="Resource_s1jx7"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_REFUSE_4"
 
-[sub_resource type="Resource" id="Resource_m6qk2"]
+[sub_resource type="Resource" id="Resource_fitfu"]
 script = ExtResource("5_pdyuy")
 id = &"refuse"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_uyaeh"), SubResource("Resource_i3dxo"), SubResource("Resource_s1jx7"), SubResource("Resource_fitfu")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_evaf4"), SubResource("Resource_uyaeh"), SubResource("Resource_i3dxo"), SubResource("Resource_s1jx7")])
 ending = &"shield_promised"
 
-[sub_resource type="Resource" id="Resource_65fg7"]
+[sub_resource type="Resource" id="Resource_m6qk2"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_ACCEPT_1"
 
-[sub_resource type="Resource" id="Resource_h30d8"]
+[sub_resource type="Resource" id="Resource_65fg7"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_ACCEPT_2"
 
-[sub_resource type="Resource" id="Resource_m8mn0"]
+[sub_resource type="Resource" id="Resource_h30d8"]
 script = ExtResource("5_pdyuy")
 id = &"accept"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_65fg7"), SubResource("Resource_h30d8")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_m6qk2"), SubResource("Resource_65fg7")])
 ending = &"death_accepted"
 
-[sub_resource type="Resource" id="Resource_17v5x"]
+[sub_resource type="Resource" id="Resource_m8mn0"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_5_ALONE_1"
 
-[sub_resource type="Resource" id="Resource_c0dcg"]
+[sub_resource type="Resource" id="Resource_17v5x"]
 script = ExtResource("3_i3806")
 speaker = &"siegmund"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_5_ALONE_2"
 
-[sub_resource type="Resource" id="Resource_2x57v"]
+[sub_resource type="Resource" id="Resource_c0dcg"]
 script = ExtResource("5_pdyuy")
 id = &"alone"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_17v5x"), SubResource("Resource_c0dcg")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_m8mn0"), SubResource("Resource_17v5x")])
 ending = &"alone_against_fate"
 
-[sub_resource type="Resource" id="Resource_2e6c7"]
+[sub_resource type="Resource" id="Resource_2x57v"]
 script = ExtResource("2_kt3vm")
 id = &"wk_5"
 act = 2
 scene = 4
 kind = 3
-nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_k6qpd"), SubResource("Resource_fd23b"), SubResource("Resource_evaf4"), SubResource("Resource_m6qk2"), SubResource("Resource_m8mn0"), SubResource("Resource_2x57v")])
-endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_5s0tw"), SubResource("Resource_xa1j5"), SubResource("Resource_547ft")])
+nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_0lyxu"), SubResource("Resource_ibmum"), SubResource("Resource_v00ka"), SubResource("Resource_fitfu"), SubResource("Resource_h30d8"), SubResource("Resource_c0dcg")])
+endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_p726j"), SubResource("Resource_5s0tw"), SubResource("Resource_xa1j5")])
 
-[sub_resource type="Resource" id="Resource_vwtte"]
+[sub_resource type="Resource" id="Resource_2e6c7"]
 script = ExtResource("3_i3806")
 speaker = &"hunding"
 text = "CAMPAIGN_WK_6_BEFORE_1"
 
-[sub_resource type="Resource" id="Resource_wjerj"]
+[sub_resource type="Resource" id="Resource_vwtte"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_6_BEFORE_2"
 
-[sub_resource type="Resource" id="Resource_1m02y"]
-script = ExtResource("11_c81uf")
+[sub_resource type="Resource" id="Resource_wjerj"]
+script = ExtResource("13_xdy81")
 life = Array[int]([0, 30])
 energy = Array[int]([0, 1])
 
-[sub_resource type="Resource" id="Resource_gnvre"]
+[sub_resource type="Resource" id="Resource_1m02y"]
 script = ExtResource("2_kt3vm")
 id = &"wk_6"
 act = 2
@@ -743,19 +736,19 @@ scene = 5
 kind = 2
 player_deck = ExtResource("8_i1ftg")
 opponent_deck = ExtResource("7_0v8kt")
-rules = SubResource("Resource_1m02y")
+rules = SubResource("Resource_wjerj")
 ai_personality = 1
 rhinegold = 70
-before = Array[ExtResource("3_i3806")]([SubResource("Resource_vwtte"), SubResource("Resource_wjerj")])
+before = Array[ExtResource("3_i3806")]([SubResource("Resource_2e6c7"), SubResource("Resource_vwtte")])
 
-[sub_resource type="Resource" id="Resource_jqogf"]
+[sub_resource type="Resource" id="Resource_gnvre"]
 script = ExtResource("4_jg47r")
 id = &"siegfried_named"
 rhinegold = 25
 xp = 25
 stage = &"wk_7"
 
-[sub_resource type="Resource" id="Resource_25uy5"]
+[sub_resource type="Resource" id="Resource_jqogf"]
 script = ExtResource("4_jg47r")
 id = &"sisters_united"
 canon = false
@@ -763,7 +756,7 @@ rhinegold = 20
 xp = 20
 stage = &"wk_7"
 
-[sub_resource type="Resource" id="Resource_4s4xe"]
+[sub_resource type="Resource" id="Resource_25uy5"]
 script = ExtResource("4_jg47r")
 id = &"ride_alone"
 canon = false
@@ -771,221 +764,220 @@ rhinegold = 20
 xp = 20
 stage = &"wk_7"
 
-[sub_resource type="Resource" id="Resource_s6dwx"]
+[sub_resource type="Resource" id="Resource_4s4xe"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_CHOICE_1"
 next = &"confess"
 
-[sub_resource type="Resource" id="Resource_uu11c"]
+[sub_resource type="Resource" id="Resource_s6dwx"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_CHOICE_2"
 next = &"horse"
 
-[sub_resource type="Resource" id="Resource_1e6bc"]
+[sub_resource type="Resource" id="Resource_uu11c"]
 script = ExtResource("3_i3806")
 speaker = &"helmwige"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_1"
 
-[sub_resource type="Resource" id="Resource_fq4cf"]
+[sub_resource type="Resource" id="Resource_1e6bc"]
 script = ExtResource("3_i3806")
 speaker = &"waltraute"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_2"
 
-[sub_resource type="Resource" id="Resource_kp8kh"]
+[sub_resource type="Resource" id="Resource_fq4cf"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_3"
 
-[sub_resource type="Resource" id="Resource_t4f1g"]
+[sub_resource type="Resource" id="Resource_kp8kh"]
 script = ExtResource("3_i3806")
 speaker = &"gerhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_START_4"
 
-[sub_resource type="Resource" id="Resource_g70r3"]
+[sub_resource type="Resource" id="Resource_t4f1g"]
 script = ExtResource("5_pdyuy")
 id = &"start"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_1e6bc"), SubResource("Resource_fq4cf"), SubResource("Resource_kp8kh"), SubResource("Resource_t4f1g")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_s6dwx"), SubResource("Resource_uu11c")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_uu11c"), SubResource("Resource_1e6bc"), SubResource("Resource_fq4cf"), SubResource("Resource_kp8kh")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_4s4xe"), SubResource("Resource_s6dwx")])
 
-[sub_resource type="Resource" id="Resource_gbqck"]
+[sub_resource type="Resource" id="Resource_g70r3"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_CONFESS_CHOICE_1"
 next = &"named"
 
-[sub_resource type="Resource" id="Resource_daju2"]
+[sub_resource type="Resource" id="Resource_gbqck"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_CONFESS_CHOICE_2"
 next = &"stand"
 
-[sub_resource type="Resource" id="Resource_pw2yf"]
+[sub_resource type="Resource" id="Resource_daju2"]
 script = ExtResource("3_i3806")
 speaker = &"waltraute"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_CONFESS_1"
 
-[sub_resource type="Resource" id="Resource_s2nih"]
+[sub_resource type="Resource" id="Resource_pw2yf"]
 script = ExtResource("3_i3806")
 speaker = &"helmwige"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_CONFESS_2"
 
-[sub_resource type="Resource" id="Resource_7u426"]
+[sub_resource type="Resource" id="Resource_s2nih"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_7_CONFESS_3"
 
-[sub_resource type="Resource" id="Resource_gmq5c"]
+[sub_resource type="Resource" id="Resource_7u426"]
 script = ExtResource("5_pdyuy")
 id = &"confess"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_pw2yf"), SubResource("Resource_s2nih"), SubResource("Resource_7u426")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_gbqck"), SubResource("Resource_daju2")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_daju2"), SubResource("Resource_pw2yf"), SubResource("Resource_s2nih")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_g70r3"), SubResource("Resource_gbqck")])
 
-[sub_resource type="Resource" id="Resource_yf07h"]
+[sub_resource type="Resource" id="Resource_gmq5c"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_HORSE_CHOICE_1"
 next = &"confess"
 
-[sub_resource type="Resource" id="Resource_4q627"]
+[sub_resource type="Resource" id="Resource_yf07h"]
 script = ExtResource("6_xnhm0")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_HORSE_CHOICE_2"
 next = &"alone"
 
-[sub_resource type="Resource" id="Resource_rq471"]
+[sub_resource type="Resource" id="Resource_4q627"]
 script = ExtResource("3_i3806")
 speaker = &"gerhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_HORSE_1"
 
-[sub_resource type="Resource" id="Resource_p1udp"]
+[sub_resource type="Resource" id="Resource_rq471"]
 script = ExtResource("3_i3806")
 speaker = &"waltraute"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_HORSE_2"
 
-[sub_resource type="Resource" id="Resource_7n8rq"]
+[sub_resource type="Resource" id="Resource_p1udp"]
 script = ExtResource("5_pdyuy")
 id = &"horse"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_rq471"), SubResource("Resource_p1udp")])
-choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_yf07h"), SubResource("Resource_4q627")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_4q627"), SubResource("Resource_rq471")])
+choices = Array[ExtResource("6_xnhm0")]([SubResource("Resource_gmq5c"), SubResource("Resource_yf07h")])
 
-[sub_resource type="Resource" id="Resource_8anqr"]
+[sub_resource type="Resource" id="Resource_7n8rq"]
 script = ExtResource("3_i3806")
 speaker = &"sieglinde"
 faction = &"walsungs"
 text = "CAMPAIGN_WK_7_NAMED_1"
 
-[sub_resource type="Resource" id="Resource_04jfd"]
+[sub_resource type="Resource" id="Resource_8anqr"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_NAMED_2"
 
-[sub_resource type="Resource" id="Resource_v8vs1"]
+[sub_resource type="Resource" id="Resource_04jfd"]
 script = ExtResource("5_pdyuy")
 id = &"named"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_8anqr"), SubResource("Resource_04jfd")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_7n8rq"), SubResource("Resource_8anqr")])
 ending = &"siegfried_named"
 
-[sub_resource type="Resource" id="Resource_wvr67"]
+[sub_resource type="Resource" id="Resource_v8vs1"]
 script = ExtResource("3_i3806")
 speaker = &"waltraute"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_STAND_1"
 
-[sub_resource type="Resource" id="Resource_2ji2g"]
+[sub_resource type="Resource" id="Resource_wvr67"]
 script = ExtResource("3_i3806")
 speaker = &"helmwige"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_STAND_2"
 
-[sub_resource type="Resource" id="Resource_h5dtx"]
+[sub_resource type="Resource" id="Resource_2ji2g"]
 script = ExtResource("5_pdyuy")
 id = &"stand"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_wvr67"), SubResource("Resource_2ji2g")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_v8vs1"), SubResource("Resource_wvr67")])
 ending = &"sisters_united"
 
-[sub_resource type="Resource" id="Resource_maw54"]
+[sub_resource type="Resource" id="Resource_h5dtx"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_7_ALONE_1"
 
-[sub_resource type="Resource" id="Resource_f1c6l"]
+[sub_resource type="Resource" id="Resource_maw54"]
 script = ExtResource("5_pdyuy")
 id = &"alone"
-lines = Array[ExtResource("3_i3806")]([SubResource("Resource_maw54")])
+lines = Array[ExtResource("3_i3806")]([SubResource("Resource_h5dtx")])
 ending = &"ride_alone"
 
-[sub_resource type="Resource" id="Resource_i3orc"]
+[sub_resource type="Resource" id="Resource_f1c6l"]
 script = ExtResource("2_kt3vm")
 id = &"wk_7"
 act = 3
 kind = 3
-nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_g70r3"), SubResource("Resource_gmq5c"), SubResource("Resource_7n8rq"), SubResource("Resource_v8vs1"), SubResource("Resource_h5dtx"), SubResource("Resource_f1c6l")])
-endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_jqogf"), SubResource("Resource_25uy5"), SubResource("Resource_4s4xe")])
+nodes = Array[ExtResource("5_pdyuy")]([SubResource("Resource_t4f1g"), SubResource("Resource_7u426"), SubResource("Resource_p1udp"), SubResource("Resource_04jfd"), SubResource("Resource_2ji2g"), SubResource("Resource_maw54")])
+endings = Array[ExtResource("4_jg47r")]([SubResource("Resource_gnvre"), SubResource("Resource_jqogf"), SubResource("Resource_25uy5")])
 
-[sub_resource type="Resource" id="Resource_73q85"]
+[sub_resource type="Resource" id="Resource_i3orc"]
 script = ExtResource("3_i3806")
 speaker = &"wotan"
 faction = &"gods"
 text = "CAMPAIGN_WK_8_BEFORE_1"
 
-[sub_resource type="Resource" id="Resource_jq4hv"]
+[sub_resource type="Resource" id="Resource_73q85"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_8_BEFORE_2"
 
-[sub_resource type="Resource" id="Resource_buio4"]
-script = ExtResource("11_c81uf")
-objective = 1
-turns = 6
+[sub_resource type="Resource" id="Resource_jq4hv"]
+script = ExtResource("13_xdy81")
+energy = Array[int]([1, 0])
 
-[sub_resource type="Resource" id="Resource_pk6uf"]
+[sub_resource type="Resource" id="Resource_buio4"]
 script = ExtResource("2_kt3vm")
 id = &"wk_8"
 act = 3
 player_deck = ExtResource("15_wiqmk")
 opponent_deck = ExtResource("14_ab2oo")
-rules = SubResource("Resource_buio4")
+rules = SubResource("Resource_jq4hv")
 ai_personality = 1
 rhinegold = 50
-before = Array[ExtResource("3_i3806")]([SubResource("Resource_73q85"), SubResource("Resource_jq4hv")])
+before = Array[ExtResource("3_i3806")]([SubResource("Resource_i3orc"), SubResource("Resource_73q85")])
 
-[sub_resource type="Resource" id="Resource_w1f2d"]
+[sub_resource type="Resource" id="Resource_pk6uf"]
 script = ExtResource("3_i3806")
 speaker = &"wotan"
 faction = &"gods"
 text = "CAMPAIGN_WK_9_BEFORE_1"
 
-[sub_resource type="Resource" id="Resource_14hy5"]
+[sub_resource type="Resource" id="Resource_w1f2d"]
 script = ExtResource("3_i3806")
 speaker = &"brunnhilde"
 faction = &"valkyries"
 text = "CAMPAIGN_WK_9_BEFORE_2"
 
-[sub_resource type="Resource" id="Resource_rsuss"]
-script = ExtResource("11_c81uf")
+[sub_resource type="Resource" id="Resource_14hy5"]
+script = ExtResource("13_xdy81")
 life = Array[int]([0, 30])
 
-[sub_resource type="Resource" id="Resource_tnl0q"]
+[sub_resource type="Resource" id="Resource_rsuss"]
 script = ExtResource("2_kt3vm")
 id = &"wk_9"
 act = 3
@@ -993,12 +985,12 @@ scene = 3
 kind = 2
 player_deck = ExtResource("15_wiqmk")
 opponent_deck = ExtResource("14_ab2oo")
-rules = SubResource("Resource_rsuss")
+rules = SubResource("Resource_14hy5")
 rhinegold = 80
-before = Array[ExtResource("3_i3806")]([SubResource("Resource_w1f2d"), SubResource("Resource_14hy5")])
+before = Array[ExtResource("3_i3806")]([SubResource("Resource_pk6uf"), SubResource("Resource_w1f2d")])
 
 [resource]
 script = ExtResource("1_e8ll3")
 id = &"walkure"
 order = 1
-stages = Array[ExtResource("2_kt3vm")]([SubResource("Resource_mfew6"), SubResource("Resource_iv221"), SubResource("Resource_kl1ld"), SubResource("Resource_p726j"), SubResource("Resource_2e6c7"), SubResource("Resource_gnvre"), SubResource("Resource_i3orc"), SubResource("Resource_pk6uf"), SubResource("Resource_tnl0q")])
+stages = Array[ExtResource("2_kt3vm")]([SubResource("Resource_mfew6"), SubResource("Resource_xeagg"), SubResource("Resource_stjld"), SubResource("Resource_th3rm"), SubResource("Resource_2x57v"), SubResource("Resource_1m02y"), SubResource("Resource_f1c6l"), SubResource("Resource_buio4"), SubResource("Resource_rsuss")])

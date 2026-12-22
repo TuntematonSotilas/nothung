@@ -85,7 +85,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | gd_4 | ring | opponent | |
 | gd_4 | life | opponent | 25 |
 | gd_4 | ai | opponent | defensive |
-| gd_6 | survive | player | 6 |
+| gd_6 | energy | player | 1 |
 | gd_6 | ai | opponent | aggressive |
 | gd_8 | ring | player | |
 | gd_8 | life | opponent | 28 |

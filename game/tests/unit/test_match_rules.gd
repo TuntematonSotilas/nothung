@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 
-## A campaign duel's special rules (MatchRules): the start, and the objectives besides winning.
+## A campaign duel's special rules (MatchRules): the start; a duel is still won only by bringing the enemy Leader to 0 Life.
 
 
 func test_the_rules_set_life_energy_cards_in_play_and_the_ring_at_the_start() -> void:
@@ -42,40 +42,6 @@ func test_a_hand_rule_deals_that_card_in_the_opening_hand() -> void:
 		for card: CardInstance in engine.get_state().player(0).hand.cards:
 			found = found or card.data.id == dealt.id
 		assert_bool(found).override_failure_message("Not dealt with seed %d" % seed).is_true()
-
-
-func test_surviving_the_turns_wins() -> void:
-	var rules := MatchRules.new()
-	rules.objective = MatchRules.Objective.SURVIVE
-	rules.turns = 3
-	var engine := Match.new(_deck(&"gods"), _deck(&"nibelungs"), 11, rules)
-	var state: GameState = engine.get_state()
-	_start(engine)
-	while state.phase != GameState.Phase.GAME_OVER and state.player(0).turns_taken <= 3:
-		assert_bool(engine.apply(EndTurnAction.new(state.active_player))).is_true()
-	assert_int(state.phase).is_equal(GameState.Phase.GAME_OVER)
-	assert_int(state.winner).is_equal(0)
-	assert_int(state.player(0).turns_taken).is_equal(3)
-
-
-func test_destroying_the_target_wins() -> void:
-	var rules := MatchRules.new()
-	var target: CardData = _card(&"target", 0, 1)
-	rules.cards_1.append(target)
-	rules.objective = MatchRules.Objective.DESTROY
-	rules.target = target
-	var engine := Match.new(_deck(&"gods"), _deck(&"nibelungs"), 3, rules)
-	var state: GameState = engine.get_state()
-	_start(engine)
-	if state.active_player == 1:
-		assert_bool(engine.apply(EndTurnAction.new(1))).is_true()
-	# A charging unit of player 0 attacks the target.
-	var attacker: CardInstance = state.player(0).hand.cards[0]
-	assert_bool(engine.apply(PlayCardAction.new(0, attacker.uid))).is_true()
-	var victim: CardInstance = state.player(1).board.cards[0]
-	assert_bool(engine.apply(AttackAction.new(0, attacker.uid, victim.uid))).is_true()
-	assert_int(state.phase).is_equal(GameState.Phase.GAME_OVER)
-	assert_int(state.winner).is_equal(0)
 
 
 func test_a_quick_match_has_no_rules() -> void:

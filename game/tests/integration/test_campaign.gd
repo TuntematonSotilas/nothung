@@ -89,10 +89,10 @@ func test_chapter_one_follows_the_three_acts_of_die_walkure() -> void:
 	assert_str(String(chapter.stages[8].opponent_deck.leader.id)).is_equal("wotan")
 	assert_str(String(chapter.stages[0].hero().speaker)).is_equal("siegmund")
 	assert_str(String(chapter.stages[6].hero().speaker)).is_equal("brunnhilde")
-	# Special rules: survive the night against Hunding and a kinsman; Wotan with 30 Life.
-	var challenge: MatchRules = chapter.stages[1].rules
-	assert_int(challenge.objective).is_equal(MatchRules.Objective.SURVIVE)
-	assert_str(String(challenge.cards_1[0].id)).is_equal("hundings_kinsmen")
+	# Special rules: a plain duel against Hunding (won at 0 Life, like every duel); Brünnhilde rides
+	# against Wotan's gods with 1 more Energy; Wotan with 30 Life.
+	assert_object(chapter.stages[1].rules).is_null()
+	assert_array(chapter.stages[7].rules.energy).is_equal([1, 0])
 	assert_int(chapter.stages[8].rules.life[1]).is_equal(30)
 	# It opens once the prologue is finished.
 	assert_bool(CampaignProgress.is_open(chapter.stages[0])).is_false()
@@ -124,6 +124,7 @@ func test_chapter_two_follows_the_three_acts_of_siegfried() -> void:
 	assert_str(String(chapter.stages[0].hero().speaker)).is_equal("wanderer")
 	assert_str(String(chapter.stages[2].hero().speaker)).is_equal("siegfried")
 	assert_int(chapter.stages[3].rules.ring_holder).is_equal(1)
+	assert_array(chapter.stages[5].rules.energy).is_equal([1, 0])
 	assert_str(String(chapter.stages[1].rules.cards_0[0].id)).is_equal("nothung_broken")
 	assert_str(String(chapter.stages[1].opponent_deck.leader.id)).is_equal("mime")
 
@@ -640,10 +641,10 @@ func test_a_saved_campaign_duel_resumes_as_a_campaign_duel() -> void:
 
 
 func test_campaign_duels_play_their_special_rules() -> void:
-	# On the Heights: survive 6 turns against an aggressive Fasolt; the boss: Alberich holds the Ring.
+	# On the Heights: a plain duel against an aggressive Fasolt, won like any other (no objective: a
+	# duel is won only at 0 Life). The boss: Alberich holds the Ring.
 	var heights: CampaignStageData = CardDatabase.get_stage(&"rg_4")
-	assert_int(heights.rules.objective).is_equal(MatchRules.Objective.SURVIVE)
-	assert_int(heights.rules.turns).is_equal(6)
+	assert_object(heights.rules).is_null()
 	assert_int(CampaignProgress.setup_for(heights).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
 	var boss: CampaignStageData = CardDatabase.get_stage(&"rg_6")
 	assert_int(boss.rules.ring_holder).is_equal(1)
@@ -654,32 +655,23 @@ func test_campaign_duels_play_their_special_rules() -> void:
 	var tutorial: CampaignStageData = CardDatabase.get_stage(&"rg_2")
 	assert_array(tutorial.rules.hand_0.map(func(card: CardData) -> StringName: return card.id)).is_equal([&"hoard_bearers"])
 	assert_array(CampaignProgress.rule_texts(tutorial)).is_empty()
-	# The panel lists them, the objective first.
-	for done: StringName in [&"rg_1", &"rg_2", &"rg_3"]:
+	# The panel lists them, the player's side first.
+	for done: StringName in [&"rg_1", &"rg_2", &"rg_3", &"rg_4", &"rg_5"]:
 		CampaignProgress.complete(CardDatabase.get_stage(done))
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
-	map.call("show_stage", heights)
+	map.call("show_stage", boss)
 	var rules: Label = map.find_child("StageRules", true, false) as Label
-	assert_str(rules.text.get_slice("\n", 0)).is_equal(tr("UI_OBJECTIVE_SURVIVE").format({"turns": 6}))
+	assert_str(rules.text).is_equal("\n".join(CampaignProgress.rule_texts(boss)))
+	assert_str(rules.text.get_slice("\n", 0)).is_equal(tr("UI_RULE_ENERGY").format({"leader": tr("LEADER_WOTAN_NAME"), "energy": 1}))
 	map.queue_free()
-	# The duel plays them and shows the objective with its progress; a resume replays them.
-	DuelSetup.next = CampaignProgress.setup_for(heights)
+	# The duel plays them; a resume replays them.
+	DuelSetup.next = CampaignProgress.setup_for(boss)
 	var duel: Control = await _open("res://scenes/screens/duel.tscn")
 	var state: GameState = (duel.get("_match") as Match).get_state()
-	assert_object(state.rules).is_same(heights.rules)
-	assert_int((duel.get("_ai_profile") as AIProfile).personality).is_equal(AIProfile.Personality.AGGRESSIVE)
-	var objective: Label = duel.find_child("ObjectiveLabel", true, false) as Label
-	assert_bool(objective.visible).is_true()
-	assert_str(objective.text).starts_with(tr("UI_OBJECTIVE_SURVIVE").format({"turns": 6}))
+	assert_object(state.rules).is_same(boss.rules)
+	assert_int(state.ring_holder).is_equal(1)
 	var record: MatchRecord = MatchRecord.from_dict(SaveManager.load_match())
-	assert_object(record.replay(CardDatabase).get_state().rules).is_same(heights.rules)
-	# Won by surviving, Fasolt still standing: the results say why.
-	state.phase = GameState.Phase.GAME_OVER
-	state.winner = 0
-	duel.call("_show_results")
-	var reason: Label = duel.find_child("WinReason", true, false) as Label
-	assert_object(reason).is_not_null()
-	assert_str(reason.text).is_equal(tr("UI_WIN_SURVIVED").format({"turns": 6}))
+	assert_object(record.replay(CardDatabase).get_state().rules).is_same(boss.rules)
 	duel.queue_free()
 	await get_tree().process_frame
 

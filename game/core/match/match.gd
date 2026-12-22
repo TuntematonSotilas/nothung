@@ -618,12 +618,6 @@ func _end_turn(player_id: int) -> void:
 	if _state.phase == GameState.Phase.GAME_OVER:
 		return
 	_emit(&"turn_ended", player_id)
-	# Survive: player 0 wins once they end their last turn.
-	var rules: MatchRules = _state.rules
-	if rules != null and rules.objective == MatchRules.Objective.SURVIVE and player_id == 0 \
-			and _state.player(0).turns_taken >= rules.turns:
-		_finish_match(0)
-		return
 	_state.active_player = 1 - player_id
 	_begin_turn(_state.active_player)
 
@@ -912,10 +906,6 @@ func _check_deaths() -> void:
 			_state.player(player_id).graveyard.add(unit)
 			_emit(&"unit_destroyed", player_id, unit.uid)
 			_queue_card_trigger(&"on_death", unit, player_id, null)
-			# Destroy: player 0 wins when the enemy unit to destroy dies.
-			var rules: MatchRules = _state.rules
-			if rules != null and rules.is_target(unit):
-				_finish_match(0)
 
 
 func _resurrect(player_id: int, requested_card: CardData) -> void:

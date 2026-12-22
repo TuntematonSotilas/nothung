@@ -563,7 +563,7 @@ func _parse_stage(row: Dictionary, path: String) -> CampaignStageData:
 
 
 ## The "Special rules" table: life / energy (a side's start), card (in play at the start, repeatable),
-## hand (a card of the side's deck always in its opening hand), ring (held at the start), survive / destroy (the player's objective), ai (the opponent's
+## hand (a card of the side's deck always in its opening hand), ring (held at the start), ai (the opponent's
 ## personality). Duels only.
 func _load_rules(path: String, stages: Dictionary) -> void:
 	for row: Dictionary in _read_table(path, RULE_HEADER, "Special rules", true):
@@ -604,28 +604,8 @@ func _load_rules(path: String, stages: Dictionary) -> void:
 				rules.hand_of(side).append(dealt)
 			"ring":
 				rules.ring_holder = side
-			"survive":
-				if side != 0:
-					_error(path, line, "survive is the player's objective.")
-					continue
-				rules.objective = MatchRules.Objective.SURVIVE
-				rules.turns = _required_int(row, "value", 2, 20, path, line)
-			"destroy":
-				var target: CardData = _cards.get(value, null)
-				if side != 0 or target == null or not target.is_unit() or not _opponent_has(stage, target):
-					_error(path, line, "destroy: the player's objective, a unit of the opponent's deck or cards in play: %s" % value)
-					continue
-				rules.objective = MatchRules.Objective.DESTROY
-				rules.target = target
 			_:
-				_error(path, line, "Unknown rule %s (life, energy, card, hand, ring, survive, destroy, ai)." % rule)
-
-
-func _opponent_has(stage: CampaignStageData, card: CardData) -> bool:
-	for data: CardData in stage.opponent_deck.cards:
-		if data.id == card.id:
-			return true
-	return stage.rules != null and stage.rules.cards_1.has(card)
+				_error(path, line, "Unknown rule %s (life, energy, card, hand, ring, ai)." % rule)
 
 
 func _stage_exists(stage_id: String) -> bool:
