@@ -421,6 +421,31 @@ func test_an_interlude_panel_lists_the_endings_found_and_missing() -> void:
 	await get_tree().process_frame
 
 
+func test_a_speaker_who_goes_on_is_not_animated_again() -> void:
+	Settings.animation_speed = 1.0
+	var lines: Array[DialogueLineData] = []
+	for speaker: StringName in [&"alberich", &"woglinde", &"woglinde"]:
+		var line := DialogueLineData.new()
+		line.speaker = speaker
+		line.text = "CAMPAIGN_RG_2_BEFORE_1"
+		lines.append(line)
+	var host := Control.new()
+	add_child(host)
+	var dialogue: DialogueBox = DialogueBox.play(host, lines)
+	dialogue.next_line()
+	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
+	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
+	assert_float(right_frame.modulate.a).is_equal(1.0)
+	# Woglinde again: she stays as she is, no fade and no rise.
+	dialogue.next_line()
+	assert_int(dialogue.line_index()).is_equal(2)
+	assert_float(right_frame.modulate.a).is_equal(1.0)
+	assert_float(right_frame.offset_bottom).is_equal(float(DialogueBox.PORTRAIT_BOTTOM))
+	host.queue_free()
+	Settings.animation_speed = 0.0
+	await get_tree().process_frame
+
+
 func test_a_duel_is_introduced_full_screen() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
@@ -436,15 +461,19 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	# as her name. "Tap to continue" stays centred on the screen.
 	var left: TextureRect = dialogue.find_child("LeftPortrait", true, false).get_child(0) as TextureRect
 	assert_str(left.texture.resource_path).is_equal("res://assets/art/portraits/alberich.png")
-	# Woglinde arrives with a fade while Alberich fades out (instant at animation speed 0).
+	# Woglinde arrives with a fade, rising a little into place, while Alberich fades out (instant at
+	# animation speed 0).
 	Settings.animation_speed = 1.0
 	dialogue.next_line()
 	assert_str(dialogue.speaker_side()).is_equal("right")
 	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
 	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
 	assert_float(right_frame.modulate.a).is_less(1.0)
+	assert_float(right_frame.offset_bottom).is_greater(float(DialogueBox.PORTRAIT_BOTTOM))
 	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
 	assert_float(right_frame.modulate.a).is_equal(1.0)
+	assert_float(right_frame.offset_bottom).is_equal(float(DialogueBox.PORTRAIT_BOTTOM))
+	assert_float(right_frame.offset_top).is_equal(float(DialogueBox.PORTRAIT_BOTTOM - DialogueBox.PORTRAIT_HEIGHT))
 	assert_float(left_frame.modulate.a).is_equal(0.0)
 	Settings.animation_speed = 0.0
 	var right: TextureRect = dialogue.find_child("RightPortrait", true, false).get_child(0) as TextureRect

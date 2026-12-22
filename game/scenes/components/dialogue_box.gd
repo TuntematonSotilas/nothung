@@ -26,7 +26,11 @@ const PLACEHOLDER_PORTRAIT: String = "res://assets/art/placeholders/portrait_sil
 ## Contrast of a speaker's colour (name, silhouette) against the black band.
 const SPEAKER_COLOR_CONTRAST: float = 7.0
 ## A speaker arriving fades in, the one leaving fades out (seconds, at animation speed 1; instant at 0).
-const PORTRAIT_FADE: float = 0.3
+const PORTRAIT_FADE: float = 0.6
+## How far below their place an arriving speaker starts, rising into it while fading in.
+const PORTRAIT_RISE: int = 40
+## A portrait's bottom edge, from the screen's bottom: at the band's middle.
+const PORTRAIT_BOTTOM: int = -(BAND_HEIGHT - PORTRAIT_HEIGHT / 2)
 
 var _lines: Array[DialogueLineData] = []
 var _index: int = -1
@@ -195,8 +199,7 @@ static func _make_portrait(node_name: String, on_right: bool) -> PanelContainer:
 	frame.anchor_right = frame.anchor_left
 	frame.anchor_top = 1.0
 	frame.anchor_bottom = 1.0
-	frame.offset_bottom = -(BAND_HEIGHT - PORTRAIT_HEIGHT / 2)
-	frame.offset_top = frame.offset_bottom - PORTRAIT_HEIGHT
+	_place_portrait(0.0, frame)
 	var icon := TextureRect.new()
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -347,7 +350,7 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 	if speaker != _speaker:
 		# Someone arrives: from transparent, even on the side of the one who just spoke.
 		shown.modulate.a = 0.0
-		_fade(shown, 1.0)
+		_fade(shown, 1.0, true)
 		_fade(_right if on_left else _left, 0.0)
 	_speaker = speaker
 	_on_left = on_left
@@ -358,19 +361,31 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 	_name.add_theme_color_override("font_color", speaker_color(faction))
 
 
-## Fades a portrait to `alpha`, replacing the fade it was in.
-func _fade(portrait: PanelContainer, alpha: float) -> void:
-	var running: Tween = portrait.get_meta(&"fade", null) as Tween
+## Fades a portrait to `alpha`, replacing the fade it was in; `rise`: it also comes up from
+## PORTRAIT_RISE below its place, slowing down as it arrives.
+func _fade(portrait: PanelContainer, alpha: float, rise: bool = false) -> void:
+	var running: Tween = portrait.get_meta(&"fade") as Tween if portrait.has_meta(&"fade") else null
 	if running != null and running.is_valid():
 		running.kill()
 	if Settings.animation_speed <= 0.0:
 		portrait.modulate.a = alpha
+		_place_portrait(0.0, portrait)
 		return
-	if is_equal_approx(portrait.modulate.a, alpha):
+	if is_equal_approx(portrait.modulate.a, alpha) and not rise:
 		return
-	var tween: Tween = create_tween()
-	tween.tween_property(portrait, "modulate:a", alpha, PORTRAIT_FADE / Settings.animation_speed)
+	var duration: float = PORTRAIT_FADE / Settings.animation_speed
+	var tween: Tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_property(portrait, "modulate:a", alpha, duration)
+	if rise:
+		_place_portrait(PORTRAIT_RISE, portrait)
+		tween.tween_method(_place_portrait.bind(portrait), float(PORTRAIT_RISE), 0.0, duration)
 	portrait.set_meta(&"fade", tween)
+
+
+## Puts a portrait `below` pixels under its place (0: in place). `portrait` last for tween_method().
+static func _place_portrait(below: float, portrait: Control) -> void:
+	portrait.offset_bottom = PORTRAIT_BOTTOM + below
+	portrait.offset_top = portrait.offset_bottom - PORTRAIT_HEIGHT
 
 
 ## A faction's colour, lightened until it reads on the black band (the speaker's name, the silhouette).
