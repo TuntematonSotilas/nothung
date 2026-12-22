@@ -48,9 +48,6 @@ var _left: PanelContainer
 var _right: PanelContainer
 ## The one speaking now, and on which side; a new speaker fades in.
 var _speaker: StringName = &""
-## The last speaker shown on each side (true = left): coming back after the other side spoke, they
-## reappear at once, without arriving again.
-var _side_speakers: Dictionary = {true: &"", false: &""}
 var _on_left: bool = true
 ## The text column, beside the speaker.
 var _column: MarginContainer
@@ -351,18 +348,11 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 	var shown: PanelContainer = _left if on_left else _right
 	var width: int = _style_portrait(shown, speaker, faction)
 	if speaker != _speaker:
-		if _side_speakers[on_left] == speaker:
-			# Back after the other side spoke: there at once.
-			_stop_fade(shown)
-			shown.modulate.a = 1.0
-			_place_portrait(0.0, shown)
-		else:
-			# Someone arrives: from transparent, even on the side of the one who just spoke.
-			shown.modulate.a = 0.0
-			_fade(shown, 1.0, true)
+		# Someone (else) speaks: they arrive from transparent, even back after another speaker.
+		shown.modulate.a = 0.0
+		_fade(shown, 1.0, true)
 		_fade(_right if on_left else _left, 0.0)
 	_speaker = speaker
-	_side_speakers[on_left] = speaker
 	_on_left = on_left
 	# The text column takes the band beside the speaker.
 	_column.add_theme_constant_override("margin_left", width + TEXT_GAP if on_left else MenuUI.SCREEN_MARGIN)
