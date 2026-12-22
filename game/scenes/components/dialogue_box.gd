@@ -48,6 +48,9 @@ var _left: PanelContainer
 var _right: PanelContainer
 ## The one speaking now, and on which side; a new speaker fades in.
 var _speaker: StringName = &""
+## Whether the hero has already appeared: back after someone else, they reappear at once (the others
+## arrive again each time they take the floor).
+var _hero_shown: bool = false
 var _on_left: bool = true
 ## The text column, beside the speaker.
 var _column: MarginContainer
@@ -348,9 +351,16 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 	var shown: PanelContainer = _left if on_left else _right
 	var width: int = _style_portrait(shown, speaker, faction)
 	if speaker != _speaker:
-		# Someone (else) speaks: they arrive from transparent, even back after another speaker.
-		shown.modulate.a = 0.0
-		_fade(shown, 1.0, true)
+		if on_left and _hero_shown:
+			# The hero, back after someone else: there at once.
+			_stop_fade(shown)
+			shown.modulate.a = 1.0
+			_place_portrait(0.0, shown)
+		else:
+			# Someone else speaks: they arrive from transparent, even back after another speaker.
+			shown.modulate.a = 0.0
+			_fade(shown, 1.0, true)
+		_hero_shown = _hero_shown or on_left
 		_fade(_right if on_left else _left, 0.0)
 	_speaker = speaker
 	_on_left = on_left

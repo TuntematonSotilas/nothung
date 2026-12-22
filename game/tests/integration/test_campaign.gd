@@ -422,31 +422,36 @@ func test_an_interlude_panel_lists_the_endings_found_and_missing() -> void:
 	await get_tree().process_frame
 
 
-func test_a_speaker_who_goes_on_stays_and_one_who_comes_back_arrives_again() -> void:
+func test_a_speaker_going_on_stays_the_hero_comes_back_at_once_the_others_arrive_again() -> void:
 	Settings.animation_speed = 1.0
 	var lines: Array[DialogueLineData] = []
-	for speaker: StringName in [&"alberich", &"woglinde", &"woglinde", &"alberich"]:
+	for speaker: StringName in [&"alberich", &"woglinde", &"woglinde", &"alberich", &"woglinde"]:
 		var line := DialogueLineData.new()
 		line.speaker = speaker
 		line.text = "CAMPAIGN_RG_2_BEFORE_1"
 		lines.append(line)
 	var host := Control.new()
 	add_child(host)
+	# Alberich, the first speaker, is the hero: he arrives once.
 	var dialogue: DialogueBox = DialogueBox.play(host, lines)
+	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
+	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
 	dialogue.next_line()
 	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
-	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
 	assert_float(right_frame.modulate.a).is_equal(1.0)
 	# Woglinde again: she stays as she is, no fade and no rise.
 	dialogue.next_line()
 	assert_int(dialogue.line_index()).is_equal(2)
 	assert_float(right_frame.modulate.a).is_equal(1.0)
 	assert_float(right_frame.offset_bottom).is_equal(float(DialogueBox.PORTRAIT_BOTTOM))
-	# Alberich again, after Woglinde: he arrives again, fading in and rising.
+	# Alberich, the hero, back after Woglinde: there at once, in place.
 	dialogue.next_line()
-	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
-	assert_float(left_frame.modulate.a).is_less(1.0)
-	assert_float(left_frame.offset_bottom).is_greater(float(DialogueBox.PORTRAIT_BOTTOM))
+	assert_float(left_frame.modulate.a).is_equal(1.0)
+	assert_float(left_frame.offset_bottom).is_equal(float(DialogueBox.PORTRAIT_BOTTOM))
+	# Woglinde back after him: she arrives again, fading in and rising.
+	dialogue.next_line()
+	assert_float(right_frame.modulate.a).is_less(1.0)
+	assert_float(right_frame.offset_bottom).is_greater(float(DialogueBox.PORTRAIT_BOTTOM))
 	host.queue_free()
 	Settings.animation_speed = 0.0
 	await get_tree().process_frame
