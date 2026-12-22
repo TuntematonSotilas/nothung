@@ -170,6 +170,7 @@ Home backgrounds and themes are **bought in Nibelheim** (Cosmetics tab), like Le
 | *Nibelheim* | Home background | 15 | 300 |
 | *Silver* | Theme | 20 | 400 |
 | *Valhalla in Flames* | Home background | 25 | 500 |
+| *Ruby* | Theme | 30 | 600 |
 
 - **Home background**: behind the main menu; chosen in **Settings** (Default or one owned).
 - **Theme**: replaces the gold accent of the whole UI (buttons, selection, focus, the splash emblem) and colours the frames of the play areas in a match; chosen in **Settings** (Gold, the default, or one owned). Applied as soon as it is chosen and at every launch.
@@ -177,7 +178,7 @@ Home backgrounds and themes are **bought in Nibelheim** (Cosmetics tab), like Le
 
 > **Decision (2026-11-26):** 3 home backgrounds and 3 boards, alternating every 5 levels, bought with Rhinegold in a Nibelheim tab once the level is reached; the board shows only behind the player's units. Prices are draft values.
 
-> **Decision (2026-12-21):** The deck boards are dropped (the duel always shows the faction's default board) and replaced by 2 **themes**, Bronze (level 10, 200) and Silver (level 20, 400), that recolour the UI accent and the duel frames.
+> **Decision (2026-12-21):** The deck boards are dropped (the duel always shows the faction's default board) and replaced by 2 **themes**, Bronze (level 10, 200) and Silver (level 20, 400), that recolour the UI accent and the duel frames. *(2026-12-22: a third theme, Ruby, at level 30 for 600.)*
 
 Later ideas: card backs, Leader portraits, more themes.
 

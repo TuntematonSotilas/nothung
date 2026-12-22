@@ -22,6 +22,7 @@ const THEMES: Dictionary = {
 	"": [GOLD, GOLD_HOVER, GOLD_PRESSED],
 	"theme_bronze": [Color(0.769, 0.537, 0.353), Color(0.824, 0.608, 0.431), Color(0.659, 0.455, 0.29)], # #C4895A
 	"theme_silver": [Color(0.725, 0.753, 0.784), Color(0.8, 0.824, 0.851), Color(0.616, 0.647, 0.682)], # #B9C0C8
+	"theme_ruby": [Color(0.878, 0.412, 0.498), Color(0.91, 0.541, 0.612), Color(0.784, 0.353, 0.431)], # #E0697F
 }
 
 # The theme's accent (gold until apply_theme()).

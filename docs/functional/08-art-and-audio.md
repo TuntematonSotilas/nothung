@@ -63,7 +63,7 @@ Badge colours are brighter than frames so they stand out. Legendary gold is brig
 
 ### UI palette
 
-> **Decision (2026-10-16):** Dark UI built on the splash colours: near-black background, warm off-white text, **gold of Nothung** as the single accent (the Bronze and Silver themes, bought in Nibelheim, swap it: [cosmetics](06-progression.md#cosmetics)). Implemented in `game/ui/theme/` ([06-ui-implementation](../technical/06-ui-implementation.md#theme)).
+> **Decision (2026-10-16):** Dark UI built on the splash colours: near-black background, warm off-white text, **gold of Nothung** as the single accent (the Bronze, Silver and Ruby themes, bought in Nibelheim, swap it: [cosmetics](06-progression.md#cosmetics)). Implemented in `game/ui/theme/` ([06-ui-implementation](../technical/06-ui-implementation.md#theme)).
 
 | Token | Hex | Use | Contrast on `bg` / `surface_raised` |
 |-------|-----|-----|-------------------------------------|

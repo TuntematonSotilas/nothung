@@ -17,6 +17,7 @@ const LIST: Array[Dictionary] = [
 	{"id": "home_nibelheim", "kind": HOME, "level": 15, "price": 300},
 	{"id": "theme_silver", "kind": THEME, "level": 20, "price": 400},
 	{"id": "home_valhalla_burning", "kind": HOME, "level": 25, "price": 500},
+	{"id": "theme_ruby", "kind": THEME, "level": 30, "price": 600},
 ]
 
 
