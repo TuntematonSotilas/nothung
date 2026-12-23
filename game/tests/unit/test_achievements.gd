@@ -168,7 +168,7 @@ func test_unlock_achievements_track_powers_and_backgrounds_in_the_profile() -> v
 	SaveManager.profile["cosmetics"] = ["home_rhine_depths"]
 	change = Achievements.refresh_reached()
 	assert_array(change["reached"]).contains_exactly(["background_unlock_1"])
-	SaveManager.profile["cosmetics"].append("theme_bronze")
+	SaveManager.profile["cosmetics"].append("theme_silver")
 	change = Achievements.refresh_reached()
 	assert_array(change["reached"]).contains_exactly(["background_unlock_2"])
 	for cosmetic: Dictionary in Cosmetics.LIST:

@@ -19,7 +19,7 @@ func after_test() -> void:
 	Palette.apply_theme("")
 
 
-func test_three_home_backgrounds_and_two_themes_each_with_its_name() -> void:
+func test_three_home_backgrounds_and_three_themes_each_with_its_name() -> void:
 	var previous_locale: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("en")
 	var kinds: Dictionary = {Cosmetics.HOME: 0, Cosmetics.THEME: 0}
@@ -36,12 +36,12 @@ func test_three_home_backgrounds_and_two_themes_each_with_its_name() -> void:
 		assert_str(tr(Cosmetics.name_key(cosmetic["id"]))).is_not_equal(Cosmetics.name_key(cosmetic["id"]))
 	assert_dict(kinds).is_equal({Cosmetics.HOME: 3, Cosmetics.THEME: 3})
 	assert_array(levels).contains_exactly([5, 10, 15, 20, 25, 30])
-	assert_str(tr(Cosmetics.name_key("theme_bronze"))).is_equal("Bronze")
 	assert_str(tr(Cosmetics.name_key("theme_silver"))).is_equal("Silver")
+	assert_str(tr(Cosmetics.name_key("theme_emerald"))).is_equal("Emerald")
 	assert_str(tr(Cosmetics.name_key("theme_ruby"))).is_equal("Ruby")
 	assert_int(int(Cosmetics.find("theme_ruby")["level"])).is_equal(30)
-	assert_int(int(Cosmetics.find("theme_bronze")["level"])).is_equal(10)
-	assert_int(int(Cosmetics.find("theme_silver")["level"])).is_equal(20)
+	assert_int(int(Cosmetics.find("theme_silver")["level"])).is_equal(10)
+	assert_int(int(Cosmetics.find("theme_emerald")["level"])).is_equal(20)
 	assert_object(Cosmetics.texture("")).is_null()
 	assert_bool(Cosmetics.theme_color("").is_equal_approx(Palette.GOLD)).is_true()
 	TranslationServer.set_locale(previous_locale)
@@ -74,20 +74,20 @@ func test_buying_needs_the_level_then_the_rhinegold_and_happens_once() -> void:
 	assert_array(Cosmetics.owned(Cosmetics.THEME)).is_empty()
 	SaveManager.profile["xp"] = 10000
 	SaveManager.profile["rhinegold"] = 399
-	assert_dict(Cosmetics.missing("theme_silver")).is_equal({"level": 0, "rhinegold": 1})
-	assert_bool(Cosmetics.buy("theme_silver")).is_false()
+	assert_dict(Cosmetics.missing("theme_emerald")).is_equal({"level": 0, "rhinegold": 1})
+	assert_bool(Cosmetics.buy("theme_emerald")).is_false()
 
 
 func test_only_an_owned_cosmetic_of_the_right_kind_can_be_used() -> void:
 	assert_bool(Cosmetics.set_home_background("home_nibelheim")).is_false()
-	SaveManager.profile["cosmetics"] = ["home_nibelheim", "theme_bronze"]
-	assert_bool(Cosmetics.set_home_background("theme_bronze")).is_false()
+	SaveManager.profile["cosmetics"] = ["home_nibelheim", "theme_silver"]
+	assert_bool(Cosmetics.set_home_background("theme_silver")).is_false()
 	assert_bool(Cosmetics.set_home_background("home_nibelheim")).is_true()
 	assert_str(Cosmetics.home_background()).is_equal("home_nibelheim")
 	assert_bool(Cosmetics.set_theme("home_nibelheim")).is_false()
-	assert_bool(Cosmetics.set_theme("theme_silver")).is_false()
-	assert_bool(Cosmetics.set_theme("theme_bronze")).is_true()
-	assert_str(Cosmetics.theme()).is_equal("theme_bronze")
+	assert_bool(Cosmetics.set_theme("theme_emerald")).is_false()
+	assert_bool(Cosmetics.set_theme("theme_silver")).is_true()
+	assert_str(Cosmetics.theme()).is_equal("theme_silver")
 	# A cosmetic no longer owned falls back to the default.
 	SaveManager.profile["cosmetics"] = []
 	assert_str(Cosmetics.home_background()).is_empty()
@@ -100,15 +100,15 @@ func test_a_theme_recolours_the_accent_the_project_theme_and_the_duel_frames() -
 	assert_bool(Palette.ACCENT.is_equal_approx(Palette.GOLD)).is_true()
 	assert_bool(primary.bg_color.is_equal_approx(Palette.GOLD)).is_true()
 	assert_bool(Palette.DUEL_FRAME.is_equal_approx(Palette.BORDER)).is_true()
-	Palette.apply_theme("theme_silver")
-	var silver: Color = Cosmetics.theme_color("theme_silver")
-	assert_bool(Palette.ACCENT.is_equal_approx(silver)).is_true()
-	assert_bool(primary.bg_color.is_equal_approx(silver)).is_true()
-	assert_bool(ThemeDB.get_project_theme().get_color("font_color", "LabelAccent").is_equal_approx(silver)).is_true()
+	Palette.apply_theme("theme_emerald")
+	var emerald: Color = Cosmetics.theme_color("theme_emerald")
+	assert_bool(Palette.ACCENT.is_equal_approx(emerald)).is_true()
+	assert_bool(primary.bg_color.is_equal_approx(emerald)).is_true()
+	assert_bool(ThemeDB.get_project_theme().get_color("font_color", "LabelAccent").is_equal_approx(emerald)).is_true()
 	assert_bool(Palette.DUEL_FRAME.is_equal_approx(Palette.BORDER)).is_false()
 	# From one theme to another, then back to gold.
-	Palette.apply_theme("theme_bronze")
-	assert_bool(primary.bg_color.is_equal_approx(Cosmetics.theme_color("theme_bronze"))).is_true()
+	Palette.apply_theme("theme_silver")
+	assert_bool(primary.bg_color.is_equal_approx(Cosmetics.theme_color("theme_silver"))).is_true()
 	Palette.apply_theme("")
 	assert_bool(primary.bg_color.is_equal_approx(Palette.GOLD)).is_true()
 	assert_bool(Palette.DUEL_FRAME.is_equal_approx(Palette.BORDER)).is_true()

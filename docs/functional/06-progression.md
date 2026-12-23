@@ -166,9 +166,9 @@ Home backgrounds and themes are **bought in Nibelheim** (Cosmetics tab), like Le
 | Cosmetic | Kind | Level | Rhinegold |
 |----------|------|-------|-----------|
 | *The Rhine Depths* | Home background | 5 | 150 |
-| *Bronze* | Theme | 10 | 200 |
+| *Silver* | Theme | 10 | 200 |
 | *Nibelheim* | Home background | 15 | 300 |
-| *Silver* | Theme | 20 | 400 |
+| *Emerald* | Theme | 20 | 400 |
 | *Valhalla in Flames* | Home background | 25 | 500 |
 | *Ruby* | Theme | 30 | 600 |
 
@@ -178,7 +178,7 @@ Home backgrounds and themes are **bought in Nibelheim** (Cosmetics tab), like Le
 
 > **Decision (2026-11-26):** 3 home backgrounds and 3 boards, alternating every 5 levels, bought with Rhinegold in a Nibelheim tab once the level is reached; the board shows only behind the player's units. Prices are draft values.
 
-> **Decision (2026-12-21):** The deck boards are dropped (the duel always shows the faction's default board) and replaced by 2 **themes**, Bronze (level 10, 200) and Silver (level 20, 400), that recolour the UI accent and the duel frames. *(2026-12-22: a third theme, Ruby, at level 30 for 600.)*
+> **Decision (2026-12-21):** The deck boards are dropped (the duel always shows the faction's default board) and replaced by 2 **themes**, Bronze (level 10, 200) and Silver (level 20, 400), that recolour the UI accent and the duel frames. *(2026-12-22: a third theme, Ruby, at level 30 for 600. 2026-12-23: Bronze replaced by Emerald, at level 20 for 400; Silver moved up to level 10 for 200.)*
 
 Later ideas: card backs, Leader portraits, more themes.
 

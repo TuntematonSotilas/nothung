@@ -1,7 +1,7 @@
 class_name Palette
 ## UI colour tokens — source of truth: docs/functional/08-art-and-audio.md#ui-palette.
 ## main_theme.tres uses the same values; keep both in sync. The accent follows the player's theme
-## (Cosmetics: gold by default, bronze or silver bought in Nibelheim): apply_theme() sets it here and
+## (Cosmetics: gold by default, silver, emerald or ruby bought in Nibelheim): apply_theme() sets it here and
 ## in the project theme; screens built afterwards use it.
 
 const BG: Color = Color(0.055, 0.059, 0.071) # #0E0F12
@@ -20,8 +20,8 @@ const GOLD_PRESSED: Color = Color(0.69, 0.569, 0.306) # #B0914E
 ## Accent, hover and pressed per theme ("" = gold).
 const THEMES: Dictionary = {
 	"": [GOLD, GOLD_HOVER, GOLD_PRESSED],
-	"theme_bronze": [Color(0.769, 0.537, 0.353), Color(0.824, 0.608, 0.431), Color(0.659, 0.455, 0.29)], # #C4895A
 	"theme_silver": [Color(0.725, 0.753, 0.784), Color(0.8, 0.824, 0.851), Color(0.616, 0.647, 0.682)], # #B9C0C8
+	"theme_emerald": [Color(0.239, 0.71, 0.498), Color(0.361, 0.773, 0.588), Color(0.2, 0.6, 0.42)], # #3DB57F
 	"theme_ruby": [Color(0.878, 0.412, 0.498), Color(0.91, 0.541, 0.612), Color(0.784, 0.353, 0.431)], # #E0697F
 }
 

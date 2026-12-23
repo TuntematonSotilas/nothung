@@ -799,14 +799,14 @@ func test_backgrounds_and_themes_are_bought_in_nibelheim_and_chosen_in_settings(
 	assert_bool(Achievements.is_claimable("background_unlock_1")).is_true()
 	assert_object(screen.find_child("Background_home_rhine_depths", true, false).find_child("State", true, false)).is_not_null()
 	# A theme shows its swatch, not a picture.
-	var bronze: Node = screen.find_child("Background_theme_bronze", true, false)
-	assert_object(bronze.find_child("Swatch", true, false)).is_not_null()
-	(bronze.find_child("BuyButton", true, false) as Button).pressed.emit()
+	var silver: Node = screen.find_child("Background_theme_silver", true, false)
+	assert_object(silver.find_child("Swatch", true, false)).is_not_null()
+	(silver.find_child("BuyButton", true, false) as Button).pressed.emit()
 	assert_bool(Achievements.is_claimable("background_unlock_2")).is_true()
 	assert_int(SaveManager.rhinegold()).is_equal(50)
 	# Too expensive now: greyed with what is missing.
-	var silver: Node = screen.find_child("Background_theme_silver", true, false)
-	assert_bool((silver.find_child("BuyButton", true, false) as Button).disabled).is_true()
+	var emerald: Node = screen.find_child("Background_theme_emerald", true, false)
+	assert_bool((emerald.find_child("BuyButton", true, false) as Button).disabled).is_true()
 	# No deck boards are sold any more.
 	assert_object(screen.find_child("Background_board_valhalla", true, false)).is_null()
 	screen.queue_free()
@@ -817,11 +817,11 @@ func test_backgrounds_and_themes_are_bought_in_nibelheim_and_chosen_in_settings(
 	assert_str(Cosmetics.home_background()).is_equal("home_rhine_depths")
 	# Settings: the theme recolours the interface at once; gold brings it back.
 	assert_bool((settings.find_child("Theme_gold", true, false) as Button).button_pressed).is_true()
-	(settings.find_child("Theme_theme_bronze", true, false) as Button).pressed.emit()
-	assert_str(Cosmetics.theme()).is_equal("theme_bronze")
-	assert_bool(Palette.ACCENT.is_equal_approx(Cosmetics.theme_color("theme_bronze"))).is_true()
+	(settings.find_child("Theme_theme_silver", true, false) as Button).pressed.emit()
+	assert_str(Cosmetics.theme()).is_equal("theme_silver")
+	assert_bool(Palette.ACCENT.is_equal_approx(Cosmetics.theme_color("theme_silver"))).is_true()
 	await get_tree().process_frame
-	assert_bool((settings.find_child("Theme_theme_bronze", true, false) as Button).button_pressed).is_true()
+	assert_bool((settings.find_child("Theme_theme_silver", true, false) as Button).button_pressed).is_true()
 	settings.queue_free()
 	var menu: Control = await _open("res://scenes/screens/main_menu.tscn")
 	assert_object(menu.find_child("HomeBackdrop", true, false)).is_not_null()

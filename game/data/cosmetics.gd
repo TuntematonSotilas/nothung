@@ -2,7 +2,7 @@ class_name Cosmetics
 extends RefCounted
 
 ## Cosmetics bought in Nibelheim (docs/functional/06-progression.md#cosmetics): home backgrounds
-## (main menu) and themes (the interface's accent and the duel's frames: bronze, silver; gold by
+## (main menu) and themes (the interface's accent and the duel's frames: silver, emerald, ruby; gold by
 ## default), both chosen in Settings. Each one is offered from a player level, for Rhinegold. Owned IDs
 ## are kept in profile["cosmetics"], the home background in profile["home_background"] and the theme in
 ## profile["theme"]; "" is the default. Cosmetic IDs are persisted, so keep them stable when their
@@ -13,9 +13,9 @@ const THEME: String = "theme"
 ## id, kind, player level from which it can be bought, Rhinegold. Order = order in Nibelheim.
 const LIST: Array[Dictionary] = [
 	{"id": "home_rhine_depths", "kind": HOME, "level": 5, "price": 150},
-	{"id": "theme_bronze", "kind": THEME, "level": 10, "price": 200},
+	{"id": "theme_silver", "kind": THEME, "level": 10, "price": 200},
 	{"id": "home_nibelheim", "kind": HOME, "level": 15, "price": 300},
-	{"id": "theme_silver", "kind": THEME, "level": 20, "price": 400},
+	{"id": "theme_emerald", "kind": THEME, "level": 20, "price": 400},
 	{"id": "home_valhalla_burning", "kind": HOME, "level": 25, "price": 500},
 	{"id": "theme_ruby", "kind": THEME, "level": 30, "price": 600},
 ]
