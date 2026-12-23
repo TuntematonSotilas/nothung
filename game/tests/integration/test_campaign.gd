@@ -457,6 +457,25 @@ func test_a_speaker_going_on_stays_the_hero_comes_back_at_once_the_others_arrive
 	await get_tree().process_frame
 
 
+func test_a_slow_frame_does_not_swallow_a_speaker_arriving_and_portraits_load_with_the_box() -> void:
+	Settings.animation_speed = 1.0
+	var host := Control.new()
+	add_child(host)
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
+	var dialogue: DialogueBox = DialogueBox.play(host, stage.before, Callable(), stage)
+	# Alberich's portrait is loaded as soon as the box opens.
+	assert_array((dialogue.get("_portraits") as Array).map(func(texture: Texture2D) -> String: return texture.resource_path)).contains(["res://assets/art/portraits/alberich.png"])
+	# A frame of a whole second (a picture loading on a phone) moves the fade on by one step only.
+	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
+	dialogue.call("_process", 1.0)
+	assert_float(left_frame.modulate.a).is_greater(0.0)
+	assert_float(left_frame.modulate.a).is_less(0.5)
+	assert_float(left_frame.offset_bottom).is_greater(float(DialogueBox.PORTRAIT_BOTTOM))
+	host.queue_free()
+	Settings.animation_speed = 0.0
+	await get_tree().process_frame
+
+
 func test_a_duel_is_introduced_full_screen() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")

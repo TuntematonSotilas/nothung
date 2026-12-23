@@ -29,6 +29,8 @@ const SPEAKER_COLOR_CONTRAST: float = 7.0
 const PORTRAIT_FADE: float = 0.6
 ## How far below their place an arriving speaker starts, rising into it while fading in.
 const PORTRAIT_RISE: int = 40
+## The most a fade moves on in one frame (seconds): a slow frame cannot swallow it.
+const FADE_MAX_STEP: float = 1.0 / 30.0
 ## A portrait's bottom edge, from the screen's bottom: at the band's middle.
 const PORTRAIT_BOTTOM: int = -(BAND_HEIGHT - PORTRAIT_HEIGHT / 2)
 
@@ -51,6 +53,11 @@ var _speaker: StringName = &""
 ## Whether the hero has already appeared: back after someone else, they reappear at once (the others
 ## arrive again each time they take the floor).
 var _hero_shown: bool = false
+## Fades running: portrait → {from, to, rise, time, duration}.
+var _fades: Dictionary = {}
+## The stage's portraits, loaded when the box opens so that a speaker's first line does not wait for
+## (or, on a phone, stutter on) their picture.
+var _portraits: Array[Texture2D] = []
 var _on_left: bool = true
 ## The text column, beside the speaker.
 var _column: MarginContainer
@@ -89,6 +96,22 @@ func _set_stage(stage: CampaignStageData) -> void:
 	if hero != null:
 		_hero = hero.speaker
 	_backdrop = stage.backdrop_texture()
+	_preload_portraits(stage)
+
+
+func _preload_portraits(stage: CampaignStageData) -> void:
+	var speakers: Dictionary = {}
+	for line: DialogueLineData in stage.before:
+		speakers[line.speaker] = true
+	for node: InterludeNodeData in stage.nodes:
+		for line: DialogueLineData in node.lines:
+			speakers[line.speaker] = true
+		for choice: InterludeChoiceData in node.choices:
+			speakers[choice.speaker] = true
+	for speaker: StringName in speakers:
+		var path: String = PORTRAIT_PATH % speaker
+		if ResourceLoader.exists(path):
+			_portraits.append(load(path) as Texture2D)
 
 
 func _ready() -> void:
@@ -372,7 +395,8 @@ func _speak(speaker: StringName, faction: StringName) -> void:
 
 
 ## Fades a portrait to `alpha`, replacing the fade it was in; `rise`: it also comes up from
-## PORTRAIT_RISE below its place, slowing down as it arrives.
+## PORTRAIT_RISE below its place, slowing down as it arrives. Driven by _process() in steps of at most
+## FADE_MAX_STEP: a slow frame (a portrait loading on a phone) slows it down instead of skipping it.
 func _fade(portrait: PanelContainer, alpha: float, rise: bool = false) -> void:
 	_stop_fade(portrait)
 	if Settings.animation_speed <= 0.0:
@@ -381,22 +405,37 @@ func _fade(portrait: PanelContainer, alpha: float, rise: bool = false) -> void:
 		return
 	if is_equal_approx(portrait.modulate.a, alpha) and not rise:
 		return
-	var duration: float = PORTRAIT_FADE / Settings.animation_speed
-	var tween: Tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tween.tween_property(portrait, "modulate:a", alpha, duration)
 	if rise:
 		_place_portrait(PORTRAIT_RISE, portrait)
-		tween.tween_method(_place_portrait.bind(portrait), float(PORTRAIT_RISE), 0.0, duration)
-	portrait.set_meta(&"fade", tween)
+	_fades[portrait] = {
+		"from": portrait.modulate.a, "to": alpha, "rise": rise, "time": 0.0,
+		"duration": PORTRAIT_FADE / Settings.animation_speed,
+	}
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	var step: float = minf(delta, FADE_MAX_STEP)
+	for portrait: Control in _fades.keys():
+		var fade: Dictionary = _fades[portrait]
+		fade["time"] = float(fade["time"]) + step
+		var progress: float = clampf(float(fade["time"]) / float(fade["duration"]), 0.0, 1.0)
+		# Ease out (cubic): quick at first, slowing down as it arrives.
+		var eased: float = 1.0 - pow(1.0 - progress, 3.0)
+		portrait.modulate.a = lerpf(float(fade["from"]), float(fade["to"]), eased)
+		if fade["rise"]:
+			_place_portrait(PORTRAIT_RISE * (1.0 - eased), portrait)
+		if progress >= 1.0:
+			_fades.erase(portrait)
+	if _fades.is_empty():
+		set_process(false)
 
 
 func _stop_fade(portrait: Control) -> void:
-	var running: Tween = portrait.get_meta(&"fade") as Tween if portrait.has_meta(&"fade") else null
-	if running != null and running.is_valid():
-		running.kill()
+	_fades.erase(portrait)
 
 
-## Puts a portrait `below` pixels under its place (0: in place). `portrait` last for tween_method().
+## Puts a portrait `below` pixels under its place (0: in place).
 static func _place_portrait(below: float, portrait: Control) -> void:
 	portrait.offset_bottom = PORTRAIT_BOTTOM + below
 	portrait.offset_top = portrait.offset_bottom - PORTRAIT_HEIGHT
