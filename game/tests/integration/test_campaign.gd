@@ -476,6 +476,25 @@ func test_a_slow_frame_does_not_swallow_a_speaker_arriving_and_portraits_load_wi
 	await get_tree().process_frame
 
 
+func test_a_tap_on_a_phone_shows_one_line_not_two() -> void:
+	# On Android a touch comes twice: the touch, then the emulated mouse click.
+	var host := Control.new()
+	add_child(host)
+	var stage: CampaignStageData = CardDatabase.get_stage(&"rg_2")
+	var dialogue: DialogueBox = DialogueBox.play(host, stage.before, Callable(), stage)
+	assert_int(dialogue.line_index()).is_equal(0)
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	dialogue.call("_gui_input", touch)
+	dialogue.call("_gui_input", click)
+	assert_int(dialogue.line_index()).is_equal(1)
+	host.queue_free()
+	await get_tree().process_frame
+
+
 func test_a_duel_is_introduced_full_screen() -> void:
 	CampaignProgress.complete(CardDatabase.get_stage(&"rg_1"))
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")

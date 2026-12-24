@@ -254,12 +254,21 @@ static func _style_portrait(frame: PanelContainer, speaker: StringName, faction:
 	return width
 
 
+## One tap, one line. On a phone a touch also comes as an emulated mouse click
+## (input_devices/pointing/emulate_mouse_from_touch): only the click counts then, or each tap would
+## skip a line.
 func _gui_input(event: InputEvent) -> void:
 	var tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
-			or (event is InputEventScreenTouch and event.pressed)
+			or (event is InputEventScreenTouch and event.pressed and not _touch_emulates_mouse())
+	if event is InputEventScreenTouch and _touch_emulates_mouse():
+		accept_event()
 	if tap:
 		accept_event()
 		next_line()
+
+
+static func _touch_emulates_mouse() -> bool:
+	return bool(ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch", true))
 
 
 ## Shows the next line; after the last one, calls play_lines()' `done`, or closes.
