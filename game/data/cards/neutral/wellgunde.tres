@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_0sojl"]
-[ext_resource type="Script" path="res://data/cards/card_data.gd" id="2_5qwvh"]
+[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_5qwvh"]
+[ext_resource type="Texture2D" path="res://assets/art/cards/wellgunde.png" id="2_2bnw3"]
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="3_sxmjo"]
 
 [resource]
-script = ExtResource("2_5qwvh")
+script = ExtResource("3_sxmjo")
 id = &"wellgunde"
 faction = &"neutral"
 subtypes = Array[StringName]([&"rhinemaiden"])
@@ -12,3 +13,4 @@ cost = 2
 attack = 2
 health = 2
 leitmotifs = Array[StringName]([&"rhinegold"])
+art = ExtResource("2_2bnw3")

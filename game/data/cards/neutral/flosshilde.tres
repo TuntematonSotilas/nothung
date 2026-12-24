@@ -1,10 +1,11 @@
 [gd_resource type="Resource" script_class="CardData" format=3]
 
-[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_nxiu4"]
-[ext_resource type="Script" path="res://data/cards/card_data.gd" id="2_yxwc2"]
+[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_yxwc2"]
+[ext_resource type="Texture2D" path="res://assets/art/cards/flosshilde.png" id="2_cmlk7"]
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="3_r0hv6"]
 
 [resource]
-script = ExtResource("2_yxwc2")
+script = ExtResource("3_r0hv6")
 id = &"flosshilde"
 faction = &"neutral"
 subtypes = Array[StringName]([&"rhinemaiden"])
@@ -13,3 +14,4 @@ attack = 1
 health = 4
 keywords = Array[StringName]([&"guard"])
 leitmotifs = Array[StringName]([&"rhinegold"])
+art = ExtResource("2_cmlk7")

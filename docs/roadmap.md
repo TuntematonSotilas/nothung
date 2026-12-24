@@ -167,18 +167,18 @@ Logo and store graphics (0 / 3):
 - [ ] Store icon 512 × 512 (from the app icon)
 - [ ] Feature graphic 1024 × 500 (with the logo)
 
-Leaders — `game/assets/art/cards/<leader_id>_leader.png` (4 / 12):
+Leaders — `game/assets/art/cards/<leader_id>_leader.png` (5 / 12):
 
 - [x] Playable Leaders (4 / 4): Wotan, Alberich, Siegfried, Brünnhilde
-- [ ] Campaign Leaders (0 / 8): Woglinde, Fasolt, Fafner, Siegmund, Hunding, Mime, Gunther, Hagen
+- [ ] Campaign Leaders (1 / 8): Woglinde done (her head study, 2026-12-24); Fasolt, Fafner, Siegmund, Hunding, Mime, Gunther, Hagen
 
-Card illustrations — `game/assets/art/cards/<card_id>.png` (1 / 81):
+Card illustrations — `game/assets/art/cards/<card_id>.png` (4 / 81):
 
 - [ ] Gods (1 / 15): *Wotan's Ravens* done
 - [ ] Nibelungs (0 / 15)
 - [ ] Wälsungs (0 / 15)
 - [ ] Valkyries (0 / 15)
-- [ ] Neutral (0 / 21)
+- [ ] Neutral (3 / 21): *Woglinde*, *Wellgunde*, *Flosshilde* done (the Rhinemaidens' head studies, 2026-12-24)
 
 Backgrounds and boards (5 / 8):
 
@@ -188,10 +188,11 @@ Backgrounds and boards (5 / 8):
   - [ ] *Valhalla in Flames* — `backgrounds/home_valhalla_burning.png`
 - [x] Default duel boards, 1080 × 640 (5 / 5): Gods, Nibelungs, Walsungs, Valkyries, Neutral campaign opponents — `boards/board_<faction>_default.png`
 
-Campaign — speakers' portraits, `game/assets/art/portraits/<speaker>.png` (5 / 27; a silhouette in the faction's colour until then): no separate painting, each is cut out of the speaker's card illustration (same id; the Norn from *The Norns*) by `tools/cutout_portrait.py`, once that card is painted:
+Campaign — speakers' portraits, `game/assets/art/portraits/<speaker>.png` (8 / 27; a silhouette in the faction's colour until then): each is cut out of the speaker's card illustration (same id; the Norn from *The Norns*) by `tools/cutout_portrait.py`, once that card is painted, or of a head study painted for the dialogues (the Rhinemaidens):
 
 - [x] Done from the Leaders' art (5): Wotan, Alberich, Brünnhilde, Siegfried, the Wanderer (Wotan's)
-- [ ] *Das Rheingold* (0 / 11): Woglinde, Wellgunde, Flosshilde, Fricka, Freia, Donner, Loge, Fasolt, Fafner, Mime, Erda
+- [x] The Rhinemaidens (3), painted heads: Woglinde, Wellgunde, Flosshilde
+- [ ] *Das Rheingold* (0 / 8): Fricka, Freia, Donner, Loge, Fasolt, Fafner, Mime, Erda
 - [ ] *Die Walküre* (0 / 6): Siegmund, Sieglinde, Hunding, Gerhilde, Helmwige, Waltraute
 - [ ] *Siegfried* (0 / 1): the Woodbird
 - [ ] *Götterdämmerung* (0 / 4): a Norn, Gunther, Gutrune, Hagen

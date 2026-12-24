@@ -437,7 +437,7 @@ func test_a_speaker_going_on_stays_the_hero_comes_back_at_once_the_others_arrive
 	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
 	var right_frame: Control = dialogue.find_child("RightPortrait", true, false) as Control
 	dialogue.next_line()
-	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
+	await _fades_done(dialogue)
 	assert_float(right_frame.modulate.a).is_equal(1.0)
 	# Woglinde again: she stays as she is, no fade and no rise.
 	dialogue.next_line()
@@ -506,8 +506,8 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	assert_str((dialogue.find_child("LineText", true, false) as Label).text).is_equal(tr("CAMPAIGN_RG_2_BEFORE_1"))
 	# The hero (the stage's Leader) stands on the left, the one they talk to on the right.
 	assert_str(dialogue.speaker_side()).is_equal("left")
-	# Alberich has a cut-out portrait; Woglinde, none yet: the stand-in silhouette in her faction's colour,
-	# as her name. "Tap to continue" stays centred on the screen.
+	# Alberich and Woglinde have their cut-out portraits; a speaker without one (Fasolt, so far) gets the
+	# stand-in silhouette in their faction's colour, as their name. "Tap to continue" stays centred.
 	var left: TextureRect = dialogue.find_child("LeftPortrait", true, false).get_child(0) as TextureRect
 	assert_str(left.texture.resource_path).is_equal("res://assets/art/portraits/alberich.png")
 	# Woglinde arrives with a fade, rising a little into place, while Alberich fades out (instant at
@@ -519,15 +519,21 @@ func test_a_duel_is_introduced_full_screen() -> void:
 	var left_frame: Control = dialogue.find_child("LeftPortrait", true, false) as Control
 	assert_float(right_frame.modulate.a).is_less(1.0)
 	assert_float(right_frame.offset_bottom).is_greater(float(DialogueBox.PORTRAIT_BOTTOM))
-	await get_tree().create_timer(DialogueBox.PORTRAIT_FADE + 0.1).timeout
+	await _fades_done(dialogue)
 	assert_float(right_frame.modulate.a).is_equal(1.0)
 	assert_float(right_frame.offset_bottom).is_equal(float(DialogueBox.PORTRAIT_BOTTOM))
 	assert_float(right_frame.offset_top).is_equal(float(DialogueBox.PORTRAIT_BOTTOM - DialogueBox.PORTRAIT_HEIGHT))
 	assert_float(left_frame.modulate.a).is_equal(0.0)
 	Settings.animation_speed = 0.0
 	var right: TextureRect = dialogue.find_child("RightPortrait", true, false).get_child(0) as TextureRect
-	assert_str(right.texture.resource_path).is_equal(DialogueBox.PLACEHOLDER_PORTRAIT)
-	assert_object(right.modulate).is_equal(DialogueBox.speaker_color(&"neutral"))
+	assert_str(right.texture.resource_path).is_equal("res://assets/art/portraits/woglinde.png")
+	assert_object(right.modulate).is_equal(Color.WHITE)
+	var stand_in: PanelContainer = DialogueBox._make_portrait("StandIn", true)
+	DialogueBox._style_portrait(stand_in, &"fasolt", &"neutral")
+	var silhouette: TextureRect = stand_in.get_child(0) as TextureRect
+	assert_str(silhouette.texture.resource_path).is_equal(DialogueBox.PLACEHOLDER_PORTRAIT)
+	assert_object(silhouette.modulate).is_equal(DialogueBox.speaker_color(&"neutral"))
+	stand_in.free()
 	var name_label: Label = dialogue.find_child("SpeakerName", true, false) as Label
 	assert_object(name_label.get_theme_color("font_color")).is_equal(DialogueBox.speaker_color(&"neutral"))
 	var hint: Label = dialogue.find_child("TapHint", true, false) as Label
@@ -850,3 +856,12 @@ func _open(scene_path: String) -> Control:
 	add_child(screen)
 	await get_tree().process_frame
 	return screen
+
+
+## Waits for a dialogue's portrait fades to end. A fade moves on at most 1/30 s per frame, so a
+## timer can run out first on a slow machine.
+func _fades_done(dialogue: DialogueBox) -> void:
+	for frame: int in 600:
+		if not dialogue.is_processing():
+			return
+		await get_tree().process_frame
