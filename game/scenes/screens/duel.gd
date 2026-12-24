@@ -2544,7 +2544,8 @@ func _leader_panel(player_id: int) -> Dictionary:
 	var portrait_style: StyleBoxFlat = StyleBoxFlat.new()
 	# The cut-out Leader stands on the cards' background.
 	portrait_style.bg_color = CardPalette.BACKGROUND
-	portrait_style.border_color = Palette.ACCENT if is_human else Palette.LIFE
+	# Framed in the Leader's faction colour, as in the main menu: set by _update_leader_panel().
+	portrait_style.border_color = Palette.BORDER
 	portrait_style.set_border_width_all(maxi(2, roundi(2 * _ui_scale)))
 	portrait_style.set_corner_radius_all(maxi(8, roundi(8 * _ui_scale)))
 	portrait_frame.add_theme_stylebox_override("panel", portrait_style)
@@ -2688,6 +2689,8 @@ func _update_leader_panel(player: PlayerState, name_label: Label, life_label: La
 		energy_label.text += " " + tr("UI_STARTING_BONUS")
 	artwork.texture = player.leader.art
 	artwork.visible = player.leader.art != null
+	var frame_style: StyleBoxFlat = (artwork.get_parent() as Panel).get_theme_stylebox("panel") as StyleBoxFlat
+	frame_style.border_color = CardPalette.FACTIONS.get(player.leader.faction, CardPalette.FACTIONS[&"neutral"])["frame"]
 	initial.text = leader_name.left(1)
 	initial.visible = player.leader.art == null
 	var ability_cost: Label = ability_button.find_child("AbilityCost", true, false) as Label
