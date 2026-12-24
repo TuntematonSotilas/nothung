@@ -196,7 +196,8 @@ func _portrait(leader: LeaderData, colors: Dictionary) -> Control:
 	mask.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	mask.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = (colors["frame"] as Color).darkened(0.55)
+	# A painted Leader stands, cut out, on the cards' background; the faction icon on the faction's dark colour.
+	fill.bg_color = CardPalette.BACKGROUND if leader != null and leader.art != null else (colors["frame"] as Color).darkened(0.55)
 	fill.set_corner_radius_all(PORTRAIT_RADIUS)
 	fill.anti_aliasing = true
 	mask.add_theme_stylebox_override("panel", fill)

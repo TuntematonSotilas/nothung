@@ -5,7 +5,7 @@ extends RefCounted
 
 const TEXT_LIGHT: Color = Color("#F4EFE4")
 const TEXT_DARK: Color = Color("#1C1A17")
-## Card background, the same for every card until the illustrations (which will include it) arrive.
+## Card background, the same for every card, behind the cut-out illustration (and a Leader's portrait).
 ## Card text is always TEXT_LIGHT on it; the faction colour is the frame (border).
 const BACKGROUND: Color = Color("#16181D")
 
