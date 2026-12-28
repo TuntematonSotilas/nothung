@@ -136,12 +136,13 @@ func test_match_activity_reaches_artifact_spell_and_ability_milestones() -> void
 
 func test_crafting_reaches_each_requested_tier() -> void:
 	var reached: Array = []
-	for index: int in 10:
+	for index: int in 20:
 		reached.append_array(Achievements.record_craft()["reached"])
+	# Tiers 1, 5, 10 and 20 (no tier 2 since 2026-12-28).
 	assert_array(reached).contains_exactly_in_any_order([
-		"mimes_apprentice", "craft_two", "craft_five", "forging_song",
+		"mimes_apprentice", "craft_five", "forging_song", "craft_twenty",
 	])
-	assert_int(Achievements.stat("cards_crafted")).is_equal(10)
+	assert_int(Achievements.stat("cards_crafted")).is_equal(20)
 
 
 func test_unlock_achievements_track_powers_and_backgrounds_in_the_profile() -> void:

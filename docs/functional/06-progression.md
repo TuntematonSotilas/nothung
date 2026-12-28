@@ -66,9 +66,9 @@ Quick matches count (a duel without rewards, or a campaign duel, does not): wins
 | *Master of the Leader's Power* | Use your Leader's ability 50 times in Quick matches | 100 |
 | *Invulnerable* | Win without losing a unit | 60 |
 | *Mime's Apprentice* | Forge a card in Nibelheim | 20 |
-| *Craftsman's Hand* | Forge 2 cards in Nibelheim | 20 |
 | *Master Smith* | Forge 5 cards in Nibelheim | 40 |
 | *The Forging Song* | Forge 10 cards in Nibelheim | 60 |
+| *The Forges of Nibelheim* | Forge 20 cards in Nibelheim | 100 |
 | *Power Awakened* | Unlock a Leader power in Nibelheim | 20 |
 | *Double Power* | Unlock 2 Leader powers in Nibelheim | 40 |
 | *Power Collector* | Unlock 4 Leader powers in Nibelheim | 80 |
@@ -90,7 +90,7 @@ Quick matches count (a duel without rewards, or a campaign duel, does not): wins
 
 **Campaign achievements**: one for each chapter finished (prologue, *Die Walküre*, *Siegfried*, *Götterdämmerung*) and one for each boss defeated (Alberich, Hunding, Fafner, Hagen…); names and Rhinegold are set with the chapters (decision 2026-12-03) — the prologue's two above (2026-12-11): a boss 50 Rhinegold, a chapter 100; *Die Walküre*'s and *Siegfried*'s three each: a boss 75, the chapter 150; *Götterdämmerung*'s three (2026-12-17): a boss 100, the chapter (its epilogue read) 200. They become claimable when the duel is won (shown in its results; undoing the winning play takes them back) or the chapter's last stage done.
 
-> **Decision (2026-11-20):** the initial set paid Rhinegold (and, since the [player level](#player-level), 25 XP each); *Renunciation of Love* means "win holding the Ring, the opponent never having had it" (the Ring does not exist at the start of a match). Bronze / silver / gold badges were dropped on 2026-11-26; cumulative milestone achievements were added on 2026-11-27.
+> **Decision (2026-11-20):** the initial set paid Rhinegold (and, since the [player level](#player-level), 25 XP each); *Renunciation of Love* means "win holding the Ring, the opponent never having had it" (the Ring does not exist at the start of a match). Bronze / silver / gold badges were dropped on 2026-11-26; cumulative milestone achievements were added on 2026-11-27. **Update (2026-12-28):** the forging milestones are 1, 5, 10 and 20 cards (*Craftsman's Hand*, 2 cards, replaced by *The Forges of Nibelheim*, 20 cards, 100 Rhinegold).
 
 ## Player level
 
