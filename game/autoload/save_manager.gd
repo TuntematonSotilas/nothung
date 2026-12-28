@@ -50,6 +50,8 @@ static func default_profile() -> Dictionary:
 		# copy of each as an editable deck.
 		"starter_collection_granted": false,
 		"starter_decks_copied": false,
+		# The tutorial offered at the first launch (the main menu asks once, then opens the campaign on yes).
+		"tutorial_offered": false,
 	}
 
 

@@ -25,6 +25,23 @@ func _ready() -> void:
 	_build()
 	if SaveManager.has_match():
 		_offer_resume()
+	elif should_offer_tutorial():
+		_offer_tutorial()
+
+
+## The first launch: never asked, and the campaign never started.
+static func should_offer_tutorial() -> bool:
+	return not bool(SaveManager.profile.get("tutorial_offered", false)) and not CampaignProgress.started()
+
+
+## Asks once whether to play the tutorial; yes opens the campaign, where it is the first scene.
+func _offer_tutorial() -> void:
+	SaveManager.profile["tutorial_offered"] = true
+	SaveManager.save_profile()
+	_show_prompt("UI_TUTORIAL_OFFER_TEXT", [
+		["UI_TUTORIAL_OFFER_YES", "PlayTutorialButton", true, func() -> void: SceneRouter.go_to(CAMPAIGN_SCENE)],
+		["UI_TUTORIAL_OFFER_NO", "SkipTutorialButton", false, Callable()],
+	], "UI_TUTORIAL_OFFER_TITLE", "TutorialPrompt")
 
 
 func _build() -> void:
@@ -371,9 +388,9 @@ func _resume(record: MatchRecord) -> void:
 
 ## Modal panel over the menu; every button closes it, then runs its action.
 ## buttons: [text key, node name, primary, action].
-func _show_prompt(text_key: String, buttons: Array, title_key: String = "") -> void:
+func _show_prompt(text_key: String, buttons: Array, title_key: String = "", node_name: String = "ResumePrompt") -> void:
 	var overlay := ColorRect.new()
-	overlay.name = "ResumePrompt"
+	overlay.name = node_name
 	overlay.color = Color(Palette.BG, 0.9)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(overlay)

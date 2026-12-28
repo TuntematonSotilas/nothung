@@ -197,6 +197,17 @@ static func act_text(act: int) -> String:
 	return TranslationServer.translate("UI_CAMPAIGN_ACT").format({"act": ROMAN[clampi(act, 0, 3)]})
 
 
+## Whether any stage of any chapter is done (reading the progress leaves empty chapter sections).
+static func started() -> bool:
+	var campaign: Variant = SaveManager.profile.get("campaign")
+	if not campaign is Dictionary:
+		return false
+	for progress: Variant in (campaign as Dictionary).values():
+		if progress is Dictionary and (progress as Dictionary).get("done") is Array and not ((progress as Dictionary)["done"] as Array).is_empty():
+			return true
+	return false
+
+
 static func _done(chapter: CampaignChapterData) -> Array:
 	var progress: Dictionary = _chapter_progress(chapter)
 	if not progress.get("done") is Array:

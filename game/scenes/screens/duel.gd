@@ -5,6 +5,10 @@ const AI_PLAYER: int = 1
 const AI_DELAY: float = 0.45
 const MAX_UI_SCALE: float = 1.15
 const MIN_UI_SCALE: float = 0.8
+## The Leader's framed figure, left of their panel: its width, and the margin inside its frame (at UI
+## scale 1).
+const LEADER_FIGURE_WIDTH: int = 120
+const LEADER_FIGURE_INSET: int = 4
 const UI_SCALE_REFERENCE_HEIGHT: float = 2300.0
 const BOARD_DIM: float = 0.5
 const CARD_VIEW_SCRIPT: Script = preload("res://scenes/components/card_view.gd")
@@ -53,6 +57,8 @@ var _log_lines: Array[String] = []
 var _turn_label: Label
 var _status_label: Label
 var _enemy_leader_button: Button
+## The Leader's figure, left of their panel: a tap or a drop there counts as on the Leader.
+var _enemy_leader_figure: Button
 var _enemy_leader_label: Label
 var _enemy_life_label: Label
 var _enemy_energy_label: Label
@@ -64,6 +70,9 @@ var _enemy_zone_frame: PanelContainer
 var _own_zone_frame: PanelContainer
 var _own_life_label: Label
 var _own_portrait_initial: Label
+## A Leader's art cropped to the painted figure (its transparent margin left out), so the figure
+## fills its place in the panel. Cached per art.
+var _figures: Dictionary = {}
 var _enemy_board: HFlowContainer
 var _enemy_artifacts: VBoxContainer
 var _own_board: HFlowContainer
@@ -72,6 +81,7 @@ var _own_hand: HBoxContainer
 var _own_leader_portrait_frame: Panel
 var _own_leader_artwork: TextureRect
 var _own_leader_button: Button
+var _own_leader_figure: Button
 var _own_leader_label: Label
 var _energy_label: Label
 var _log_label: Label
@@ -199,9 +209,10 @@ func _build_ui() -> void:
 
 	# Opponent: leader panel, then its play area.
 	var enemy: Dictionary = _leader_panel(AI_PLAYER)
-	_main_layout.add_child(enemy["panel"])
+	_main_layout.add_child(enemy["line"])
 	_enemy_leader_panel = enemy["panel"]
 	_enemy_leader_button = enemy["button"]
+	_enemy_leader_figure = enemy["figure"]
 	_enemy_leader_button.pressed.connect(_on_enemy_leader_pressed)
 	_enemy_portrait_frame = enemy["portrait_frame"]
 	_enemy_artwork = enemy["artwork"]
@@ -241,9 +252,10 @@ func _build_ui() -> void:
 	_zone_body(_own_zone_frame, _own_board, _own_artifacts)
 
 	var own: Dictionary = _leader_panel(HUMAN_PLAYER)
-	_main_layout.add_child(own["panel"])
+	_main_layout.add_child(own["line"])
 	_own_leader_panel = own["panel"]
 	_own_leader_button = own["button"]
+	_own_leader_figure = own["figure"]
 	_own_leader_button.pressed.connect(_on_own_leader_pressed)
 	_own_leader_portrait_frame = own["portrait_frame"]
 	_own_leader_artwork = own["artwork"]
@@ -1195,10 +1207,10 @@ func _on_card_drag_released(data: Dictionary, position: Vector2) -> void:
 	_hide_drag_preview()
 	_drag_source = {}
 	_apply_highlights()
-	if _enemy_leader_button.get_global_rect().has_point(position):
+	if _enemy_leader_button.get_global_rect().has_point(position) or _enemy_leader_figure.get_global_rect().has_point(position):
 		_on_card_drop(data, -1, AI_PLAYER)
 		return
-	if _own_leader_button.get_global_rect().has_point(position):
+	if _own_leader_button.get_global_rect().has_point(position) or _own_leader_figure.get_global_rect().has_point(position):
 		_on_card_drop(data, -1, HUMAN_PLAYER)
 		return
 	for node: Node in get_tree().get_nodes_in_group("duel_card_views"):
@@ -2515,6 +2527,18 @@ func _zone_frame(title: String) -> PanelContainer:
 	return frame
 
 
+func _leader_figure(art: Texture2D) -> Texture2D:
+	if art == null:
+		return null
+	if not _figures.has(art):
+		var figure := AtlasTexture.new()
+		figure.atlas = art
+		var used: Rect2i = art.get_image().get_used_rect()
+		figure.region = Rect2(used) if used.has_area() else Rect2(Vector2.ZERO, art.get_size())
+		_figures[art] = figure
+	return _figures[art]
+
+
 ## Same leader panel for both players: portrait, name, Life, Energy and the named ability.
 func _leader_panel(player_id: int) -> Dictionary:
 	var is_human: bool = player_id == HUMAN_PLAYER
@@ -2537,20 +2561,33 @@ func _leader_panel(player_id: int) -> Dictionary:
 	content.add_theme_constant_override("separation", roundi(12 * _ui_scale))
 	button.add_child(content)
 
+	# The Leader's figure stands outside the framed panel, on its left, bigger: the cut-out painting in a
+	# frame of the faction colour. A tap or a drop on it counts as on the Leader.
+	var line: HBoxContainer = HBoxContainer.new()
+	line.name = "OwnLeaderLine" if is_human else "EnemyLeaderLine"
+	line.add_theme_constant_override("separation", roundi(8 * _ui_scale))
+	var figure: Button = Button.new()
+	figure.name = "OwnLeaderFigure" if is_human else "EnemyLeaderFigure"
+	figure.flat = true
+	figure.focus_mode = Control.FOCUS_NONE
+	figure.custom_minimum_size.x = roundi(LEADER_FIGURE_WIDTH * _ui_scale)
+	figure.set_drag_forwarding(Callable(), _can_drop_on_leader.bind(player_id), _drop_on_leader.bind(player_id))
+	figure.pressed.connect(button.pressed.emit)
+	line.add_child(figure)
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(panel)
 	var portrait_frame: Panel = Panel.new()
 	portrait_frame.name = "OwnLeaderPortraitFrame" if is_human else "EnemyLeaderPortraitFrame"
-	portrait_frame.custom_minimum_size = Vector2(roundi(70 * _ui_scale), roundi(86 * _ui_scale))
-	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portrait_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var portrait_style: StyleBoxFlat = StyleBoxFlat.new()
-	# The cut-out Leader stands on the cards' background.
+	# In the faction colour as in the main menu, on the cards' background: set by _update_leader_panel().
 	portrait_style.bg_color = CardPalette.BACKGROUND
-	# Framed in the Leader's faction colour, as in the main menu: set by _update_leader_panel().
 	portrait_style.border_color = Palette.BORDER
 	portrait_style.set_border_width_all(maxi(2, roundi(2 * _ui_scale)))
 	portrait_style.set_corner_radius_all(maxi(8, roundi(8 * _ui_scale)))
 	portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 	portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(portrait_frame)
+	figure.add_child(portrait_frame)
 	var initial: Label = _label("", 34, Palette.ACCENT)
 	initial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2559,12 +2596,13 @@ func _leader_panel(player_id: int) -> Dictionary:
 	portrait_frame.add_child(initial)
 	var artwork: TextureRect = TextureRect.new()
 	artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	artwork.offset_left = roundi(2 * _ui_scale)
-	artwork.offset_top = roundi(2 * _ui_scale)
-	artwork.offset_right = roundi(-2 * _ui_scale)
-	artwork.offset_bottom = roundi(-2 * _ui_scale)
+	var inset: int = roundi(LEADER_FIGURE_INSET * _ui_scale)
+	artwork.offset_left = inset
+	artwork.offset_top = inset
+	artwork.offset_right = -inset
+	artwork.offset_bottom = -inset
 	artwork.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	artwork.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_frame.add_child(artwork)
 
@@ -2644,6 +2682,8 @@ func _leader_panel(player_id: int) -> Dictionary:
 	row.add_child(ability)
 
 	return {
+		"line": line,
+		"figure": figure,
 		"panel": panel,
 		"button": button,
 		"portrait_frame": portrait_frame,
@@ -2687,7 +2727,7 @@ func _update_leader_panel(player: PlayerState, name_label: Label, life_label: La
 	energy_label.text = "%d / %d" % [player.energy, player.max_energy] if is_active_player else "- / %d" % player.max_energy
 	if is_active_player and has_starting_bonus(player):
 		energy_label.text += " " + tr("UI_STARTING_BONUS")
-	artwork.texture = player.leader.art
+	artwork.texture = _leader_figure(player.leader.art)
 	artwork.visible = player.leader.art != null
 	var frame_style: StyleBoxFlat = (artwork.get_parent() as Panel).get_theme_stylebox("panel") as StyleBoxFlat
 	frame_style.border_color = CardPalette.FACTIONS.get(player.leader.faction, CardPalette.FACTIONS[&"neutral"])["frame"]

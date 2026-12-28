@@ -719,6 +719,28 @@ func test_main_menu_offers_to_resume_or_abandon_the_saved_match() -> void:
 	menu.queue_free()
 
 
+func test_first_launch_offers_the_tutorial_once() -> void:
+	# A new player: asked once whether to play the tutorial (yes opens the campaign).
+	var menu: Control = await _open("res://scenes/screens/main_menu.tscn")
+	assert_object(menu.find_child("TutorialPrompt", true, false)).is_not_null()
+	assert_object(menu.find_child("PlayTutorialButton", true, false)).is_not_null()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
+	assert_bool(saved["tutorial_offered"]).is_true()
+	(menu.find_child("SkipTutorialButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	assert_object(menu.find_child("TutorialPrompt", true, false)).is_null()
+	menu.queue_free()
+	# Not asked again.
+	menu = await _open("res://scenes/screens/main_menu.tscn")
+	assert_object(menu.find_child("TutorialPrompt", true, false)).is_null()
+	menu.queue_free()
+	# Nor a player who already started the campaign, with a profile from before the question.
+	SaveManager.profile["tutorial_offered"] = false
+	SaveManager.profile["campaign"] = {"rheingold": {"done": ["rg_1"]}}
+	assert_bool(menu.should_offer_tutorial()).is_false()
+	await get_tree().process_frame
+
+
 func test_match_that_no_longer_replays_is_set_aside_and_explained() -> void:
 	var record: MatchRecord = _saved_record()
 	record.content_hash = "from an older version"

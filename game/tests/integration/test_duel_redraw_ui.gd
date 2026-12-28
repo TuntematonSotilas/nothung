@@ -30,21 +30,28 @@ func test_wotan_portrait_is_loaded_and_displayed_in_duel() -> void:
 	var duel: Control = await _create_duel()
 	var frame: Panel = duel.get("_own_leader_portrait_frame") as Panel
 	var artwork: TextureRect = duel.get("_own_leader_artwork") as TextureRect
-	assert_bool(artwork.texture == leader.art).is_true()
+	# The painted figure stands left of the Leader's framed panel, outside it, cropped to its painting
+	# (no transparent margin), in a frame of the Leader's faction colour.
+	var own_panel: PanelContainer = duel.find_child("OwnLeaderPanel", true, false) as PanelContainer
+	assert_bool(own_panel.is_ancestor_of(artwork)).is_false()
+	assert_bool(artwork.get_global_rect().get_center().x < own_panel.get_global_rect().position.x).is_true()
+	var figure: AtlasTexture = artwork.texture as AtlasTexture
+	assert_object(figure).is_not_null()
+	assert_bool(figure.atlas == leader.art).is_true()
+	assert_that(figure.region).is_equal(Rect2(leader.art.get_image().get_used_rect()))
 	assert_bool(artwork.visible).is_true()
+	assert_float(frame.self_modulate.a).is_equal(1.0)
+	assert_int(artwork.stretch_mode).is_equal(TextureRect.STRETCH_KEEP_ASPECT_CENTERED)
+	# The frame in the faction colour, as in the main menu, on the cards' background.
 	var frame_style: StyleBoxFlat = frame.get_theme_stylebox("panel") as StyleBoxFlat
-	assert_int(frame_style.border_width_left).is_greater_equal(2)
-	assert_int(frame_style.corner_radius_top_left).is_greater_equal(8)
-	# Each portrait is framed in its Leader's faction colour, as in the main menu, on the cards' background.
 	assert_that(frame_style.border_color).is_equal(CardPalette.FACTIONS[leader.faction]["frame"])
 	assert_that(frame_style.bg_color).is_equal(CardPalette.BACKGROUND)
 	var enemy_frame: Panel = duel.get("_enemy_portrait_frame") as Panel
 	var enemy_style: StyleBoxFlat = enemy_frame.get_theme_stylebox("panel") as StyleBoxFlat
 	var enemy_leader: LeaderData = ((duel.get("_match") as Match).get_state().player(1) as PlayerState).leader
 	assert_that(enemy_style.border_color).is_equal(CardPalette.FACTIONS[enemy_leader.faction]["frame"])
-	assert_int(enemy_style.border_width_left).is_greater_equal(2)
 	var enemy_artwork: TextureRect = duel.get("_enemy_artwork") as TextureRect
-	assert_int(enemy_artwork.stretch_mode).is_equal(TextureRect.STRETCH_KEEP_ASPECT_COVERED)
+	assert_bool((enemy_artwork.texture as AtlasTexture).atlas == enemy_leader.art).is_true()
 	duel.queue_free()
 	await get_tree().process_frame
 
