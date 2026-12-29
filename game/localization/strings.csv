@@ -656,6 +656,7 @@ Al jugarse: Roba 1 carta.","Vol.
 "UI_INTERLUDE_ENDING_FOUND","Ending found","Ende gefunden","Final descubierto","Fin découverte"
 "UI_INTERLUDE_ALREADY_FOUND","Already found: no new reward","Bereits gefunden: keine neue Belohnung","Ya descubierto: sin nueva recompensa","Déjà découverte : pas de nouvelle récompense"
 "UI_INTERLUDE_ENDINGS","Endings: {found} / {total}","Enden: {found} / {total}","Finales: {found} / {total}","Fins : {found} / {total}"
+"UI_INTERLUDE_ENDINGS_LEFT","Endings still to find: {left} — play it again!","Noch zu entdecken: {left} Enden — spiel es noch einmal!","Finales por descubrir: {left} — ¡vuelve a jugarlo!","Fins à découvrir : {left} — rejoue-le !"
 "UI_RULE_LIFE","{leader} starts with {life} Life.","{leader} beginnt mit {life} Leben.","{leader} empieza con {life} de vida.","{leader} commence avec {life} Vie."
 "UI_RULE_ENERGY","{leader} has +{energy} Energy from the first turn.","{leader} hat ab dem ersten Zug +{energy} Energie.","{leader} tiene +{energy} de energía desde el primer turno.","{leader} a +{energy} Énergie dès le premier tour."
 "UI_RULE_CARDS","{leader} starts with {cards} in play.","{leader} beginnt mit {cards} im Spiel.","{leader} empieza con {cards} en juego.","{leader} commence avec {cards} en jeu."

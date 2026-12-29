@@ -202,12 +202,21 @@ func _stage_row(stage: CampaignStageData) -> Button:
 	state.name = "StageState"
 	state.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	state.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var state_box: Control = state
 	if done and stage.is_interlude():
-		state.text = tr("UI_CAMPAIGN_ENDINGS_FOUND").format({
-			"found": CampaignProgress.endings_found(stage).size(),
-			"total": stage.endings.size(),
-		})
-		state.add_theme_color_override("font_color", Palette.ACCENT)
+		# The endings still to find stand out: one pip per ending (gold when found, hollow when not),
+		# the count in gold only once all are found.
+		var found: int = CampaignProgress.endings_found(stage).size()
+		state.text = tr("UI_CAMPAIGN_ENDINGS_FOUND").format({"found": found, "total": stage.endings.size()})
+		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		state.add_theme_color_override("font_color", Palette.ACCENT if found >= stage.endings.size() else Palette.TEXT)
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		box.add_theme_constant_override("separation", 6)
+		box.add_child(_ending_pips(found, stage.endings.size(), 20))
+		box.add_child(state)
+		state_box = box
 	elif done:
 		state.text = tr("UI_CAMPAIGN_STAGE_DONE")
 		state.add_theme_color_override("font_color", Palette.ACCENT)
@@ -217,10 +226,36 @@ func _stage_row(stage: CampaignStageData) -> Button:
 		state.add_theme_font_size_override("font_size", 28)
 	elif stage.rhinegold > 0:
 		state.text = tr("UI_REWARD").format({"amount": stage.rhinegold})
-	line.add_child(state)
+	line.add_child(state_box)
 	if not open:
 		row.modulate = Color(1, 1, 1, 0.7)
 	return row
+
+
+## One pip per ending: gold when found, hollow when still to find.
+static func _ending_pips(found: int, total: int, size: int) -> HBoxContainer:
+	var pips := HBoxContainer.new()
+	pips.name = "EndingPips"
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	pips.add_theme_constant_override("separation", roundi(size * 0.45))
+	for index: int in total:
+		var pip := Panel.new()
+		pip.name = "Pip_%d" % index
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pip.custom_minimum_size = Vector2(size, size)
+		var style := StyleBoxFlat.new()
+		style.set_corner_radius_all(size)
+		style.anti_aliasing = true
+		if index < found:
+			style.bg_color = Palette.ACCENT
+		else:
+			style.bg_color = Color(0, 0, 0, 0)
+			style.border_color = Palette.TEXT_MUTED
+			style.set_border_width_all(maxi(2, roundi(size * 0.14)))
+		pip.add_theme_stylebox_override("panel", style)
+		pips.add_child(pip)
+	return pips
 
 
 ## The tutorial stage's kind, as a gold badge ("TUTORIAL") so it can be found to play it again.
@@ -300,16 +335,24 @@ func show_stage(stage: CampaignStageData) -> void:
 	var reward: Label = _centered("", 26, Palette.ACCENT if not done else Palette.TEXT_MUTED)
 	reward.name = "StageReward"
 	if stage.is_interlude():
-		reward.text = tr("UI_INTERLUDE_ENDINGS").format({
-			"found": CampaignProgress.endings_found(stage).size(),
-			"total": stage.endings.size(),
-		})
+		var found: int = CampaignProgress.endings_found(stage).size()
+		reward.text = tr("UI_INTERLUDE_ENDINGS").format({"found": found, "total": stage.endings.size()})
+		reward.add_theme_color_override("font_color", Palette.ACCENT if found >= stage.endings.size() else Palette.TEXT)
+		content.add_child(_ending_pips(found, stage.endings.size(), 26))
 	elif done:
 		reward.text = tr("UI_CAMPAIGN_STAGE_DONE")
 	elif stage.rhinegold > 0:
 		var reward_key: String = "UI_CAMPAIGN_FIRST_WIN" if stage.is_duel() else "UI_CAMPAIGN_FIRST_READ"
 		reward.text = tr(reward_key).format({"amount": stage.rhinegold})
 	content.add_child(reward)
+	# An Interlude played but not to all its endings says so, to invite a replay.
+	var found_endings: int = CampaignProgress.endings_found(stage).size() if stage.is_interlude() else 0
+	if found_endings > 0 and found_endings < stage.endings.size():
+		var left: Label = _centered("", 26, Palette.ACCENT)
+		left.name = "EndingsLeft"
+		left.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		left.text = tr("UI_INTERLUDE_ENDINGS_LEFT").format({"left": stage.endings.size() - found_endings})
+		content.add_child(left)
 	if not open:
 		var locked: Label = _centered("UI_CAMPAIGN_LOCKED", 24, Palette.TEXT_MUTED)
 		locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

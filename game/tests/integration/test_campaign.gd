@@ -361,6 +361,18 @@ func test_the_campaign_lists_the_scenes_and_locks_the_later_stages() -> void:
 	assert_str((map.find_child("Stage_rg_1", true, false).find_child("StageState", true, false) as Label).text).is_equal(
 		tr("UI_CAMPAIGN_ENDINGS_FOUND").format({"found": 1, "total": interlude.endings.size()})
 	)
+	# The endings still to find stand out: one pip per ending, gold when found, the count not gold yet.
+	var pips: HBoxContainer = map.find_child("Stage_rg_1", true, false).find_child("EndingPips", true, false) as HBoxContainer
+	assert_int(pips.get_child_count()).is_equal(interlude.endings.size())
+	assert_that((pips.get_child(0).get_theme_stylebox("panel") as StyleBoxFlat).bg_color).is_equal(Palette.ACCENT)
+	assert_float((pips.get_child(1).get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a).is_equal(0.0)
+	assert_that((map.find_child("Stage_rg_1", true, false).find_child("StageState", true, false) as Label).get_theme_color("font_color")).is_equal(Palette.TEXT)
+	map.call("show_stage", interlude)
+	assert_str((map.find_child("EndingsLeft", true, false) as Label).text).is_equal(
+		tr("UI_INTERLUDE_ENDINGS_LEFT").format({"left": interlude.endings.size() - 1})
+	)
+	map.call("_close_overlay")
+	await get_tree().process_frame
 	assert_str((map.find_child("Stage_rg_2", true, false).find_child("StageState", true, false) as Label).text).is_equal(tr("UI_CAMPAIGN_NEXT"))
 	# The tutorial wears a badge, to be found again; the other stages do not.
 	assert_object(map.find_child("Stage_rg_2", true, false).find_child("TutorialBadge", true, false)).is_not_null()
