@@ -1,7 +1,7 @@
 # Architecture
 
 > High-level structure of the Godot project and the rules that keep it maintainable.
-> Status: Draft · Last updated: 2026-10-28
+> Status: Draft · Last updated: 2026-12-29
 
 ## Stack
 
@@ -70,7 +70,7 @@ Keep them few and thin.
 | `CardDatabase` | Loads all `CardData` resources at startup, lookup by ID |
 | `SaveManager` | Read/write player profile ([07-persistence](07-persistence.md)) |
 | `SceneRouter` | Screen transitions, back-button handling |
-| `AudioManager` | Music / SFX buses, leitmotif stingers |
+| `AudioManager` | Music on the `Music` bus: one track at a time, faded in / out across screens, played again after a pause (`game/autoload/audio_manager.gd`, [UI implementation](06-ui-implementation.md#audio)); SFX and leitmotif stingers later |
 | `Settings` | User settings (volumes, language, last Quick match choices) |
 
 The `Match` itself is **not** an autoload: it is created per duel and owned by the duel scene.

@@ -1,7 +1,7 @@
 # Audio tools
 
 > Recommended software and workflow for music (Wagner leitmotifs) and sound effects. Direction and rights: [functional/08-art-and-audio.md](../functional/08-art-and-audio.md).
-> Status: Draft · Last updated: 2026-10-28
+> Status: Draft · Last updated: 2026-12-29
 
 Prices and licences change — check them before buying.
 
@@ -19,13 +19,15 @@ flowchart LR
 
 The game ships **rendered audio** (OGG / WAV). MIDI files stay in the source folder.
 
+> **Decision (2026-12-29):** the leitmotifs are rendered by the project's own script sampler, `tools/music/` (Python), from free recordings of real instruments: see [Rendering pipeline](#rendering-pipeline-toolsmusic). MuseScore + Muse Sounds stays the fallback if a motif needs a sound the free banks lack.
+
 ## Music
 
 ### Sources
 
 | Source | Use | Rights |
 |--------|-----|--------|
-| **IMSLP** (imslp.org) | Full scores and vocal scores of the four operas | Wagner's scores are public domain; check each scan's edition notes |
+| **IMSLP** (imslp.org) | Full scores and vocal scores of the four operas | Wagner's scores are public domain; check each scan's edition notes. The scores used are listed under [Scores](#scores) (links only: the PDFs are not stored in the repository) |
 | MIDI files found online | Avoid, or verify the licence | A third-party sequencing can carry its own rights |
 | Commercial recordings | **Not usable** | Performers' / producers' rights |
 
@@ -35,13 +37,59 @@ The game ships **rendered audio** (OGG / WAV). MIDI files stay in the source fol
 |------|-------------|--------------|-------|
 | **Write / arrange the leitmotifs** | **MuseScore Studio** (free) | Dorico SE (free, limited), Sibelius | Enter notes from the score, play back, export MIDI. With **Muse Sounds** (free orchestral library via Muse Hub) it renders a convincing orchestra directly |
 | **DAW (orchestration, mix, export)** | **Reaper** | LMMS (free), Ardour (open source), FL Studio, Cubase | Reaper: cheap licence, long evaluation period, lightweight |
-| **Orchestral samples** | **Spitfire LABS** (free), **BBC Symphony Orchestra Discover** (free) | Sonatina Symphonic Orchestra (free SFZ), paid libraries later | Wagner needs brass (horns, Wagner tubas) and strings — test brass quality first |
+| **Orchestral samples** | **Philharmonia Orchestra samples** (horns), **VSCO 2 CE** (contrabass, bassoon) — used by `tools/music/` | Spitfire LABS, BBC Symphony Orchestra Discover (plug-ins, need a DAW), paid libraries later | Wagner needs brass (horns, Wagner tubas) and strings — test brass quality first ([what was tried](#sample-banks)) |
 
-Typical work for one leitmotif stinger (2–8 s): find the motif in the score → enter it in MuseScore → render with Muse Sounds or export MIDI to Reaper with orchestral samples → mix → export OGG.
+Typical work for one leitmotif stinger (2–8 s): find the motif in the score → transcribe it in a `tools/music/<motif>.py` script (concert pitch) → render → listen, compare stems and excerpts → export OGG. The script also writes a MIDI file, to open the arrangement in MuseScore.
+
+### Rendering pipeline (`tools/music/`)
+
+| File | Role |
+|------|------|
+| `fetch_samples.py` | Downloads the sample banks into `tools/music/samples/` (not versioned: the Philharmonia licence forbids sharing the raw samples) |
+| `sampler.py` | The sampler: picks the recording for each note, places notes, holds long notes, adds a concert hall, writes WAV, OGG Vorbis and MIDI |
+| `rhine_motif.py` | The Rhine motif (validated 2026-12-29), one script per motif |
+| `requirements.txt` | NumPy, SciPy, soundfile (libsndfile ≥ 1.1: mp3 reading, OGG writing) |
+
+```bash
+pip install -r tools/music/requirements.txt
+python tools/music/fetch_samples.py          # once, ~130 MB
+python tools/music/rhine_motif.py            # → tools/music/out/rhine_motif.wav / .ogg / .mid
+python tools/music/rhine_motif.py --stem horns --clip 6,16   # one section, one excerpt
+python tools/music/rhine_motif.py --pedal 0.5                # pedal level against the horns
+```
+
+Renders go to `tools/music/out/` (not versioned); a validated `.ogg` is copied into `game/assets/audio/music/` (in the game: `rhine_motif.ogg`, on the Campaign screen for *Das Rheingold*, [UI implementation](../technical/06-ui-implementation.md#audio)). Credit its sample banks in `CREDITS.md`.
+
+How the sampler keeps it natural (each rule fixes something heard as "synthetic" during the Rhine motif test, 2026-12-29):
+
+- **One recording per note, moved at most 2 semitones**, brought down rather than up (pitching up turns nasal). Long takes first, at the dynamic of the score (piano for the prelude).
+- **Recorded levels kept** for the horns (one session, one dynamic): normalising each note made the high notes stick out.
+- **Long notes** (the pedal) are strokes alternating between two different recordings, joined by a 0.5 s equal-power crossfade. Never overlap a recording with a shifted copy of itself, nor several detuned copies: that comb-filters (a flanger or chorus swirl).
+- **No synthesis, no fixed low-pass**: a fixed low-pass on a high note leaves a near sine wave.
+- **Hall**: early reflections, then a tail whose highs die faster than its lows (2.3 s low, 0.9 s high).
+
+**Testing a render:** the author listens and gives the timestamps that sound wrong. Locate the culprit with `--stem horns` / `--stem pedal` and short `--clip` excerpts, check which note plays at that time (`start × eighth length`), then compare variants of that passage only.
+
+### Sample banks
+
+| Bank | Licence | Verdict (2026-12-29) |
+|------|---------|----------------------|
+| **Philharmonia Orchestra** sound samples ([page](https://philharmonia.co.uk/resources/sound-samples/)) | Free, including in commercial works; must not be sold or shared "as is" as samples or a sampler instrument | **Used for the horns**: every note at pp / p / mf / ff, long piano takes on most of the horn's range (mp3) |
+| **VSCO 2 Community Edition** ([GitHub](https://github.com/sgossner/VSCO-2-CE)) | CC0 | **Used for the contrabass and bassoon pedal**. Its horns were rejected: a gap between C4 and D5, so the motif's top notes were stretched from far away |
+| University of Iowa MIS ([page](https://theremin.music.uiowa.edu/MIS.html)) | Free, no restrictions | Rejected for horns: no pp / mf recordings for C3–B3, and its mf high notes, recorded in an anechoic room, sound like a sine wave |
+| Own additive synthesis | — | Rejected: "too synthetic" |
+
+### Scores
+
+Links only; the PDFs are not stored in the repository.
+
+| Motif | Score | Where |
+|-------|-------|-------|
+| Rhine (nature) motif — `rhine_motif.py` | *Das Rheingold*, Scene 1, Schott full score (Mainz, 1873) — [IMSLP #33405](https://imslp.org/wiki/Special:ImagefromIndex/33405) on the [*Das Rheingold* page](https://imslp.org/wiki/Das_Rheingold,_WWV_86A_(Wagner,_Richard)) | Vorspiel, from page 1: horns in E-flat (sound a major sixth lower; the bass-clef notes an octave lower still), contrabasses with the low string tuned to E-flat |
 
 ### Leitmotifs to produce first (from [08-art-and-audio](../functional/08-art-and-audio.md#music))
 
-Rhinegold · Ring · Valhalla · Curse · Sword (Nothung) · Ride of the Valkyries · Magic Fire · Twilight (Götterdämmerung).
+Rhinegold · Ring · Valhalla · Curse · Sword (Nothung) · Ride of the Valkyries · Magic Fire · Twilight (Götterdämmerung). Done: the Rhine (nature) motif of the prelude, as a first test of the pipeline (2026-12-29), played on the Campaign screen while *Das Rheingold* is in view.
 
 ## Sound effects
 
@@ -66,6 +114,6 @@ Possible for prototyping. For the final game, check the tool's commercial terms 
 | SFX | WAV 16-bit (short), OGG (long) | WAV = lowest latency |
 | Loudness | Music ~ −16 LUFS, SFX balanced against music | Keep consistent across files |
 
-- Godot audio buses (`game/default_bus_layout.tres`): `Master` → `Music`, `SFX`, with their volumes set from Settings (0 mutes the bus). A `Stingers` bus will be added with the first stingers.
+- Godot audio buses (`game/default_bus_layout.tres`): `Master` → `Music`, `SFX`, with their volumes set from Settings (0 mutes the bus). A `Stingers` bus will be added with the first stingers. Music is played by the `AudioManager` autoload ([UI implementation](../technical/06-ui-implementation.md#audio)).
 - For layered / adaptive music (e.g. add the Curse motif over the board music while the Ring is held), look at Godot's `AudioStreamInteractive` / `AudioStreamSynchronized` (Godot 4.3+).
 - Keep a `CREDITS.md` entry for every third-party sound (source URL + licence).

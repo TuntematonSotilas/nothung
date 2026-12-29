@@ -1,7 +1,7 @@
 # Art & audio
 
 > Visual and sound direction, and rights constraints on assets.
-> Status: Draft · Last updated: 2026-11-12
+> Status: Draft · Last updated: 2026-12-29
 
 ## Art direction
 
@@ -161,10 +161,10 @@ Buttons can get a painted frame instead of the flat theme colours:
 ### Music
 
 - Wagner's scores are public domain, **but recordings are not**: performances are protected by performers' and producers' rights. Use only:
-  - our own arrangements of the public-domain scores (written as MIDI, then rendered to audio — see [audio tools](../tools/audio-tools.md)), or
+  - our own arrangements of the public-domain scores, rendered to audio from free recordings of real instruments by `tools/music/` (decided 2026-12-29, see [audio tools](../tools/audio-tools.md#rendering-pipeline-toolsmusic)), or
   - recordings explicitly licensed for reuse (e.g. CC0 / public-domain recordings, to be verified individually).
 - Use **leitmotifs** as short stingers: Rhinegold motif when earning Rhinegold, Valhalla motif for Gods, Ride motif for Valkyries, Sword motif for Nothung, curse motif when the Ring hurts its holder.
-- Background loops per board / chapter.
+- Background loops per board / chapter. First one (2026-12-29): the Rhine motif of the *Das Rheingold* prelude, on the Campaign screen while that chapter is in view ([campaign](05-game-modes.md#campaign)); played again after a pause rather than looped seamlessly, since each render has its own swell and fade-out.
 
 ### Sound effects
 

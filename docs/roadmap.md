@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-18
+> Status: Draft · Last updated: 2026-12-29
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -21,7 +21,7 @@ Tick items (`- [x]`) as they are done. A milestone is complete when its **Done w
 | 7 | [Test matches](#7--test-matches) | Artifacts and the Ring checked in real matches on the phone | Done |
 | 8 | [Campaign](#8--campaign) | The four chapters and the epilogue playable | Done (native review in milestone 11) |
 | 9 | [Art](#9--art) | Every visual painted: no placeholder or stand-in left | In progress |
-| 10 | [Audio](#10--audio) | Music and sound effects in the game | To do |
+| 10 | [Audio](#10--audio) | Music and sound effects in the game | In progress |
 | 11 | [Release](#11--release) | Internal build on Google Play | To do |
 
 ```mermaid
@@ -216,7 +216,12 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 
 ## 10 — Audio
 
-- [ ] Leitmotif stingers and first music loop ([audio tools](tools/audio-tools.md))
+- [x] Music rendering tool `tools/music/`: a Python sampler from free recordings of real instruments (Philharmonia horns, VSCO contrabass and bassoon), sample download script, WAV / OGG / MIDI output ([rendering pipeline](tools/audio-tools.md#rendering-pipeline-toolsmusic))
+- [x] First leitmotif validated by ear: the Rhine motif of the *Das Rheingold* prelude (`tools/music/rhine_motif.py`, score linked in [audio tools](tools/audio-tools.md#scores))
+- [x] Audio playback: the `AudioManager` autoload on the `Music` bus (fades between screens, played again after a pause); the Rhine motif on the Campaign screen while *Das Rheingold* is in view ([UI implementation](technical/06-ui-implementation.md#audio))
+- [ ] Leitmotif stingers ([list](tools/audio-tools.md#leitmotifs-to-produce-first-from-08-art-and-audio)): Rhinegold when earning Rhinegold, Valhalla, Ride, Sword, Curse…
+- [ ] Background music loops per board / chapter
+- [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
 
 ## 11 — Release

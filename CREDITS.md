@@ -37,3 +37,18 @@ Licence: [Creative Commons Attribution 3.0](https://creativecommons.org/licenses
 | `trait_charge.svg` | Fist | Lorc |
 | `trait_invisible.svg` | Ghost | Lorc |
 | `trait_valhalla.svg` | Greek temple | Delapouite |
+
+## Music
+
+The music is our own arrangement of Richard Wagner's public-domain scores, rendered by `tools/music/` from recordings of real instruments ([audio tools](docs/tools/audio-tools.md#rendering-pipeline-toolsmusic)). No commercial recording is used.
+
+| File | Score | Samples |
+|------|-------|---------|
+| `game/assets/audio/music/rhine_motif.ogg` | *Das Rheingold*, Vorspiel — Schott full score (1873), [IMSLP #33405](https://imslp.org/wiki/Special:ImagefromIndex/33405) | Horns: Philharmonia Orchestra · contrabass, bassoon: VSCO 2 CE |
+
+### Sample banks
+
+| Bank | Source | Licence |
+|------|--------|---------|
+| Philharmonia Orchestra sound samples | [philharmonia.co.uk](https://philharmonia.co.uk/resources/sound-samples/) | Free to use, including in commercial works; the samples themselves may not be sold or shared "as is" (they are not in this repository) |
+| Versilian Studios Chamber Orchestra 2 — Community Edition (VSCO 2 CE) | [github.com/sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |

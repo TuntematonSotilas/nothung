@@ -34,3 +34,8 @@ game/reports/
 
 # Test framework, installed by tools/install_gdunit4.sh (pinned version)
 game/addons/gdUnit4/
+
+# Music tool: downloaded sample banks (tools/music/fetch_samples.py) and renders
+tools/music/samples/
+tools/music/out/
+__pycache__/

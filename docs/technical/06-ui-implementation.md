@@ -1,7 +1,7 @@
 # UI implementation
 
 > How screens and interactions from [functional/07-ui-ux.md](../functional/07-ui-ux.md) are built in Godot.
-> Status: In progress · Last updated: 2026-12-09
+> Status: In progress · Last updated: 2026-12-29
 
 ## Display settings (`project.godot`)
 
@@ -104,6 +104,12 @@ sequenceDiagram
 - While a sequence runs, `DuelFx` stops taps (`MOUSE_FILTER_STOP`) and `_apply_action` ignores drags; the AI waits for `idle` before its next step, so each AI action is seen.
 - Floating numbers (damage, heal, gain) are not awaited; `DuelFx.floats_remaining()` tells how long the last one still shows. A finished match waits `RESULTS_PAUSE` (1 s at speed 1; a floating text may start just after the match ends), then until no animation runs and no floating text shows, then `RESULTS_PAUSE` again, before the results (`_show_results_after_fx()`), so the damage that ended it is seen. At animation speed 0 the results show at once.
 - Speed from `Settings.animation_speed` (not a user setting, not saved; 1 in the game): durations are divided by it; `0` (instant) skips the animations and refreshes at once. UI integration tests run at instant speed; `tests/integration/test_duel_fx.gd` checks the animations.
+
+## Audio
+
+- `AudioManager` autoload (`autoload/audio_manager.gd`, registered after `SceneRouter`, `PROCESS_MODE_ALWAYS`): one `MusicPlayer` (`AudioStreamPlayer` on the `Music` bus, whose volume comes from `Settings`). `play_music(stream)` fades the current track out (`FADE_OUT` 1.5 s) then fades the new one in (`FADE_IN` 0.6 s, from `SILENT_DB`); asking for the track already playing does nothing, so it carries on across screens; `stop_music()` (= `play_music(null)`) fades out; `current_music()` is the track asked for. A track that ends plays again after `LOOP_GAP` (4 s, timer `LoopGap`): the renders have their own swell and fade-out, so they are imported without loop (`loop=false`).
+- Music files: `assets/audio/music/<name>.ogg` (OGG Vorbis, rendered by `tools/music/`, [audio tools](../tools/audio-tools.md#rendering-pipeline-toolsmusic)).
+- Campaign: `CHAPTER_MUSIC` (chapter id → music path; `rheingold` → `rhine_motif.ogg`). `chapter_in_view()` is the last chapter whose heading (`Chapter_<id>`) is above the middle of the visible list; `_update_music()` runs once the list is laid out and on each scroll (`value_changed` of the vertical scroll bar); `_exit_tree()` stops the music (opening a duel, Back to the menu).
 
 ## Localisation
 

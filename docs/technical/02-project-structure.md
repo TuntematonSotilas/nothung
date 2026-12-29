@@ -1,7 +1,7 @@
 # Project structure
 
 > Folder layout of the repository and the Godot project, plus naming conventions.
-> Status: Draft · Last updated: 2026-10-30
+> Status: Draft · Last updated: 2026-12-29
 
 ## Repository
 
@@ -10,7 +10,7 @@ ring_card_game/
 ├── docs/                  # This documentation
 ├── cards/                 # Card source of truth: one Markdown table per faction (gods.md, nibelungs.md…)
 ├── game/                  # Godot project root (project.godot lives here)
-├── tools/                 # Scripts: install_gdunit4.sh, card_pipeline.gd (Markdown → .tres)
+├── tools/                 # Scripts: install_gdunit4.sh, card_pipeline.gd (Markdown → .tres), music/ (leitmotif sampler)
 ├── README.md
 └── LICENSE
 ```

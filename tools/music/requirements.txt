@@ -1,0 +1,3 @@
+numpy
+scipy
+soundfile>=0.12  # libsndfile >= 1.1: mp3 reading, OGG Vorbis writing

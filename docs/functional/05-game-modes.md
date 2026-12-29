@@ -1,7 +1,7 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-12-11
+> Status: Draft · Last updated: 2026-12-29
 
 ## Overview
 
@@ -72,6 +72,8 @@ The **epilogue** is the last stage of *Götterdämmerung*, under its own "Epilog
 Stage names and opponents are a draft, written with the chapters. The chapters are written in `campaign/<chapter>.md` ([data model](../technical/03-data-model.md#campaign-sources)).
 
 The **Campaign screen** lists every chapter in one scroll: the opera's title, its acts (or, for *Das Rheingold*, its scenes) and one row per stage (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
+
+**Music** (2026-12-29): the chapter in view on the Campaign screen plays its music — *Das Rheingold*: the Rhine motif of the prelude (horns over the low E-flat pedal, about one minute), played again after a few seconds of silence. It goes on through the stage panel, the introductions and the Interludes, fades out when the list scrolls to another chapter, and when the player leaves the screen (a duel, the menu). The other chapters have no music yet.
 
 **Duels**
 

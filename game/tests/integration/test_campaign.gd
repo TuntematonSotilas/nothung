@@ -30,6 +30,29 @@ func after_test() -> void:
 	SaveManager.match_path = _saved["match_path"]
 	SaveManager.profile = _saved["profile"]
 	DuelSetup.next = null
+	AudioManager.stop_music()
+
+
+func test_das_rheingold_plays_its_music_while_in_view() -> void:
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(String(map.chapter_in_view())).is_equal("rheingold")
+	assert_object(AudioManager.current_music()).is_not_null()
+	assert_str(AudioManager.current_music().resource_path).is_equal(map.CHAPTER_MUSIC[&"rheingold"])
+	# Scrolled down to Die Walküre, which has no music yet: silence.
+	var scroll: ScrollContainer = map.find_child("CampaignScroll", true, false) as ScrollContainer
+	var walkure: Control = map.find_child("Chapter_walkure", true, false) as Control
+	scroll.scroll_vertical = int(walkure.position.y)
+	await get_tree().process_frame
+	assert_str(String(map.chapter_in_view())).is_equal("walkure")
+	assert_object(AudioManager.current_music()).is_null()
+	scroll.scroll_vertical = 0
+	await get_tree().process_frame
+	assert_object(AudioManager.current_music()).is_not_null()
+	# Leaving the campaign (a duel, the menu) fades it out.
+	map.free()
+	assert_object(AudioManager.current_music()).is_null()
 
 
 func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:
