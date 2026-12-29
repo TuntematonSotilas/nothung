@@ -33,26 +33,41 @@ func after_test() -> void:
 	AudioManager.stop_music()
 
 
-func test_das_rheingold_plays_its_music_while_in_view() -> void:
+func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
 	var map: Control = await _open("res://scenes/screens/campaign.tscn")
 	await get_tree().process_frame
-	await get_tree().process_frame
-	assert_str(String(map.chapter_in_view())).is_equal("rheingold")
-	assert_object(AudioManager.current_music()).is_not_null()
-	assert_str(AudioManager.current_music().resource_path).is_equal(map.CHAPTER_MUSIC[&"rheingold"])
-	# Scrolled down to Die Walküre, which has no music yet: silence.
-	var scroll: ScrollContainer = map.find_child("CampaignScroll", true, false) as ScrollContainer
-	var walkure: Control = map.find_child("Chapter_walkure", true, false) as Control
-	scroll.scroll_vertical = int(walkure.position.y)
-	await get_tree().process_frame
-	assert_str(String(map.chapter_in_view())).is_equal("walkure")
+	# The list itself is silent.
 	assert_object(AudioManager.current_music()).is_null()
-	scroll.scroll_vertical = 0
-	await get_tree().process_frame
+	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
+	map.call("play_stage", interlude)
 	assert_object(AudioManager.current_music()).is_not_null()
-	# Leaving the campaign (a duel, the menu) fades it out.
-	map.free()
+	assert_str(AudioManager.current_music().resource_path).is_equal(map.STAGE_MUSIC[&"rg_1"])
+	# Through the choices and the ending screen, then faded out after Continue.
+	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
+	_tap_to_choice(dialogue)
+	(dialogue.find_child("ChoiceButton_2", true, false) as Button).pressed.emit()
+	_tap_to_choice(dialogue)
+	(dialogue.find_child("ChoiceButton_1", true, false) as Button).pressed.emit()
+	while is_instance_valid(dialogue) and not dialogue.is_queued_for_deletion():
+		dialogue.next_line()
+	await get_tree().process_frame
+	var screen: Control = map.find_child("InterludeEnding", true, false) as Control
+	assert_object(screen).is_not_null()
+	assert_object(AudioManager.current_music()).is_not_null()
+	(screen.find_child("ContinueButton", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
 	assert_object(AudioManager.current_music()).is_null()
+	# Back leaves it and its music too.
+	map.call("play_stage", interlude)
+	assert_object(AudioManager.current_music()).is_not_null()
+	assert_bool(map.call("handle_back")).is_true()
+	await get_tree().process_frame
+	assert_object(AudioManager.current_music()).is_null()
+	# Other stages have no music (yet).
+	map.call("play_stage", CardDatabase.get_stage(&"rg_2"))
+	assert_object(AudioManager.current_music()).is_null()
+	map.queue_free()
+	await get_tree().process_frame
 
 
 func test_the_prologue_follows_the_four_scenes_of_das_rheingold() -> void:

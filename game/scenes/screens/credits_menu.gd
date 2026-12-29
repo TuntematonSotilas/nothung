@@ -2,7 +2,8 @@ extends Control
 
 ## Credits (opened from Settings, docs/functional/07-ui-ux.md): the game and its author, after Wagner;
 ## the music (score, sample banks); the game-icons.net icons by author (CC BY 3.0); the engine, its
-## licence and its third-party components. The content comes from Credits (data/credits.gd).
+## licence and, folded behind a button, its third-party components. The content comes from Credits
+## (data/credits.gd).
 
 const TEXT_WIDTH: int = 900
 
@@ -47,10 +48,16 @@ func _ready() -> void:
 	var licence: Label = _line(Engine.get_license_text(), 18, Palette.TEXT_MUTED)
 	licence.name = "EngineLicence"
 	engine.add_child(licence)
-	engine.add_child(_line(tr("UI_CREDITS_THIRD_PARTY"), 24))
+	# The components' list is long (licences Godot asks to include): folded until asked for.
+	var unfold: Button = MenuUI.button("UI_CREDITS_THIRD_PARTY", 88, 24)
+	unfold.name = "ThirdPartyButton"
+	unfold.toggle_mode = true
+	engine.add_child(unfold)
 	var components: Label = _line("\n".join(Credits.engine_components()), 18, Palette.TEXT_MUTED)
 	components.name = "EngineComponents"
+	components.visible = false
 	engine.add_child(components)
+	unfold.toggled.connect(func(shown: bool) -> void: components.visible = shown)
 
 
 ## A section: a gap, its heading (none for the first) and a column for its lines.

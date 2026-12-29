@@ -58,7 +58,7 @@ python tools/music/rhine_motif.py --stem horns --clip 6,16   # one section, one 
 python tools/music/rhine_motif.py --pedal 0.5                # pedal level against the horns
 ```
 
-Renders go to `tools/music/out/` (not versioned); a validated `.ogg` is copied into `game/assets/audio/music/` (in the game: `rhine_motif.ogg`, on the Campaign screen for *Das Rheingold*, [UI implementation](../technical/06-ui-implementation.md#audio)). Credit it in `CREDITS.md` and in `game/data/credits.gd` (`MUSIC`, shown on the Credits screen; a test fails if a music file is not credited).
+Renders go to `tools/music/out/` (not versioned); a validated `.ogg` is copied into `game/assets/audio/music/` (in the game: `rhine_motif.ogg`, during the *Rhine's depths* Interlude, [UI implementation](../technical/06-ui-implementation.md#audio)). Credit it in `CREDITS.md` and in `game/data/credits.gd` (`MUSIC`, shown on the Credits screen; a test fails if a music file is not credited).
 
 How the sampler keeps it natural (each rule fixes something heard as "synthetic" during the Rhine motif test, 2026-12-29):
 
@@ -89,7 +89,7 @@ Links only; the PDFs are not stored in the repository.
 
 ### Leitmotifs to produce first (from [08-art-and-audio](../functional/08-art-and-audio.md#music))
 
-Rhinegold · Ring · Valhalla · Curse · Sword (Nothung) · Ride of the Valkyries · Magic Fire · Twilight (Götterdämmerung). Done: the Rhine (nature) motif of the prelude, as a first test of the pipeline (2026-12-29), played on the Campaign screen while *Das Rheingold* is in view.
+Rhinegold · Ring · Valhalla · Curse · Sword (Nothung) · Ride of the Valkyries · Magic Fire · Twilight (Götterdämmerung). Done: the Rhine (nature) motif of the prelude, as a first test of the pipeline (2026-12-29), played during the *Rhine's depths* Interlude (scene 1).
 
 ## Sound effects
 

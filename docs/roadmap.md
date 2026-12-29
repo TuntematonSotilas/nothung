@@ -218,11 +218,11 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 
 - [x] Music rendering tool `tools/music/`: a Python sampler from free recordings of real instruments (Philharmonia horns, VSCO contrabass and bassoon), sample download script, WAV / OGG / MIDI output ([rendering pipeline](tools/audio-tools.md#rendering-pipeline-toolsmusic))
 - [x] First leitmotif validated by ear: the Rhine motif of the *Das Rheingold* prelude (`tools/music/rhine_motif.py`, score linked in [audio tools](tools/audio-tools.md#scores))
-- [x] Audio playback: the `AudioManager` autoload on the `Music` bus (fades between screens, played again after a pause); the Rhine motif on the Campaign screen while *Das Rheingold* is in view ([UI implementation](technical/06-ui-implementation.md#audio))
+- [x] Audio playback: the `AudioManager` autoload on the `Music` bus (fades between screens, played again after a pause); the Rhine motif during the *Rhine's depths* Interlude (scene 1) ([UI implementation](technical/06-ui-implementation.md#audio))
 - [ ] Leitmotif stingers ([list](tools/audio-tools.md#leitmotifs-to-produce-first-from-08-art-and-audio)): Rhinegold when earning Rhinegold, Valhalla, Ride, Sword, Curse…
 - [ ] Background music loops per board / chapter
 - [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render
-- [x] In-game Credits screen (Settings → About → Credits): author, music, icons by author (required by CC BY 3.0), Godot's licence and components; `data/credits.gd` kept the same as `CREDITS.md` by a test ([UI/UX](functional/07-ui-ux.md))
+- [x] In-game Credits screen (Settings → About → Credits): author, music, icons by author (required by CC BY 3.0), Godot's licence and its components (folded behind a button); `data/credits.gd` kept the same as `CREDITS.md` by a test ([UI/UX](functional/07-ui-ux.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
 
 ## 11 — Release

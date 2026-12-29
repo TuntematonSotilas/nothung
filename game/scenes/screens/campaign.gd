@@ -5,7 +5,7 @@ extends Control
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
 ## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
 ## Interlude plays with its choices (InterludePlayer) up to one of its endings; the epilogue is a
-## dialogue, done once read. The chapter in view plays its music, if it has one (CHAPTER_MUSIC).
+## dialogue, done once read. An Interlude with music (STAGE_MUSIC) plays it while it lasts.
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
 const KIND_ICONS: Dictionary = {
@@ -23,10 +23,10 @@ const KIND_KEYS: Dictionary = {
 	CampaignStageData.Kind.EPILOGUE: "UI_CAMPAIGN_KIND_EPILOGUE",
 }
 const DIFFICULTY_KEYS: Array[String] = ["UI_DIFFICULTY_EASY", "UI_DIFFICULTY_NORMAL", "UI_DIFFICULTY_HARD"]
-## The music of a chapter, played by AudioManager while that chapter is in view (rendered by
-## tools/music/, docs/tools/audio-tools.md).
-const CHAPTER_MUSIC: Dictionary = {
-	&"rheingold": "res://assets/audio/music/rhine_motif.ogg",
+## The music of an Interlude, played by AudioManager from its start to its end (or Back); rendered by
+## tools/music/ (docs/tools/audio-tools.md).
+const STAGE_MUSIC: Dictionary = {
+	&"rg_1": "res://assets/audio/music/rhine_motif.ogg",
 }
 
 var _scroll: ScrollContainer
@@ -47,35 +47,11 @@ func _ready() -> void:
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 12)
 	_scroll.add_child(_list)
-	_scroll.get_v_scroll_bar().value_changed.connect(_on_scrolled)
 	_refresh()
-	_update_music.call_deferred()
 
 
 func _exit_tree() -> void:
 	AudioManager.stop_music()
-
-
-func _on_scrolled(_value: float) -> void:
-	_update_music()
-
-
-## The chapter in view: the last one whose heading is above the middle of the visible list.
-func chapter_in_view() -> StringName:
-	var line: float = _scroll.scroll_vertical + _scroll.size.y * 0.5
-	var current: StringName = &""
-	for chapter: CampaignChapterData in CardDatabase.chapters():
-		var heading: Control = _list.get_node_or_null(NodePath("Chapter_%s" % chapter.id)) as Control
-		if heading != null and (current.is_empty() or heading.position.y <= line):
-			current = chapter.id
-	return current
-
-
-func _update_music() -> void:
-	if not is_inside_tree():
-		return
-	var path: String = CHAPTER_MUSIC.get(chapter_in_view(), "")
-	AudioManager.play_music(load(path) as AudioStream if not path.is_empty() else null)
 
 
 ## Lets a swipe that starts on anything in the list (headings, gaps, rows) reach the scroll.
@@ -409,7 +385,12 @@ func play_stage(stage: CampaignStageData) -> void:
 		return
 	_close_overlay()
 	if stage.is_interlude():
-		InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
+		var player: InterludePlayer = InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
+		var music: String = STAGE_MUSIC.get(stage.id, "")
+		if not music.is_empty():
+			AudioManager.play_music(load(music) as AudioStream)
+			# Freed at the end (after its ending's Continue) or by Back: the music fades out.
+			player.tree_exiting.connect(AudioManager.stop_music)
 		return
 	if stage.kind == CampaignStageData.Kind.EPILOGUE:
 		DialogueBox.play(self, stage.before, _on_epilogue_read.bind(stage), stage)

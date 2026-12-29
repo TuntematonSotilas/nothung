@@ -676,7 +676,12 @@ func test_the_credits_show_the_author_music_icons_and_engine() -> void:
 		assert_object(screen.find_child("Icons_%s" % pair[0], true, false)).is_not_null()
 	assert_str(all).contains("Greek temple")
 	assert_str((screen.find_child("EngineLicence", true, false) as Label).text).contains("Godot Engine contributors")
-	assert_str((screen.find_child("EngineComponents", true, false) as Label).text).contains("FreeType")
+	# The engine's third-party components: folded behind a button.
+	var components: Label = screen.find_child("EngineComponents", true, false) as Label
+	assert_str(components.text).contains("FreeType")
+	assert_bool(components.visible).is_false()
+	(screen.find_child("ThirdPartyButton", true, false) as Button).button_pressed = true
+	assert_bool(components.visible).is_true()
 	screen.queue_free()
 
 
