@@ -174,7 +174,7 @@ Buttons can get a painted frame instead of the flat theme colours:
 ## Asset rights checklist
 
 - [ ] All artwork hand-drawn for the project by the author — no AI-generated images, no public-domain placeholders left ([artwork policy](../tools/art-tools.md#artwork-policy)).
-- [ ] Standard UI, faction and trait icons from game-icons.net credited in `CREDITS.md` (CC BY 3.0) — the only third-party images allowed ([icons](#icons)).
-- [ ] Every audio file has a documented source + licence (keep a `CREDITS.md`).
+- [ ] Standard UI, faction and trait icons from game-icons.net credited in `CREDITS.md` and on the in-game Credits screen (CC BY 3.0; `data/credits.gd`, checked by `tests/unit/test_credits.gd`) — the only third-party images allowed ([icons](#icons)).
+- [ ] Every audio file has a documented source + licence (`CREDITS.md` and the in-game Credits screen).
 - [ ] Fonts licensed for embedding in apps (e.g. SIL OFL).
 - [ ] Libretto quotes: German original is public domain; translations must be public domain or our own.

@@ -58,7 +58,7 @@ python tools/music/rhine_motif.py --stem horns --clip 6,16   # one section, one 
 python tools/music/rhine_motif.py --pedal 0.5                # pedal level against the horns
 ```
 
-Renders go to `tools/music/out/` (not versioned); a validated `.ogg` is copied into `game/assets/audio/music/` (in the game: `rhine_motif.ogg`, on the Campaign screen for *Das Rheingold*, [UI implementation](../technical/06-ui-implementation.md#audio)). Credit its sample banks in `CREDITS.md`.
+Renders go to `tools/music/out/` (not versioned); a validated `.ogg` is copied into `game/assets/audio/music/` (in the game: `rhine_motif.ogg`, on the Campaign screen for *Das Rheingold*, [UI implementation](../technical/06-ui-implementation.md#audio)). Credit it in `CREDITS.md` and in `game/data/credits.gd` (`MUSIC`, shown on the Credits screen; a test fails if a music file is not credited).
 
 How the sampler keeps it natural (each rule fixes something heard as "synthetic" during the Rhine motif test, 2026-12-29):
 
@@ -116,4 +116,4 @@ Possible for prototyping. For the final game, check the tool's commercial terms 
 
 - Godot audio buses (`game/default_bus_layout.tres`): `Master` → `Music`, `SFX`, with their volumes set from Settings (0 mutes the bus). A `Stingers` bus will be added with the first stingers. Music is played by the `AudioManager` autoload ([UI implementation](../technical/06-ui-implementation.md#audio)).
 - For layered / adaptive music (e.g. add the Curse motif over the board music while the Ring is held), look at Godot's `AudioStreamInteractive` / `AudioStreamSynchronized` (Godot 4.3+).
-- Keep a `CREDITS.md` entry for every third-party sound (source URL + licence).
+- Keep a `CREDITS.md` entry for every third-party sound (source URL + licence), and the same in `game/data/credits.gd` for the in-game Credits screen.

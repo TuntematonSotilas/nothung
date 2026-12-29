@@ -1,9 +1,11 @@
 extends Control
 
-## Settings: music and sound-effect volumes, language, home background, theme, reset progress.
+## Settings: music and sound-effect volumes, language, home background, theme, reset progress, and
+## the Credits.
 ## Every change is applied and saved at once (Settings); the screen is rebuilt when the language or the
 ## theme changes, so its own texts and colours follow. Resetting progress asks for confirmation first.
 
+const CREDITS_SCENE: String = "res://scenes/screens/credits_menu.tscn"
 const LANGUAGES: Array[String] = ["", "en", "de", "es", "fr"]
 ## Language names are written in their own language (not translated).
 const LANGUAGE_NAMES: Dictionary = {"en": "English", "de": "Deutsch", "es": "Español", "fr": "Français"}
@@ -57,6 +59,12 @@ func _build() -> void:
 	progress.add_theme_constant_override("separation", 16)
 	body.add_child(progress)
 	_show_reset_button(progress, false)
+
+	body.add_child(_section("UI_ABOUT"))
+	var credits: Button = MenuUI.button("UI_CREDITS")
+	credits.name = "CreditsButton"
+	credits.pressed.connect(func() -> void: SceneRouter.go_to(CREDITS_SCENE))
+	body.add_child(credits)
 
 
 ## Default and each home background owned (a thumbnail each); the one in use is selected. Without

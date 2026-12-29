@@ -222,6 +222,7 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 - [ ] Leitmotif stingers ([list](tools/audio-tools.md#leitmotifs-to-produce-first-from-08-art-and-audio)): Rhinegold when earning Rhinegold, Valhalla, Ride, Sword, Curse…
 - [ ] Background music loops per board / chapter
 - [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render
+- [x] In-game Credits screen (Settings → About → Credits): author, music, icons by author (required by CC BY 3.0), Godot's licence and components; `data/credits.gd` kept the same as `CREDITS.md` by a test ([UI/UX](functional/07-ui-ux.md))
 - [ ] Sound effects: draw, play, attack, damage, death, end turn
 
 ## 11 — Release

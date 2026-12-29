@@ -1,0 +1,85 @@
+class_name Credits
+extends RefCounted
+
+## What the Credits screen shows (docs/functional/07-ui-ux.md): the author, the music (score, sample
+## banks), the game-icons.net icons (CC BY 3.0: each icon's author must be credited) and the engine.
+## The same list as CREDITS.md at the repository root; tests/unit/test_credits.gd keeps them in step
+## and checks that every icon and music file shipped is credited.
+
+const AUTHOR: String = "Gaël"
+const ICONS_SOURCE: String = "game-icons.net"
+const ICONS_LICENCE: String = "CC BY 3.0 — creativecommons.org/licenses/by/3.0"
+
+## A music file of assets/audio/music/: its title (translated), the score it was arranged from and the
+## sample banks it was played with (proper names, not translated).
+const MUSIC: Array[Dictionary] = [
+	{
+		"file": "rhine_motif.ogg",
+		"title": "MUSIC_RHINE_MOTIF",
+		"score": "Das Rheingold, Vorspiel — Schott, Mainz 1873 (IMSLP #33405)",
+		"samples": "Philharmonia Orchestra (philharmonia.co.uk) · VSCO 2 Community Edition (CC0)",
+	},
+]
+
+## Every icon of ui/icons/ (card-type icons are drawn by the author and live elsewhere).
+const ICONS: Array[Dictionary] = [
+	{"file": "energy.svg", "icon": "Electric", "author": "Sbed"},
+	{"file": "life.svg", "icon": "Hearts", "author": "Skoll"},
+	{"file": "attack.svg", "icon": "Crossed swords", "author": "Lorc"},
+	{"file": "pause.svg", "icon": "Pause button", "author": "Guard13007"},
+	{"file": "end_turn.svg", "icon": "Next button", "author": "Delapouite"},
+	{"file": "undo.svg", "icon": "Anticlockwise rotation", "author": "Delapouite"},
+	{"file": "close.svg", "icon": "Cross mark", "author": "Lorc"},
+	{"file": "settings.svg", "icon": "Cog", "author": "Lorc"},
+	{"file": "nibelheim.svg", "icon": "Anvil impact", "author": "Lorc"},
+	{"file": "refresh.svg", "icon": "Cycle", "author": "Lorc"},
+	{"file": "victory.svg", "icon": "Laurel crown", "author": "Lorc"},
+	{"file": "achievements.svg", "icon": "Trophy", "author": "Lorc"},
+	{"file": "xp.svg", "icon": "Rune stone", "author": "Lorc"},
+	{"file": "remove.svg", "icon": "Cancel", "author": "Sbed"},
+	{"file": "my_decks.svg", "icon": "Card exchange", "author": "Delapouite"},
+	{"file": "ring.svg", "icon": "Ring", "author": "Delapouite"},
+	{"file": "interlude.svg", "icon": "Scroll unfurled", "author": "Lorc"},
+	{"file": "boss.svg", "icon": "Crowned skull", "author": "Lorc"},
+	{"file": "defeat.svg", "icon": "Broken shield", "author": "Lorc"},
+	{"file": "faction_gods.svg", "icon": "Barbed spear", "author": "Lorc"},
+	{"file": "faction_nibelungs.svg", "icon": "Anvil", "author": "Lorc"},
+	{"file": "faction_walsungs.svg", "icon": "Broadsword", "author": "Lorc"},
+	{"file": "faction_valkyries.svg", "icon": "Winged emblem", "author": "Lorc"},
+	{"file": "faction_neutral.svg", "icon": "Waves", "author": "Lorc"},
+	{"file": "trait_guard.svg", "icon": "Shield", "author": "Sbed"},
+	{"file": "trait_flying.svg", "icon": "Fluffy wing", "author": "Lorc"},
+	{"file": "trait_charge.svg", "icon": "Fist", "author": "Lorc"},
+	{"file": "trait_invisible.svg", "icon": "Ghost", "author": "Lorc"},
+	{"file": "trait_valhalla.svg", "icon": "Greek temple", "author": "Delapouite"},
+]
+
+
+## Icon names by author, the authors in alphabetical order: ["Delapouite", ["Next button", …]], …
+static func icons_by_author() -> Array:
+	var names: Dictionary = {}
+	for icon: Dictionary in ICONS:
+		var author: String = icon["author"]
+		# PackedStringArray is copied by value: append, then store it back.
+		var icons: PackedStringArray = names.get(author, PackedStringArray())
+		icons.append(icon["icon"])
+		names[author] = icons
+	var authors: Array = names.keys()
+	authors.sort()
+	var result: Array = []
+	for author: String in authors:
+		result.append([author, names[author]])
+	return result
+
+
+## The engine's third-party components and their licences, as Godot lists them ("FreeType — FTL").
+static func engine_components() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for component: Dictionary in Engine.get_copyright_info():
+		var licences: PackedStringArray = []
+		for part: Dictionary in component["parts"]:
+			var licence: String = part["license"]
+			if not licence in licences:
+				licences.append(licence)
+		lines.append("%s — %s" % [component["name"], ", ".join(licences)])
+	return lines

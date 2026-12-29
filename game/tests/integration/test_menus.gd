@@ -650,6 +650,36 @@ func test_settings_show_the_current_values() -> void:
 	screen.queue_free()
 
 
+func test_settings_open_the_credits() -> void:
+	var screen: Control = await _open("res://scenes/screens/settings_menu.tscn")
+	assert_object(screen.find_child("CreditsButton", true, false)).is_not_null()
+	assert_bool(ResourceLoader.exists(screen.CREDITS_SCENE)).is_true()
+	screen.queue_free()
+
+
+func test_the_credits_show_the_author_music_icons_and_engine() -> void:
+	Settings.set_language("fr")
+	var screen: Control = await _open("res://scenes/screens/credits_menu.tscn")
+	var texts: PackedStringArray = []
+	for label: Node in screen.find_children("*", "Label", true, false):
+		texts.append((label as Label).text)
+	var all: String = "\n".join(texts)
+	assert_str(all).contains("Créé par " + Credits.AUTHOR)
+	assert_str(tr((screen.find_child("MusicSection", true, false).get_node("Heading") as Label).text)).is_equal("MUSIQUE")
+	assert_str(all).contains("Le Rhin — L’Or du Rhin, prélude")
+	assert_str(all).contains("IMSLP #33405")
+	assert_str(all).contains("Philharmonia Orchestra")
+	assert_str(all).contains("CC BY 3.0")
+	assert_object(screen.find_child("Music_rhine_motif", true, false)).is_not_null()
+	# Every icon author, with their icons.
+	for pair: Array in Credits.icons_by_author():
+		assert_object(screen.find_child("Icons_%s" % pair[0], true, false)).is_not_null()
+	assert_str(all).contains("Greek temple")
+	assert_str((screen.find_child("EngineLicence", true, false) as Label).text).contains("Godot Engine contributors")
+	assert_str((screen.find_child("EngineComponents", true, false) as Label).text).contains("FreeType")
+	screen.queue_free()
+
+
 func test_settings_changes_are_applied_and_saved() -> void:
 	Settings.language = ""
 	var screen: Control = await _open("res://scenes/screens/settings_menu.tscn")

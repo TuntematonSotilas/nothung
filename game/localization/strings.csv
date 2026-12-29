@@ -1133,3 +1133,17 @@ On play, if you control Siegmund: Give all your units +1/+0.","Beim Ausspielen: 
 Beim Ausspielen, wenn du Siegmund kontrollierst: Gib allen deinen Einheiten +1/+0.","Al jugarse: Roba 1 carta.
 Al jugarse, si controlas Siegmund: Da +1/+0 a todas tus unidades.","À la pose : Pioche 1 carte.
 À la pose, si tu contrôles Siegmund : Donne +1/+0 à toutes tes unités."
+"UI_ABOUT","ABOUT","ÜBER DAS SPIEL","ACERCA DE","À PROPOS"
+"UI_CREDITS","CREDITS","MITWIRKENDE","CRÉDITOS","CRÉDITS"
+"UI_CREDITS_CREATED_BY","Created by {author}","Erstellt von {author}","Creado por {author}","Créé par {author}"
+"UI_CREDITS_AFTER_WAGNER","After Richard Wagner's Der Ring des Nibelungen","Nach Richard Wagners Der Ring des Nibelungen","Basado en El anillo del nibelungo de Richard Wagner","D’après L’Anneau du Nibelung de Richard Wagner"
+"UI_CREDITS_MUSIC","MUSIC","MUSIK","MÚSICA","MUSIQUE"
+"UI_CREDITS_MUSIC_INTRO","Arranged from Wagner's public-domain scores and played with recordings of real instruments.","Nach Wagners gemeinfreien Partituren arrangiert und mit Aufnahmen echter Instrumente gespielt.","Arreglada a partir de las partituras de Wagner, de dominio público, e interpretada con grabaciones de instrumentos reales.","Arrangée d’après les partitions de Wagner, dans le domaine public, et jouée avec des enregistrements de vrais instruments."
+"UI_CREDITS_SCORE","Score: {score}","Partitur: {score}","Partitura: {score}","Partition : {score}"
+"UI_CREDITS_SAMPLES","Samples: {samples}","Samples: {samples}","Muestras: {samples}","Échantillons : {samples}"
+"UI_CREDITS_ICONS","ICONS","SYMBOLE","ICONOS","ICÔNES"
+"UI_CREDITS_ICONS_INTRO","From {source}, licensed under {licence}. Recoloured for the game.","Von {source}, lizenziert unter {licence}. Für das Spiel umgefärbt.","De {source}, con licencia {licence}. Recoloreados para el juego.","De {source}, sous licence {licence}. Recolorées pour le jeu."
+"UI_CREDITS_ENGINE","ENGINE","ENGINE","MOTOR","MOTEUR"
+"UI_CREDITS_ENGINE_INTRO","Made with Godot Engine (godotengine.org).","Erstellt mit der Godot Engine (godotengine.org).","Hecho con Godot Engine (godotengine.org).","Réalisé avec le moteur Godot (godotengine.org)."
+"UI_CREDITS_THIRD_PARTY","Third-party components of the engine","Drittanbieter-Komponenten der Engine","Componentes de terceros del motor","Composants tiers du moteur"
+"MUSIC_RHINE_MOTIF","The Rhine — Das Rheingold, Prelude","Der Rhein — Das Rheingold, Vorspiel","El Rin — El oro del Rin, preludio","Le Rhin — L’Or du Rhin, prélude"
