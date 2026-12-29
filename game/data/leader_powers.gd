@@ -34,7 +34,8 @@ static func can_unlock(leader: LeaderData, index: int) -> bool:
 	return int(short["level"]) == 0 and int(short["rhinegold"]) == 0
 
 
-## Spends its price and keeps it unlocked; false (nothing spent) when it cannot be unlocked yet.
+## Spends its price and keeps it unlocked, and the player's decks of this Leader switch to it; false
+## (nothing spent) when it cannot be unlocked yet.
 static func unlock(leader: LeaderData, index: int) -> bool:
 	if not can_unlock(leader, index):
 		return false
@@ -43,6 +44,10 @@ static func unlock(leader: LeaderData, index: int) -> bool:
 	list.append(index)
 	list.sort()
 	all[String(leader.id)] = list
+	# The new power is put to use at once: every deck of this Leader plays it (changed in the deck editor).
+	for entry: Variant in SaveManager.profile.get("decks", []):
+		if entry is Dictionary and str((entry as Dictionary).get("leader", "")) == String(leader.id):
+			(entry as Dictionary)["power"] = index
 	# add_rhinegold saves the profile (with the power) and tells the screens.
 	SaveManager.add_rhinegold(-leader.powers[index - 1].price)
 	return true

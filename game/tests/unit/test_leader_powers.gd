@@ -75,6 +75,25 @@ func test_unlocking_needs_the_level_then_the_rhinegold() -> void:
 	assert_bool(LeaderPowers.unlock(wotan, 2)).is_false()
 
 
+func test_a_bought_power_is_put_to_use_in_the_leaders_decks() -> void:
+	var wotan: LeaderData = CardDatabase.get_leader(&"wotan")
+	SaveManager.profile["decks"] = [
+		{"id": "deck_1", "leader": "wotan", "power": 0, "cards": []},
+		{"id": "deck_2", "leader": "alberich", "power": 0, "cards": []},
+		{"id": "deck_3", "leader": "wotan", "power": 1, "cards": []},
+	]
+	SaveManager.profile["xp"] = 10000
+	SaveManager.add_rhinegold(1000)
+	assert_bool(LeaderPowers.unlock(wotan, 2)).is_true()
+	var decks: Array = SaveManager.profile["decks"]
+	assert_int(int(decks[0]["power"])).is_equal(2)
+	assert_int(int(decks[1]["power"])).is_equal(0)
+	assert_int(int(decks[2]["power"])).is_equal(2)
+	# Saved with the unlock.
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveManager.path))
+	assert_int(int(saved["decks"][0]["power"])).is_equal(2)
+
+
 func test_a_deck_plays_its_power_only_once_unlocked() -> void:
 	var entry: Dictionary = {"id": "deck_1", "leader": "wotan", "power": 2, "cards": []}
 	assert_int(DeckRules.to_deck_data(entry, CardDatabase).leader.power).is_equal(0)

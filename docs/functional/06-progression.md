@@ -112,7 +112,7 @@ Every finished Quick match gives XP, and so does each achievement claimed (in a 
 
 ## Leader powers
 
-Each Leader has its base ability and **two powers**: other versions of it, a little stronger. They are unlocked in **Nibelheim** (Leaders tab) once the player level is reached, for Rhinegold; each deck then chooses the version its Leader plays with (deck editor: **Change the Leader's power**). The AI plays a version of its Leader drawn at random in each Quick match.
+Each Leader has its base ability and **two powers**: other versions of it, a little stronger. They are unlocked in **Nibelheim** (Leaders tab) once the player level is reached, for Rhinegold; a power just bought is put to use at once — every deck of that Leader switches to it (2026-12-29) —, and each deck can still choose the version its Leader plays with (deck editor: **Change the Leader's power**). The AI plays a version of its Leader drawn at random in each Quick match.
 
 | Leader | Base ability | Power 1 — level 5, 300 Rhinegold | Power 2 — level 10, 600 Rhinegold |
 |--------|--------------|----------------------------------|-----------------------------------|
