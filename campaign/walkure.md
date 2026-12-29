@@ -77,8 +77,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 | wk_3 | card | player | sieglinde |
 | wk_3 | card | opponent | hundings_kinsmen |
 | wk_3 | card | opponent | gibichung_vassal |
-| wk_6 | life | opponent | 30 |
-| wk_6 | energy | opponent | 1 |
+| wk_6 | life | opponent | 25 |
 | wk_6 | ai | opponent | aggressive |
 | wk_8 | energy | player | 1 |
 | wk_8 | ai | opponent | aggressive |
