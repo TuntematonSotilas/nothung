@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-09
-- **Deciders:** Gaël
+- **Deciders:** TuntematonSotilas
 
 ## Context
 

@@ -6,7 +6,7 @@ extends RefCounted
 ## The same list as CREDITS.md at the repository root; tests/unit/test_credits.gd keeps them in step
 ## and checks that every icon and music file shipped is credited.
 
-const AUTHOR: String = "Gaël"
+const AUTHOR: String = "TuntematonSotilas"
 const ICONS_SOURCE: String = "game-icons.net"
 const ICONS_LICENCE: String = "CC BY 3.0 — creativecommons.org/licenses/by/3.0"
 
