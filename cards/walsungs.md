@@ -15,7 +15,7 @@ Led by Siegfried. Siegmund and Sieglinde, the wolf tribe of their childhood (Sie
 | horn_call | Siegfried's Horn Call | spell | | common | 1 | | | | | on_play: buff(selected_unit, 2, 0, charge) | |
 | winterstuerme | Winterstürme | spell | | common | 2 | | | | | on_play: buff(selected_unit, 2, 2) | love |
 | dragons_blood | Dragon's Blood | spell | | common | 2 | | | | | on_play: draw(2) | |
-| sword_in_the_ash_tree | The Sword in the Ash Tree | spell | | rare | 2 | | | | | on_play: draw(1); on_play[controls(siegmund)]: buff(all_friendly_units, 1, 0) | sword |
+| walsung_blood | Wälsung Blood | spell | | rare | 2 | | | | | on_play: draw(1); on_play[controls(siegmund)]: buff(all_friendly_units, 1, 0) | |
 | neidhoehle | Neidhöhle | spell | | rare | 3 | | | | | on_play: damage(selected_unit, 4); on_play: steal_ring() | sword |
 | nothung_broken | Nothung (broken) | artifact | weapon | legendary | 1 | | | | | | sword |
 | nothung | Nothung | artifact | relic, weapon | legendary | 0 | 3 | 0 | shatters_into(nothung_broken) | walsung | | sword |

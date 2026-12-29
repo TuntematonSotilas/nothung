@@ -380,7 +380,7 @@ Al morir durante tu turno: Gana 1 de Energía.","Garde.
 "CARD_HORN_CALL_NAME","Siegfried's Horn Call","Siegfrieds Hornruf","La llamada de Siegfried","Appel de cor de Siegfried"
 "CARD_WINTERSTUERME_NAME","Winterstürme","Winterstürme","Winterstürme","Winterstürme"
 "CARD_DRAGONS_BLOOD_NAME","Dragon's Blood","Drachenblut","Sangre de dragón","Sang du dragon"
-"CARD_SWORD_IN_THE_ASH_TREE_NAME","The Sword in the Ash Tree","Das Schwert im Eschenstamm","La espada en el fresno","L’Épée dans le frêne"
+"CARD_WALSUNG_BLOOD_NAME","Wälsung Blood","Wälsungenblut","Sangre de los Volsungos","Sang des Wälsungen"
 "CARD_NOTHUNG_BROKEN_NAME","Nothung (broken)","Nothung (zerbrochen)","Nothung (rota)","Nothung (brisée)"
 "CARD_NOTHUNG_NAME","Nothung","Nothung","Nothung","Nothung"
 "LEADER_SIEGFRIED_NAME","Siegfried","Siegfried","Siegfried","Siegfried"
@@ -402,11 +402,6 @@ Al jugarse, si controlas Nothung (rota): Reforja Nothung.","Walhalla.
 "CARD_HORN_CALL_RULES","On play: Give a unit +2/+0 and Charge.","Beim Ausspielen: Gib einer Einheit +2/+0 und Ansturm.","Al jugarse: Da +2/+0 y Carga a una unidad.","À la pose : Donne +2/+0 et Charge à une unité."
 "CARD_WINTERSTUERME_RULES","On play: Give a unit +2/+2.","Beim Ausspielen: Gib einer Einheit +2/+2.","Al jugarse: Da +2/+2 a una unidad.","À la pose : Donne +2/+2 à une unité."
 "CARD_DRAGONS_BLOOD_RULES","On play: Draw 2 cards.","Beim Ausspielen: Ziehe 2 Karten.","Al jugarse: Roba 2 cartas.","À la pose : Pioche 2 cartes."
-"CARD_SWORD_IN_THE_ASH_TREE_RULES","On play: Draw 1 card.
-On play, if you control Siegmund: Give all your units +1/+0.","Beim Ausspielen: Ziehe 1 Karte.
-Beim Ausspielen, wenn du Siegmund kontrollierst: Gib allen deinen Einheiten +1/+0.","Al jugarse: Roba 1 carta.
-Al jugarse, si controlas Siegmund: Da +1/+0 a todas tus unidades.","À la pose : Pioche 1 carte.
-À la pose, si tu contrôles Siegmund : Donne +1/+0 à toutes tes unités."
 "CARD_NOTHUNG_RULES","Bearer: Wälsung.
 Bearer gets +3/+0.
 When its bearer dies, it shatters into Nothung (broken).","Träger: Wälsung.
@@ -1133,3 +1128,8 @@ Al jugarse: Roba 1 carta.","Vol.
 "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_1","Then greet Valhalla for me, and Wotan, and Wälse. I will not follow you.","Dann grüße mir Walhall, und Wotan, und Wälse. Ich folge dir nicht.","Entonces saluda de mi parte al Valhalla, a Wotan y a Wälse. No te seguiré.","Alors salue pour moi le Walhalla, et Wotan, et Wälse. Je ne te suivrai pas."
 "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_2","If she lives on, watch over her for me, and I will follow you.","Wenn sie weiterlebt, so wache für mich über sie, und ich folge dir.","Si ella sigue viviendo, cuídala por mí, y te seguiré.","Si elle doit vivre, veille sur elle pour moi, et je te suivrai."
 "CAMPAIGN_WK_5_SIEGLINDE_CHOICE_3","Go back to Wotan. My sword will decide, not the gods.","Geh zurück zu Wotan. Mein Schwert wird entscheiden, nicht die Götter.","Vuelve con Wotan. Mi espada decidirá, no los dioses.","Retourne auprès de Wotan. C'est mon épée qui décidera, pas les dieux."
+"CARD_WALSUNG_BLOOD_RULES","On play: Draw 1 card.
+On play, if you control Siegmund: Give all your units +1/+0.","Beim Ausspielen: Ziehe 1 Karte.
+Beim Ausspielen, wenn du Siegmund kontrollierst: Gib allen deinen Einheiten +1/+0.","Al jugarse: Roba 1 carta.
+Al jugarse, si controlas Siegmund: Da +1/+0 a todas tus unidades.","À la pose : Pioche 1 carte.
+À la pose, si tu contrôles Siegmund : Donne +1/+0 à toutes tes unités."

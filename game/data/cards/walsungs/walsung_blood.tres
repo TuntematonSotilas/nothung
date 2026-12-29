@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://data/cards/ability_data.gd" id="1_irqn2"]
+[ext_resource type="Script" path="res://data/cards/effect_data.gd" id="2_22hme"]
+[ext_resource type="Script" path="res://data/cards/condition_data.gd" id="3_wv473"]
+[ext_resource type="Script" path="res://data/cards/card_data.gd" id="4_b5yw2"]
+
+[sub_resource type="Resource" id="Resource_yiiai"]
+script = ExtResource("2_22hme")
+kind = 1
+amount = 1
+
+[sub_resource type="Resource" id="Resource_e3vuo"]
+script = ExtResource("1_irqn2")
+effects = Array[ExtResource("2_22hme")]([SubResource("Resource_yiiai")])
+
+[sub_resource type="Resource" id="Resource_ftxs1"]
+script = ExtResource("3_wv473")
+kind = 1
+card_id = &"siegmund"
+
+[sub_resource type="Resource" id="Resource_14qfo"]
+script = ExtResource("2_22hme")
+kind = 5
+target = 4
+amount = 1
+
+[sub_resource type="Resource" id="Resource_uevty"]
+script = ExtResource("1_irqn2")
+condition = SubResource("Resource_ftxs1")
+effects = Array[ExtResource("2_22hme")]([SubResource("Resource_14qfo")])
+
+[resource]
+script = ExtResource("4_b5yw2")
+id = &"walsung_blood"
+faction = &"walsungs"
+type = 1
+rarity = 1
+cost = 2
+abilities = Array[ExtResource("1_irqn2")]([SubResource("Resource_e3vuo"), SubResource("Resource_uevty")])

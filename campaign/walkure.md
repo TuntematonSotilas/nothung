@@ -24,7 +24,7 @@ Campaign-only Leaders (never in Quick match, the collection or Nibelheim).
 
 | id | leader | cards |
 |----|--------|-------|
-| wk_siegmund | siegmund | wolfing, wolfing, forest_wolf, forest_wolf, siegfrieds_bear, siegfrieds_bear, grane, grane, winterstuerme, winterstuerme, sword_in_the_ash_tree, sword_in_the_ash_tree, horn_call, horn_call, dragons_blood, dragons_blood, sieglinde, walse, brunnhilde_protector, woodbird |
+| wk_siegmund | siegmund | wolfing, wolfing, forest_wolf, forest_wolf, siegfrieds_bear, siegfrieds_bear, grane, grane, winterstuerme, winterstuerme, walsung_blood, walsung_blood, horn_call, horn_call, dragons_blood, dragons_blood, sieglinde, walse, brunnhilde_protector, woodbird |
 | wk_hunding | hunding | hundings_kinsmen, hundings_kinsmen, hunding, hunding, gibichung_vassal, gibichung_vassal, gunther, gunther, hagens_call, hagens_call, hagens_spear, hagens_spear, the_norns, the_norns, giants_wage, giants_wage, woodbird, woodbird, erda, valhalla_in_flames |
 
 ## Speakers

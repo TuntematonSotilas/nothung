@@ -176,7 +176,7 @@ Wälsungs starter variants (400 matches per pairing, Wälsungs win rate):
 | Sturdier units, Spear-breaker 1 damage, cost 3 | 13 % | 6 % |
 | + Spear-breaker cost 2, *Winterstürme* +2/+2, *Horn Call* +2/+0, *Siegfried's Bear* Guard | 40 % | 25 % |
 | Same with Spear-breaker 2 damage, cost 3 | 94 % | 38 % |
-| + *Wolf Cub* (now *Wölfing*) 2/1, *Sword in the Ash Tree*: with Siegmund, units +1/+0 | 43 % | 26 % |
+| + *Wolf Cub* (now *Wölfing*) 2/1, *Sword in the Ash Tree* (now *Wälsung Blood*): with Siegmund, units +1/+0 | 43 % | 26 % |
 | **+ stronger key units (Sieglinde 3/4, Wälse 4/4, Siegmund 5/4, Grane 4/3, Brünnhilde 3/4) — retained** | **59 %** | **44 %** |
 
 The ×2 against the Gods is very sensitive: the Spear-breaker stays at 1 damage. Retained triangle (row wins against column, 400 matches each):
