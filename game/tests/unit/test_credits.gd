@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 
 const ICONS_DIR: String = "res://ui/icons"
 const MUSIC_DIR: String = "res://assets/audio/music"
+const SFX_DIR: String = "res://assets/audio/sfx"
 
 
 func _files(directory: String, extension: String) -> PackedStringArray:
@@ -37,6 +38,17 @@ func test_every_music_file_is_credited_and_every_credited_one_exists() -> void:
 	assert_array(Array(credited)).is_equal(Array(_files(MUSIC_DIR, "ogg")))
 
 
+func test_every_sound_effect_is_credited_and_every_credited_one_exists() -> void:
+	var credited: PackedStringArray = []
+	for sound: Dictionary in Credits.SOUNDS:
+		credited.append(sound["file"])
+		assert_str(tr(sound["label"])).is_not_equal(sound["label"])
+	credited.sort()
+	var shipped: PackedStringArray = _files(SFX_DIR, "wav") + _files(SFX_DIR, "ogg")
+	shipped.sort()
+	assert_array(Array(credited)).is_equal(Array(shipped))
+
+
 func test_the_game_and_credits_md_say_the_same() -> void:
 	var text: String = _credits_md()
 	assert_str(text).is_not_empty()
@@ -45,6 +57,9 @@ func test_the_game_and_credits_md_say_the_same() -> void:
 		assert_bool(text.contains(row)).override_failure_message("CREDITS.md lacks: " + row).is_true()
 	for track: Dictionary in Credits.MUSIC:
 		assert_bool(text.contains("game/assets/audio/music/" + String(track["file"]))).is_true()
+	for sound: Dictionary in Credits.SOUNDS:
+		var path: String = "game/assets/audio/sfx/" + String(sound["file"])
+		assert_bool(text.contains(path)).override_failure_message("CREDITS.md lacks " + path).is_true()
 
 
 func test_icons_are_grouped_by_author_in_alphabetical_order() -> void:

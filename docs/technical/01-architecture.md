@@ -70,7 +70,7 @@ Keep them few and thin.
 | `CardDatabase` | Loads all `CardData` resources at startup, lookup by ID |
 | `SaveManager` | Read/write player profile ([07-persistence](07-persistence.md)) |
 | `SceneRouter` | Screen transitions, back-button handling |
-| `AudioManager` | Music on the `Music` bus: one track at a time, faded in / out across screens, played again after a pause (`game/autoload/audio_manager.gd`, [UI implementation](06-ui-implementation.md#audio)); SFX and leitmotif stingers later |
+| `AudioManager` | Music on the `Music` bus: one track at a time, faded in / out across screens, played again after a pause; sound effects on the `SFX` bus, several at once (`game/autoload/audio_manager.gd`, [UI implementation](06-ui-implementation.md#audio)) |
 | `Settings` | User settings (volumes, language, last Quick match choices) |
 
 The `Match` itself is **not** an autoload: it is created per duel and owned by the duel scene.

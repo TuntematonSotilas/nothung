@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-29
+> Status: Draft · Last updated: 2026-12-30
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -223,7 +223,8 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 - [ ] Background music loops per board / chapter
 - [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render
 - [x] In-game Credits screen (Settings → About → Credits): author, music, icons by author (required by CC BY 3.0), Godot's licence and its components (folded behind a button); `data/credits.gd` kept the same as `CREDITS.md` by a test ([UI/UX](functional/07-ui-ux.md))
-- [ ] Sound effects: draw, play, attack, damage, death, end turn
+- [x] Sound effects in the duel: card drawn, card played, attack, spell (CC0 recordings), victory and defeat (brass pieces composed with `tools/music/stingers.py`), credited on the Credits screen
+- [ ] Sound effects: damage, death, end turn
 
 ## 11 — Release
 

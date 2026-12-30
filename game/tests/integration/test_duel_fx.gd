@@ -28,6 +28,7 @@ func test_spell_plays_over_the_old_board_then_refreshes() -> void:
 	var play: PlayCardAction = duel.call("_find_play_action", 700, 952) as PlayCardAction
 	assert_object(play).is_not_null()
 	duel.call("_apply_action", play)
+	assert_str(String(AudioManager.last_sfx)).is_equal("spell")
 	# The rules state is already resolved; the screen still shows the old board while the spell flies.
 	assert_int(state.player(0).hand.size()).is_equal(0)
 	assert_int(state.player(1).board.size()).is_equal(0)
@@ -58,6 +59,7 @@ func test_lethal_attack_lunges_then_the_unit_dies() -> void:
 	var attacker_view: CardView = (duel.get("_own_board") as HFlowContainer).get_child(0) as CardView
 
 	duel.call("_apply_action", duel.call("_find_attack_action", 950, 952, -1))
+	assert_str(String(AudioManager.last_sfx)).is_equal("attack")
 	assert_int(state.player(1).board.size()).is_equal(0)
 	# The real attacker is hidden while its ghost lunges.
 	assert_float(attacker_view.modulate.a).is_equal(0.0)
@@ -77,9 +79,11 @@ func test_drawn_card_is_revealed_when_its_ghost_lands() -> void:
 	var fx: DuelFx = duel.get("_fx") as DuelFx
 	state.player(0).hand.add(CardInstance.new(CardDatabase.get_card(&"freia"), 0, 800))
 	(duel.get("_pending_events") as Array).append(GameEvent.new(&"card_drawn", 0, 800))
+	AudioManager.last_sfx = &""
 	duel.call("_play_fx", null)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	assert_str(String(AudioManager.last_sfx)).is_equal("card_draw")
 	var drawn: CardView = duel.call("_find_view", 800) as CardView
 	assert_object(drawn).is_not_null()
 	assert_float(drawn.modulate.a).is_equal(0.0)
@@ -87,6 +91,17 @@ func test_drawn_card_is_revealed_when_its_ghost_lands() -> void:
 
 	await _wait_idle(fx)
 	assert_float(drawn.modulate.a).is_equal(1.0)
+	duel.queue_free()
+	await get_tree().process_frame
+
+
+func test_a_unit_played_sounds_like_a_card_laid_down() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([&"nibelung_miner"], 10)
+	var fx: DuelFx = duel.get("_fx") as DuelFx
+	AudioManager.last_sfx = &""
+	duel.call("_apply_action", duel.call("_find_play_action", 700, -1))
+	assert_str(String(AudioManager.last_sfx)).is_equal("card_play")
+	await _wait_idle(fx)
 	duel.queue_free()
 	await get_tree().process_frame
 
@@ -221,5 +236,6 @@ func test_results_wait_for_the_damage_that_ended_the_match() -> void:
 		frames += 1
 	assert_bool(duel.get("_results_shown")).is_true()
 	assert_float(fx.floats_remaining()).is_equal(0.0)
+	assert_str(String(AudioManager.last_sfx)).is_equal("defeat")
 	duel.queue_free()
 	await get_tree().process_frame

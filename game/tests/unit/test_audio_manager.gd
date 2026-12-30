@@ -65,3 +65,22 @@ func test_a_stopped_music_does_not_come_back_after_the_pause() -> void:
 	_player().finished.emit()
 	_audio.stop_music()
 	assert_bool((_audio.get_node("LoopGap") as Timer).is_stopped()).is_true()
+
+
+func test_every_sound_effect_exists_and_plays_on_the_sfx_bus() -> void:
+	for sfx_name: StringName in AudioManagerScript.SFX:
+		assert_bool(ResourceLoader.exists(AudioManagerScript.SFX[sfx_name])).override_failure_message(String(sfx_name)).is_true()
+		assert_bool(_audio.play_sfx(sfx_name)).is_true()
+	var voice: AudioStreamPlayer = _audio.get_node("SfxPlayer0") as AudioStreamPlayer
+	assert_str(String(voice.bus)).is_equal("SFX")
+	assert_bool(_audio.play_sfx(&"unknown")).is_false()
+
+
+func test_sound_effects_overlap_then_reuse_the_oldest_voice() -> void:
+	for index: int in AudioManagerScript.SFX_VOICES + 1:
+		_audio.play_sfx(&"card_draw")
+	var playing: int = 0
+	for index: int in AudioManagerScript.SFX_VOICES:
+		if (_audio.get_node("SfxPlayer%d" % index) as AudioStreamPlayer).playing:
+			playing += 1
+	assert_int(playing).is_equal(AudioManagerScript.SFX_VOICES)

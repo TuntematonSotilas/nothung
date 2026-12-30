@@ -1,7 +1,7 @@
 # Audio tools
 
 > Recommended software and workflow for music (Wagner leitmotifs) and sound effects. Direction and rights: [functional/08-art-and-audio.md](../functional/08-art-and-audio.md).
-> Status: Draft · Last updated: 2026-12-29
+> Status: Draft · Last updated: 2026-12-30
 
 Prices and licences change — check them before buying.
 
@@ -48,11 +48,12 @@ Typical work for one leitmotif stinger (2–8 s): find the motif in the score �
 | `fetch_samples.py` | Downloads the sample banks into `tools/music/samples/` (not versioned: the Philharmonia licence forbids sharing the raw samples) |
 | `sampler.py` | The sampler: picks the recording for each note, places notes, holds long notes, adds a concert hall, writes WAV, OGG Vorbis and MIDI |
 | `rhine_motif.py` | The Rhine motif (validated 2026-12-29), one script per motif |
+| `stingers.py` | The duel's victory and defeat sounds (2026-12-30): a B-flat major trumpet fanfare, a horn cadence sinking to B-flat minor — our own short pieces, Philharmonia brass (`--only victory\|defeat`) |
 | `requirements.txt` | NumPy, SciPy, soundfile (libsndfile ≥ 1.1: mp3 reading, OGG writing) |
 
 ```bash
 pip install -r tools/music/requirements.txt
-python tools/music/fetch_samples.py          # once, ~130 MB
+python tools/music/fetch_samples.py          # once, ~130 MB (Philharmonia brass, VSCO pedal)
 python tools/music/rhine_motif.py            # → tools/music/out/rhine_motif.wav / .ogg / .mid
 python tools/music/rhine_motif.py --stem horns --clip 6,16   # one section, one excerpt
 python tools/music/rhine_motif.py --pedal 0.5                # pedal level against the horns
@@ -100,6 +101,18 @@ Rhinegold · Ring · Valhalla · Curse · Sword (Nothung) · Ride of the Valkyri
 | Record your own | Audacity + any decent USB mic or phone | Card shuffles, paper, metal (anvil for Nibelungs) — cheap and unique |
 
 Avoid retro generators (sfxr / jsfxr): their 8-bit sound doesn't fit the tone.
+
+**In the game (2026-12-30)** — chosen by ear among CC0 candidates from OpenGameArt; files in `game/assets/audio/sfx/`, trimmed and levelled to −3 dBFS, WAV 16-bit:
+
+| Sound | File | Source (CC0) |
+|-------|------|--------------|
+| Card drawn | `card_draw.wav` | Kenney, *Casino Audio* — card-shove-1 |
+| Card played | `card_play.wav` | Kenney, *Casino Audio* — card-place-3 |
+| Attack | `attack.wav` | artisticdude, *RPG Sound Pack* — swing2 |
+| Spell | `spell.wav` | JaggedStone, *Magic Spell SFX* — magical_1 |
+| Victory / defeat | `victory.ogg` / `defeat.ogg` | Composed for the game, `tools/music/stingers.py` (Philharmonia brass) |
+
+A new sound goes into `AudioManager.SFX`, `CREDITS.md` and `game/data/credits.gd` (`SOUNDS`); a test fails if a file is not credited.
 
 ## AI music / sound generators
 

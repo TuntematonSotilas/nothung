@@ -1606,8 +1606,10 @@ func _play_fx(action: Action) -> void:
 	for event: GameEvent in events:
 		match event.type:
 			&"card_played":
+				AudioManager.play_sfx(&"spell" if _is_spell(event) else &"card_play")
 				await _fx_spell(event, action)
 			&"attack_declared":
+				AudioManager.play_sfx(&"attack")
 				await _fx_attack(event)
 			&"damage_dealt":
 				_fx.play_damage(_unit_or_leader_rect(event.target_uid, 1 - event.player), event.amount, _automatic_source_name(event, action))
@@ -1640,6 +1642,7 @@ func _play_fx(action: Action) -> void:
 		# Let the containers place the new hand cards first.
 		await get_tree().process_frame
 		for event: GameEvent in drawn:
+			AudioManager.play_sfx(&"card_draw")
 			await _fx_draw(event)
 	_fx.end()
 	await _show_tutorial_tips()
@@ -1959,6 +1962,12 @@ func _card_part_rect(view: CardView, part: StringName) -> Rect2:
 	return rect
 
 
+## The card just played is a spell (it is already in its owner's graveyard).
+func _is_spell(event: GameEvent) -> bool:
+	var card: CardInstance = _match.get_state().player(event.player).graveyard.find(event.card_uid)
+	return card != null and card.data.type == CardData.Type.SPELL
+
+
 func _fx_spell(event: GameEvent, action: Action) -> void:
 	var play: PlayCardAction = action as PlayCardAction
 	var card: CardInstance = _match.get_state().player(event.player).graveyard.find(event.card_uid)
@@ -2057,6 +2066,11 @@ func _show_results() -> void:
 	heading.name = "ResultHeading"
 	heading.add_theme_constant_override("separation", roundi(8 * _ui_scale))
 	heading.add_child(_result_icon(_match.get_state().winner))
+	# A won or lost duel has its sound; a draw stays silent.
+	if _match.get_state().winner == HUMAN_PLAYER:
+		AudioManager.play_sfx(&"victory")
+	elif _match.get_state().winner >= 0:
+		AudioManager.play_sfx(&"defeat")
 	heading.add_child(status)
 	# The tutorial won: its frame first, centred above the result.
 	if _setup.campaign_stage != null and _setup.campaign_stage.kind == CampaignStageData.Kind.TUTORIAL \

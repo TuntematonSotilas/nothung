@@ -104,9 +104,12 @@ class PhilharmoniaInstrument:
     RANK = {"long": 0, "15": 1, "1": 2, "05": 3, "025": 4}
     SHARPS = {"A": "Bb", "C": "Db", "D": "Eb", "F": "Gb", "G": "Ab"}
 
-    def __init__(self, folder: Path, instrument: str, dynamic: str = "piano"):
+    def __init__(self, folder: Path, instrument: str, dynamic: str = "piano", fit_length: bool = False):
+        """fit_length: prefer the take whose length is closest to the note (short takes for short
+        notes: a crisp attack), instead of the longest one."""
         import soundfile  # mp3 decoding (libsndfile >= 1.1)
         self._sf = soundfile
+        self.fit_length = fit_length
         self.cache: dict[Path, np.ndarray] = {}
         self.takes: list[tuple[int, str, Path]] = []
         for path in folder.glob(f"{instrument}_*_{dynamic}_normal.mp3"):
@@ -145,7 +148,11 @@ class PhilharmoniaInstrument:
             if abs(shift) > 2:
                 continue
             short = max(0.0, seconds - self._held_for(path))
-            score = abs(shift) + (0.4 if shift > 0 else 0) + 3 * short + 0.2 * self.RANK[length]
+            if self.fit_length:
+                fit = 0.3 * abs(self._held_for(path) - seconds)
+            else:
+                fit = 0.2 * self.RANK[length]
+            score = abs(shift) + (0.4 if shift > 0 else 0) + 3 * short + fit
             if best is None or score < best[0]:
                 best = (score, take_key, path)
         if best is None:

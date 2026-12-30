@@ -21,6 +21,17 @@ const MUSIC: Array[Dictionary] = [
 	},
 ]
 
+## Every sound effect of assets/audio/sfx/: what it is (translated) and where it comes from (a "UI_"
+## key is translated, anything else is a proper name).
+const SOUNDS: Array[Dictionary] = [
+	{"file": "card_draw.wav", "label": "UI_SFX_CARD_DRAW", "credit": "Kenney — Casino Audio (CC0)"},
+	{"file": "card_play.wav", "label": "UI_SFX_CARD_PLAY", "credit": "Kenney — Casino Audio (CC0)"},
+	{"file": "attack.wav", "label": "UI_SFX_ATTACK", "credit": "artisticdude — RPG Sound Pack (CC0)"},
+	{"file": "spell.wav", "label": "UI_SFX_SPELL", "credit": "JaggedStone — Magic Spell SFX (CC0)"},
+	{"file": "victory.ogg", "label": "UI_SFX_VICTORY", "credit": "UI_CREDITS_OWN_BRASS"},
+	{"file": "defeat.ogg", "label": "UI_SFX_DEFEAT", "credit": "UI_CREDITS_OWN_BRASS"},
+]
+
 ## Every icon of ui/icons/ (card-type icons are drawn by the author and live elsewhere).
 const ICONS: Array[Dictionary] = [
 	{"file": "energy.svg", "icon": "Electric", "author": "Sbed"},

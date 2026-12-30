@@ -671,6 +671,11 @@ func test_the_credits_show_the_author_music_icons_and_engine() -> void:
 	assert_str(all).contains("Philharmonia Orchestra")
 	assert_str(all).contains("CC BY 3.0")
 	assert_object(screen.find_child("Music_rhine_motif", true, false)).is_not_null()
+	# The sound effects, each with its source.
+	for sound: Dictionary in Credits.SOUNDS:
+		assert_object(screen.find_child("Sound_%s" % String(sound["file"]).get_basename(), true, false)).is_not_null()
+	assert_str(all).contains("Carte piochée")
+	assert_str(all).contains("Kenney — Casino Audio (CC0)")
 	# Every icon author, with their icons.
 	for pair: Array in Credits.icons_by_author():
 		assert_object(screen.find_child("Icons_%s" % pair[0], true, false)).is_not_null()

@@ -52,3 +52,16 @@ The music is our own arrangement of Richard Wagner's public-domain scores, rende
 |------|--------|---------|
 | Philharmonia Orchestra sound samples | [philharmonia.co.uk](https://philharmonia.co.uk/resources/sound-samples/) | Free to use, including in commercial works; the samples themselves may not be sold or shared "as is" (they are not in this repository) |
 | Versilian Studios Chamber Orchestra 2 — Community Edition (VSCO 2 CE) | [github.com/sgossner/VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+## Sound effects
+
+| File | Sound | Source | Licence |
+|------|-------|--------|---------|
+| `game/assets/audio/sfx/card_draw.wav` | Card drawn — *card-shove-1* | Kenney, [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `game/assets/audio/sfx/card_play.wav` | Card played — *card-place-3* | Kenney, [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | CC0 1.0 |
+| `game/assets/audio/sfx/attack.wav` | Attack — *swing2* | artisticdude, [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | CC0 1.0 |
+| `game/assets/audio/sfx/spell.wav` | Spell — *magical_1* | JaggedStone, [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 1.0 |
+| `game/assets/audio/sfx/victory.ogg` | Victory — brass fanfare | Composed for the game (`tools/music/stingers.py`), played with the Philharmonia Orchestra samples | See [Sample banks](#sample-banks) |
+| `game/assets/audio/sfx/defeat.ogg` | Defeat — horn cadence | Composed for the game (`tools/music/stingers.py`), played with the Philharmonia Orchestra samples | See [Sample banks](#sample-banks) |
+
+The CC0 sounds were trimmed and levelled (−3 dBFS), otherwise unchanged.

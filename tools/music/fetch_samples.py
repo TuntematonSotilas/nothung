@@ -1,6 +1,6 @@
 """Download the sample banks used by the music scripts into tools/music/samples/ (not versioned).
 
-- Philharmonia Orchestra sound samples, French horn (~100 MB Brass archive, horn files kept):
+- Philharmonia Orchestra sound samples, brass (~100 MB archive: horn, trumpet, trombone, tuba):
   free to use, including in commercial works; must not be sold or shared "as is" as samples.
 - VSCO 2 Community Edition, solo contrabass (SusNV) and bassoon (sus): CC0.
 
@@ -27,21 +27,25 @@ def get(url: str) -> bytes:
         return response.read()
 
 
+PHILHARMONIA_BRASS_FOLDERS = ["french horn", "trumpet", "trombone", "tuba"]
+
+
 def fetch_philharmonia() -> None:
-    target = SAMPLES / "philharmonia" / "french horn"
-    if any(target.glob("*.mp3")):
-        print("Philharmonia horn: already there")
+    root = SAMPLES / "philharmonia"
+    if all(any((root / folder).glob("*.mp3")) for folder in PHILHARMONIA_BRASS_FOLDERS):
+        print("Philharmonia brass: already there")
         return
-    target.mkdir(parents=True, exist_ok=True)
     print("Philharmonia brass archive (~100 MB)…")
     archive = zipfile.ZipFile(io.BytesIO(get(PHILHARMONIA_BRASS)))
-    count = 0
+    counts = dict.fromkeys(PHILHARMONIA_BRASS_FOLDERS, 0)
     for entry in archive.namelist():
-        name = entry.split("/")[-1]
-        if entry.startswith("Brass/french horn/") and name.endswith(".mp3") and ".." not in name:
-            (target / name).write_bytes(archive.read(entry))
-            count += 1
-    print(f"Philharmonia horn: {count} files")
+        parts = entry.split("/")
+        name = parts[-1]
+        if len(parts) == 3 and parts[0] == "Brass" and parts[1] in counts and name.endswith(".mp3") and ".." not in name:
+            (root / parts[1]).mkdir(parents=True, exist_ok=True)
+            (root / parts[1] / name).write_bytes(archive.read(entry))
+            counts[parts[1]] += 1
+    print("Philharmonia brass:", ", ".join(f"{folder} {count}" for folder, count in counts.items()))
 
 
 def fetch_vsco() -> None:

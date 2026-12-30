@@ -1,7 +1,7 @@
 extends Control
 
 ## Credits (opened from Settings, docs/functional/07-ui-ux.md): the game and its author, after Wagner;
-## the music (score, sample banks); the game-icons.net icons by author (CC BY 3.0); the engine, its
+## the music (score, sample banks); the sound effects; the game-icons.net icons by author (CC BY 3.0); the engine, its
 ## licence and, folded behind a button, its third-party components. The content comes from Credits
 ## (data/credits.gd).
 
@@ -35,6 +35,13 @@ func _ready() -> void:
 		entry.add_child(_line(tr(track["title"]), 28))
 		entry.add_child(_line(tr("UI_CREDITS_SCORE").format({"score": track["score"]}), 22, Palette.TEXT_MUTED))
 		entry.add_child(_line(tr("UI_CREDITS_SAMPLES").format({"samples": track["samples"]}), 22, Palette.TEXT_MUTED))
+
+	var sounds: VBoxContainer = _section(body, "SoundsSection", "UI_CREDITS_SOUNDS")
+	for sound: Dictionary in Credits.SOUNDS:
+		var credit: String = sound["credit"]
+		var entry: VBoxContainer = _entry(sounds, "Sound_%s" % String(sound["file"]).get_basename())
+		entry.add_child(_line(tr(sound["label"]), 26))
+		entry.add_child(_line(tr(credit) if credit.begins_with("UI_") else credit, 22, Palette.TEXT_MUTED))
 
 	var icons: VBoxContainer = _section(body, "IconsSection", "UI_CREDITS_ICONS")
 	icons.add_child(_line(tr("UI_CREDITS_ICONS_INTRO").format({"source": Credits.ICONS_SOURCE, "licence": Credits.ICONS_LICENCE}), 24, Palette.TEXT_MUTED))
