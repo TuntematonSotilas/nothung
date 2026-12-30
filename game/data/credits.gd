@@ -63,7 +63,17 @@ const ICONS: Array[Dictionary] = [
 	{"file": "trait_charge.svg", "icon": "Fist", "author": "Lorc"},
 	{"file": "trait_invisible.svg", "icon": "Ghost", "author": "Lorc"},
 	{"file": "trait_valhalla.svg", "icon": "Greek temple", "author": "Delapouite"},
+	{"file": "sound_on.svg", "icon": "Speaker", "author": "Delapouite"},
+	{"file": "sound_off.svg", "icon": "Speaker off", "author": "Delapouite"},
 ]
+
+
+## The title key of a music file (its path or name), from MUSIC; "" if not credited.
+static func music_title(path: String) -> String:
+	for music: Dictionary in MUSIC:
+		if music["file"] == path.get_file():
+			return music["title"]
+	return ""
 
 
 ## Icon names by author, the authors in alphabetical order: ["Delapouite", ["Next button", …]], …

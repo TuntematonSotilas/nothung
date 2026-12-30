@@ -3,11 +3,15 @@ extends Node
 ## in and out across screens. A track that ends plays again after a pause (LOOP_GAP): the leitmotifs
 ## are rendered with their own swell and fade-out, so they are not looped seamlessly.
 ## Sound effects on the SFX bus: play_sfx(name), several at once (SFX_VOICES players).
+## The music can be muted for the session (set_music_muted(), the music frame's button): it goes on
+## silently. A spectrum analyser on the Music bus feeds the music frame's visualiser (music_spectrum()).
 
 const FADE_IN: float = 0.6
 const FADE_OUT: float = 1.5
 const LOOP_GAP: float = 4.0
 const SILENT_DB: float = -40.0
+## Volume of the music player while muted: inaudible.
+const MUTED_DB: float = -80.0
 ## Sound effects by name: assets/audio/sfx/<file> (sources and licences in CREDITS.md).
 const SFX: Dictionary = {
 	&"card_draw": "res://assets/audio/sfx/card_draw.wav",
@@ -29,6 +33,11 @@ var _sfx_streams: Dictionary = {}
 var _next_voice: int = 0
 ## The last sound effect asked for (tests).
 var last_sfx: StringName = &""
+## Muted with the music frame's button, until unmuted or the game closes.
+var music_muted: bool = false
+## The fade's volume (FADE_IN / FADE_OUT), applied unless muted.
+var _fade_db: float = 0.0
+var _spectrum: AudioEffectSpectrumAnalyzerInstance
 
 
 func _ready() -> void:
@@ -38,6 +47,7 @@ func _ready() -> void:
 	_player.bus = Settings.MUSIC_BUS
 	_player.finished.connect(_on_track_finished)
 	add_child(_player)
+	_add_spectrum_analyser()
 	_gap = Timer.new()
 	_gap.name = "LoopGap"
 	_gap.one_shot = true
@@ -81,7 +91,7 @@ func play_music(stream: AudioStream) -> void:
 	_kill_tween()
 	if _player.playing:
 		_tween = create_tween()
-		_tween.tween_property(_player, "volume_db", SILENT_DB, FADE_OUT)
+		_tween.tween_method(_set_fade_db, _fade_db, SILENT_DB, FADE_OUT)
 		_tween.tween_callback(_start_wanted)
 	else:
 		_start_wanted()
@@ -102,11 +112,11 @@ func _start_wanted() -> void:
 		_player.stream = null
 		return
 	_player.stream = _wanted
-	_player.volume_db = SILENT_DB
+	_set_fade_db(SILENT_DB)
 	_player.play()
 	_kill_tween()
 	_tween = create_tween()
-	_tween.tween_property(_player, "volume_db", 0.0, FADE_IN)
+	_tween.tween_method(_set_fade_db, SILENT_DB, 0.0, FADE_IN)
 
 
 func _on_track_finished() -> void:
@@ -117,8 +127,45 @@ func _on_track_finished() -> void:
 func _on_gap_done() -> void:
 	if _wanted != null and not _player.playing:
 		_player.stream = _wanted
-		_player.volume_db = 0.0
+		_set_fade_db(0.0)
 		_player.play()
+
+
+## Mutes or unmutes the music; it keeps playing (and looping) silently.
+func set_music_muted(muted: bool) -> void:
+	music_muted = muted
+	_apply_volume()
+
+
+## The Music bus's spectrum (magnitudes by frequency), for a visualiser; null without one.
+func music_spectrum() -> AudioEffectSpectrumAnalyzerInstance:
+	return _spectrum
+
+
+func _set_fade_db(volume_db: float) -> void:
+	_fade_db = volume_db
+	_apply_volume()
+
+
+func _apply_volume() -> void:
+	_player.volume_db = MUTED_DB if music_muted else _fade_db
+
+
+## Adds a spectrum analyser at the end of the Music bus (once) and keeps its instance.
+func _add_spectrum_analyser() -> void:
+	var bus: int = AudioServer.get_bus_index(Settings.MUSIC_BUS)
+	if bus < 0:
+		return
+	var index: int = -1
+	for effect: int in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, effect) is AudioEffectSpectrumAnalyzer:
+			index = effect
+	if index < 0:
+		var analyser := AudioEffectSpectrumAnalyzer.new()
+		analyser.fft_size = AudioEffectSpectrumAnalyzer.FFT_SIZE_1024
+		AudioServer.add_bus_effect(bus, analyser)
+		index = AudioServer.get_bus_effect_count(bus) - 1
+	_spectrum = AudioServer.get_bus_effect_instance(bus, index) as AudioEffectSpectrumAnalyzerInstance
 
 
 func _kill_tween() -> void:

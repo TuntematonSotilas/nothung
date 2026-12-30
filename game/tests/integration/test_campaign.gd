@@ -31,6 +31,7 @@ func after_test() -> void:
 	SaveManager.profile = _saved["profile"]
 	DuelSetup.next = null
 	AudioManager.stop_music()
+	AudioManager.set_music_muted(false)
 
 
 func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
@@ -54,9 +55,11 @@ func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
 	var screen: Control = map.find_child("InterludeEnding", true, false) as Control
 	assert_object(screen).is_not_null()
 	assert_object(AudioManager.current_music()).is_not_null()
+	assert_object(map.find_child("MusicFrame", true, false)).is_not_null()
 	(screen.find_child("ContinueButton", true, false) as Button).pressed.emit()
 	await get_tree().process_frame
 	assert_object(AudioManager.current_music()).is_null()
+	assert_object(map.find_child("MusicFrame", true, false)).is_null()
 	# Back leaves it and its music too.
 	map.call("play_stage", interlude)
 	assert_object(AudioManager.current_music()).is_not_null()
@@ -66,6 +69,44 @@ func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
 	# Other stages have no music (yet).
 	map.call("play_stage", CardDatabase.get_stage(&"rg_2"))
 	assert_object(AudioManager.current_music()).is_null()
+	map.queue_free()
+	await get_tree().process_frame
+
+
+func test_the_music_frame_shows_the_spectrum_the_title_and_mutes_the_music() -> void:
+	var previous: String = TranslationServer.get_locale()
+	TranslationServer.set_locale("fr")
+	var map: Control = await _open("res://scenes/screens/campaign.tscn")
+	await get_tree().process_frame
+	map.call("play_stage", CardDatabase.get_stage(&"rg_1"))
+	await get_tree().process_frame
+	var frame: MusicFrame = map.find_child("MusicFrame", true, false) as MusicFrame
+	assert_object(frame).is_not_null()
+	# Above the dialogue, at the top right.
+	assert_int(frame.layer).is_greater(0)
+	var panel: Control = frame.find_child("MusicPanel", true, false) as Control
+	var viewport: Vector2 = panel.get_viewport_rect().size
+	assert_float(panel.get_global_rect().end.x).is_equal_approx(viewport.x - MenuUI.SCREEN_MARGIN, 1.0)
+	assert_float(panel.get_global_rect().position.y).is_equal_approx(MenuUI.SCREEN_MARGIN, 1.0)
+	assert_object(frame.find_child("Spectrum", true, false)).is_not_null()
+	var title: Label = frame.find_child("MusicTitle", true, false) as Label
+	assert_str(tr(title.text)).is_equal("Le Rhin — L’Or du Rhin, prélude")
+	# The button mutes the music, which goes on, then brings it back.
+	var mute: Button = frame.find_child("MuteButton", true, false) as Button
+	var icon: TextureRect = mute.find_child("Icon", true, false) as TextureRect
+	assert_str(String(icon.get_meta(&"icon"))).is_equal("sound_on")
+	mute.pressed.emit()
+	assert_bool(AudioManager.music_muted).is_true()
+	assert_object(AudioManager.current_music()).is_not_null()
+	assert_str(String(icon.get_meta(&"icon"))).is_equal("sound_off")
+	mute.pressed.emit()
+	assert_bool(AudioManager.music_muted).is_false()
+	assert_str(String(icon.get_meta(&"icon"))).is_equal("sound_on")
+	# Back takes it away with the Interlude.
+	assert_bool(map.call("handle_back")).is_true()
+	await get_tree().process_frame
+	assert_object(map.find_child("MusicFrame", true, false)).is_null()
+	TranslationServer.set_locale(previous)
 	map.queue_free()
 	await get_tree().process_frame
 

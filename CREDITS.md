@@ -37,6 +37,8 @@ Licence: [Creative Commons Attribution 3.0](https://creativecommons.org/licenses
 | `trait_charge.svg` | Fist | Lorc |
 | `trait_invisible.svg` | Ghost | Lorc |
 | `trait_valhalla.svg` | Greek temple | Delapouite |
+| `sound_on.svg` | Speaker | Delapouite |
+| `sound_off.svg` | Speaker off | Delapouite |
 
 ## Music
 

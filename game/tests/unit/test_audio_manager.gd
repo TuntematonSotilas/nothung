@@ -67,6 +67,30 @@ func test_a_stopped_music_does_not_come_back_after_the_pause() -> void:
 	assert_bool((_audio.get_node("LoopGap") as Timer).is_stopped()).is_true()
 
 
+func test_muted_music_goes_on_silently_until_unmuted() -> void:
+	_audio.play_music(load(RHINE))
+	_audio.set_music_muted(true)
+	assert_bool(_player().playing).is_true()
+	assert_float(_player().volume_db).is_equal(AudioManagerScript.MUTED_DB)
+	# Still muted when it plays again after the pause.
+	_player().stop()
+	_player().finished.emit()
+	(_audio.get_node("LoopGap") as Timer).timeout.emit()
+	assert_float(_player().volume_db).is_equal(AudioManagerScript.MUTED_DB)
+	_audio.set_music_muted(false)
+	assert_float(_player().volume_db).is_greater(AudioManagerScript.SILENT_DB - 1.0)
+
+
+func test_the_music_bus_has_one_spectrum_analyser() -> void:
+	assert_object(_audio.music_spectrum()).is_not_null()
+	var bus: int = AudioServer.get_bus_index(&"Music")
+	var analysers: int = 0
+	for effect: int in AudioServer.get_bus_effect_count(bus):
+		if AudioServer.get_bus_effect(bus, effect) is AudioEffectSpectrumAnalyzer:
+			analysers += 1
+	assert_int(analysers).is_equal(1)
+
+
 func test_every_sound_effect_exists_and_plays_on_the_sfx_bus() -> void:
 	for sfx_name: StringName in AudioManagerScript.SFX:
 		assert_bool(ResourceLoader.exists(AudioManagerScript.SFX[sfx_name])).override_failure_message(String(sfx_name)).is_true()

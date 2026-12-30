@@ -5,7 +5,8 @@ extends Control
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
 ## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
 ## Interlude plays with its choices (InterludePlayer) up to one of its endings; the epilogue is a
-## dialogue, done once read. An Interlude with music (STAGE_MUSIC) plays it while it lasts.
+## dialogue, done once read. An Interlude with music (STAGE_MUSIC) plays it while it lasts, with the
+## music frame (MusicFrame) at the top right.
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
 const KIND_ICONS: Dictionary = {
@@ -389,8 +390,11 @@ func play_stage(stage: CampaignStageData) -> void:
 		var music: String = STAGE_MUSIC.get(stage.id, "")
 		if not music.is_empty():
 			AudioManager.play_music(load(music) as AudioStream)
+			# The music frame (spectrum, title, mute) at the top right while it plays.
+			var frame: MusicFrame = MusicFrame.open(self, Credits.music_title(music))
 			# Freed at the end (after its ending's Continue) or by Back: the music fades out.
 			player.tree_exiting.connect(AudioManager.stop_music)
+			player.tree_exiting.connect(frame.queue_free)
 		return
 	if stage.kind == CampaignStageData.Kind.EPILOGUE:
 		DialogueBox.play(self, stage.before, _on_epilogue_read.bind(stage), stage)
