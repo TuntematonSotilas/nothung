@@ -224,7 +224,6 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 - [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render
 - [x] In-game Credits screen (Settings → About → Credits): author, music, icons by author (required by CC BY 3.0), Godot's licence and its components (folded behind a button); `data/credits.gd` kept the same as `CREDITS.md` by a test ([UI/UX](functional/07-ui-ux.md))
 - [x] Sound effects in the duel: card drawn, card played, attack, spell (CC0 recordings), victory and defeat (brass pieces composed with `tools/music/stingers.py`), credited on the Credits screen
-- [ ] Sound effects: damage, death, end turn
 
 ## 11 — Release
 

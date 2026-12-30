@@ -168,8 +168,8 @@ Buttons can get a painted frame instead of the flat theme colours:
 
 ### Sound effects
 
-- Card draw, play, attack, damage, death, end turn, victory, defeat.
-- **In the game (2026-12-30):** card drawn (both players), card played (a unit, artifact or relic), spell, attack, victory and defeat (none for a draw). The card, attack and spell sounds are real recordings from CC0 banks (Kenney *Casino Audio*, artisticdude *RPG Sound Pack*, JaggedStone *Magic Spell SFX*); victory and defeat are short brass pieces composed for the game — a B-flat major trumpet fanfare, horns sinking to B-flat minor — rendered by `tools/music/stingers.py` ([audio tools](../tools/audio-tools.md)). To do: damage, death, end turn.
+- Card draw, play, spell, attack, victory, defeat.
+- **In the game (2026-12-30):** card drawn (both players), card played (a unit, artifact or relic), spell, attack, victory and defeat (none for a draw). The card, attack and spell sounds are real recordings from CC0 banks (Kenney *Casino Audio*, artisticdude *RPG Sound Pack*, JaggedStone *Magic Spell SFX*); victory and defeat are short brass pieces composed for the game — a B-flat major trumpet fanfare, horns sinking to B-flat minor — rendered by `tools/music/stingers.py` ([audio tools](../tools/audio-tools.md)). No sound for damage, a death or the end of a turn (decided 2026-12-30).
 - Faction-specific play sounds (anvil hammering for Nibelungs, thunder for Donner…).
 
 ## Asset rights checklist
