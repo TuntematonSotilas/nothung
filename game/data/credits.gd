@@ -19,6 +19,18 @@ const MUSIC: Array[Dictionary] = [
 		"score": "Das Rheingold, Vorspiel — Schott, Mainz 1873 (IMSLP #33405)",
 		"samples": "Philharmonia Orchestra (philharmonia.co.uk) · VSCO 2 Community Edition (CC0)",
 	},
+	{
+		"file": "rhinegold_motif.ogg",
+		"title": "MUSIC_RHINEGOLD_MOTIF",
+		"score": "Das Rheingold, Erste Scene — Schott, Mainz (IMSLP #731441)",
+		"samples": "Philharmonia Orchestra (philharmonia.co.uk) · VSCO 2 Community Edition (CC0)",
+	},
+	{
+		"file": "valhalla_motif.ogg",
+		"title": "MUSIC_VALHALLA_MOTIF",
+		"score": "Das Rheingold, Zweite Scene — Schott, Mainz (IMSLP #731441)",
+		"samples": "Philharmonia Orchestra (philharmonia.co.uk) · VSCO 2 Community Edition (CC0)",
+	},
 ]
 
 ## Every sound effect of assets/audio/sfx/: what it is (translated) and where it comes from (a "UI_"
@@ -26,8 +38,10 @@ const MUSIC: Array[Dictionary] = [
 const SOUNDS: Array[Dictionary] = [
 	{"file": "card_draw.wav", "label": "UI_SFX_CARD_DRAW", "credit": "Kenney — Casino Audio (CC0)"},
 	{"file": "card_play.wav", "label": "UI_SFX_CARD_PLAY", "credit": "Kenney — Casino Audio (CC0)"},
-	{"file": "attack.wav", "label": "UI_SFX_ATTACK", "credit": "artisticdude — RPG Sound Pack (CC0)"},
-	{"file": "spell.wav", "label": "UI_SFX_SPELL", "credit": "JaggedStone — Magic Spell SFX (CC0)"},
+	{"file": "attack.wav", "label": "UI_SFX_ATTACK", "credit": "rubberduck — 80 CC0 RPG SFX (CC0)"},
+	{"file": "spell.wav", "label": "UI_SFX_SPELL", "credit": "Universfield — Pixabay"},
+	{"file": "spell_attack.wav", "label": "UI_SFX_SPELL_ATTACK", "credit": "DavidDumaisAudio — Pixabay"},
+	{"file": "leader_power.wav", "label": "UI_SFX_LEADER_POWER", "credit": "TommasoMotteran — Pixabay"},
 	{"file": "victory.ogg", "label": "UI_SFX_VICTORY", "credit": "UI_CREDITS_OWN_BRASS"},
 	{"file": "defeat.ogg", "label": "UI_SFX_DEFEAT", "credit": "UI_CREDITS_OWN_BRASS"},
 ]

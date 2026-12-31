@@ -1,7 +1,7 @@
 # Game modes
 
 > Every way the player can play, and how modes connect.
-> Status: Draft · Last updated: 2026-12-30
+> Status: Draft · Last updated: 2026-12-31
 
 ## Overview
 
@@ -73,7 +73,7 @@ Stage names and opponents are a draft, written with the chapters. The chapters a
 
 The **Campaign screen** lists every chapter in one scroll: the opera's title, its acts (or, for *Das Rheingold*, its scenes) and one row per stage (duel, Interlude, boss). Stages open in order: the finished ones can be replayed, the next one is open, the later ones are locked. A chapter opens when the previous one is finished (never with the [level](06-progression.md#player-level)).
 
-**Music** (2026-12-29): an Interlude may have its music, played from its first line to its end (Continue on its ending screen) or Back, then faded out; the Campaign list itself is silent. *The Rhine's depths* (scene 1) plays the Rhine motif of the prelude (horns over the low E-flat pedal, about one minute), again after a few seconds of silence. The other stages have no music yet. While it plays, a small **music frame** at the top right shows its spectrum, its title and a button to mute it ([UI](07-ui-ux.md), 2026-12-30).
+**Music** (2026-12-29): an Interlude may have its music, played from its first line to its end (Continue on its ending screen) or Back, then faded out; the Campaign list itself is silent. *The Rhine's depths* (scene 1) plays the Rhine motif of the prelude (horns over the low E-flat pedal, about one minute), again after a few seconds of silence. *The Price of Valhalla* (scene 2) plays the Valhalla motif of scene 2's opening (horns standing in for the Wagner tubas, held cellos and contrabasses, about 55 s, 2026-12-31). A **campaign duel** may have its music too (decided 2026-12-31: one per duel, each in turn), from its start to its result, where it fades out under the victory or defeat sound, or leaving the duel; no music frame over the board, and Quick match stays silent. The tutorial duel (scene 1) plays the Rhinegold motif: the gold awakening, horns then the trumpet over held strings, and the Rhinemaidens' "Heiajaheia!" (about 50 s). The other stages have no music yet. While it plays, a small **music frame** at the top right shows its spectrum, its title and a button to mute it ([UI](07-ui-ux.md), 2026-12-30).
 
 **Duels**
 

@@ -47,6 +47,8 @@ The music is our own arrangement of Richard Wagner's public-domain scores, rende
 | File | Score | Samples |
 |------|-------|---------|
 | `game/assets/audio/music/rhine_motif.ogg` | *Das Rheingold*, Vorspiel — Schott full score (1873), [IMSLP #33405](https://imslp.org/wiki/Special:ImagefromIndex/33405) | Horns: Philharmonia Orchestra · contrabass, bassoon: VSCO 2 CE |
+| `game/assets/audio/music/rhinegold_motif.ogg` | *Das Rheingold*, Erste Scene — Schott full score, vol. 1, [IMSLP #731441](https://imslp.org/wiki/Special:ImagefromIndex/731441) | Trumpet, horns, trombone, tuba: Philharmonia Orchestra · strings: VSCO 2 CE |
+| `game/assets/audio/music/valhalla_motif.ogg` | *Das Rheingold*, Zweite Scene — Schott full score, vol. 1, [IMSLP #731441](https://imslp.org/wiki/Special:ImagefromIndex/731441) | Horns, trombone, tuba: Philharmonia Orchestra · cellos, contrabass: VSCO 2 CE |
 
 ### Sample banks
 
@@ -61,9 +63,11 @@ The music is our own arrangement of Richard Wagner's public-domain scores, rende
 |------|-------|--------|---------|
 | `game/assets/audio/sfx/card_draw.wav` | Card drawn — *card-shove-1* | Kenney, [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `game/assets/audio/sfx/card_play.wav` | Card played — *card-place-3* | Kenney, [Casino Audio](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) | CC0 1.0 |
-| `game/assets/audio/sfx/attack.wav` | Attack — *swing2* | artisticdude, [RPG Sound Pack](https://opengameart.org/content/rpg-sound-pack) | CC0 1.0 |
-| `game/assets/audio/sfx/spell.wav` | Spell — *magical_1* | JaggedStone, [Magic Spell SFX](https://opengameart.org/content/magic-spell-sfx) | CC0 1.0 |
+| `game/assets/audio/sfx/attack.wav` | Attack — *blade_02* | rubberduck, [80 CC0 RPG SFX](https://opengameart.org/content/80-cc0-rpg-sfx) | CC0 1.0 |
+| `game/assets/audio/sfx/spell.wav` | Spell — *Spell Casting* (cut to 0.8 s) | Universfield, [Pixabay](https://pixabay.com/sound-effects/film-special-effects-spell-casting-229208/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| `game/assets/audio/sfx/spell_attack.wav` | Spell dealing damage — *Magical Spell Cast* (cut to 1 s) | DavidDumaisAudio, [Pixabay](https://pixabay.com/sound-effects/film-special-effects-magical-spell-cast-190272/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
+| `game/assets/audio/sfx/leader_power.wav` | Leader power — *Colossal Bell Stinger – Dark Fantasy Rune Lock* (cut to 1.5 s) | TommasoMotteran, [Pixabay](https://pixabay.com/sound-effects/film-special-effects-colossal-bell-stinger-dark-fantasy-rune-lock-591739/) | [Pixabay Content License](https://pixabay.com/service/license-summary/) |
 | `game/assets/audio/sfx/victory.ogg` | Victory — brass fanfare | Composed for the game (`tools/music/stingers.py`), played with the Philharmonia Orchestra samples | See [Sample banks](#sample-banks) |
 | `game/assets/audio/sfx/defeat.ogg` | Defeat — horn cadence | Composed for the game (`tools/music/stingers.py`), played with the Philharmonia Orchestra samples | See [Sample banks](#sample-banks) |
 
-The CC0 sounds were trimmed and levelled (−3 dBFS), otherwise unchanged.
+The CC0 and Pixabay sounds were trimmed and levelled (−3 dBFS), otherwise unchanged.

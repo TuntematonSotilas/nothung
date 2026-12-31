@@ -8,6 +8,19 @@ extends RefCounted
 ## too). An Interlude is done once an ending is found; each ending pays its Rhinegold and XP once.
 ## The epilogue is done once read, paying its Rhinegold the first time.
 
+## A stage's music, rendered by tools/music/ (docs/tools/audio-tools.md): an Interlude plays it from
+## its start to its end (or Back), a duel from its start to its result (or leaving it).
+const STAGE_MUSIC: Dictionary = {
+	&"rg_1": "res://assets/audio/music/rhine_motif.ogg",
+	&"rg_2": "res://assets/audio/music/rhinegold_motif.ogg",
+	&"rg_3": "res://assets/audio/music/valhalla_motif.ogg",
+}
+
+
+## The stage's music path, or "" (no music yet, or no stage: Quick match).
+static func music_of(stage: CampaignStageData) -> String:
+	return STAGE_MUSIC.get(stage.id, "") if stage != null else ""
+
 
 static func is_done(stage: CampaignStageData) -> bool:
 	return _done(CardDatabase.chapter_of(stage)).has(String(stage.id))

@@ -5,8 +5,8 @@ extends Control
 ## can be replayed, the next one is highlighted, later ones (and chapters not open yet) are locked.
 ## A tap on a row shows the stage and Play: a duel's introduction (full screen), then the duel; an
 ## Interlude plays with its choices (InterludePlayer) up to one of its endings; the epilogue is a
-## dialogue, done once read. An Interlude with music (STAGE_MUSIC) plays it while it lasts, with the
-## music frame (MusicFrame) at the top right.
+## dialogue, done once read. An Interlude with music (CampaignProgress.music_of()) plays it while it
+## lasts, with the music frame (MusicFrame) at the top right; a duel's music is played by the duel.
 
 const DUEL_SCENE: String = "res://scenes/screens/duel.tscn"
 const KIND_ICONS: Dictionary = {
@@ -24,11 +24,6 @@ const KIND_KEYS: Dictionary = {
 	CampaignStageData.Kind.EPILOGUE: "UI_CAMPAIGN_KIND_EPILOGUE",
 }
 const DIFFICULTY_KEYS: Array[String] = ["UI_DIFFICULTY_EASY", "UI_DIFFICULTY_NORMAL", "UI_DIFFICULTY_HARD"]
-## The music of an Interlude, played by AudioManager from its start to its end (or Back); rendered by
-## tools/music/ (docs/tools/audio-tools.md).
-const STAGE_MUSIC: Dictionary = {
-	&"rg_1": "res://assets/audio/music/rhine_motif.ogg",
-}
 
 var _scroll: ScrollContainer
 var _list: VBoxContainer
@@ -387,7 +382,7 @@ func play_stage(stage: CampaignStageData) -> void:
 	_close_overlay()
 	if stage.is_interlude():
 		var player: InterludePlayer = InterludePlayer.play(self, stage, _on_interlude_done.bind(stage))
-		var music: String = STAGE_MUSIC.get(stage.id, "")
+		var music: String = CampaignProgress.music_of(stage)
 		if not music.is_empty():
 			AudioManager.play_music(load(music) as AudioStream)
 			# The music frame (spectrum, title, mute) at the top right while it plays.

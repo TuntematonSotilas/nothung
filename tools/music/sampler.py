@@ -2,7 +2,7 @@
 
 Shared by the motif scripts (rhine_motif.py…). Samples come from tools/music/fetch_samples.py:
 - horns: Philharmonia Orchestra sound samples (free, incl. commercial works; not to be resold as samples);
-- contrabass, bassoon: VSCO 2 Community Edition (CC0).
+- contrabass, bassoon, violin / viola / cello sections: VSCO 2 Community Edition (CC0).
 What was tried and why, and how to test a render: docs/tools/audio-tools.md.
 """
 import re
@@ -96,6 +96,20 @@ class VscoInstrument:
         return out
 
 
+    def note(self, key: int, seconds: float, velocity: float, release: float = 0.6, layer: int = 0) -> np.ndarray:
+        """One recording (the long string sections' takes last ~10 s), at most 2 semitones away,
+        brought down rather than up; `layer`: index among the note's dynamic layers (0 = softest)."""
+        candidates = [k for k in self.notes if abs(k - key) <= 2]
+        if not candidates:
+            raise ValueError(f"No recording within 2 semitones of MIDI note {key}")
+        nearest = min(candidates, key=lambda k: (abs(k - key) + (0.4 if k < key else 0)))
+        layers = sorted(self.notes[nearest])
+        ratio = 2 ** ((key - nearest) / 12)
+        sample = self.load(self.notes[nearest][layers[min(layer, len(layers) - 1)]])
+        sample = sample[: int((seconds + release) * SR * ratio) + 16]
+        return _release(_resample(sample, ratio), seconds, release) * (0.5 + 0.5 * velocity)
+
+
 class PhilharmoniaInstrument:
     """Philharmonia notes at one dynamic ("piano"…). For each note: a recording at most 2 semitones
     away, long enough for the note when possible ("long" takes first), brought down rather than up.
@@ -111,6 +125,7 @@ class PhilharmoniaInstrument:
         self._sf = soundfile
         self.fit_length = fit_length
         self.cache: dict[Path, np.ndarray] = {}
+        self.held: dict[Path, float] = {}
         self.takes: list[tuple[int, str, Path]] = []
         for path in folder.glob(f"{instrument}_*_{dynamic}_normal.mp3"):
             name, length = path.stem.split("_")[1:3]
@@ -138,11 +153,18 @@ class PhilharmoniaInstrument:
         return self.cache[path]
 
     def _held_for(self, path: Path) -> float:
-        loud = np.convolve(np.abs(self.load(path)), np.ones(SR // 10) / (SR // 10), "same")
-        return (loud > loud.max() * 0.2).sum() / SR
+        # Computed once per take: a running mean over 0.1 s (cumulative sum, fast on long takes).
+        if path not in self.held:
+            window = SR // 10
+            total = np.cumsum(np.concatenate(([0.0], np.abs(self.load(path)))))
+            loud = (total[window:] - total[:-window]) / window
+            self.held[path] = (loud > loud.max() * 0.2).sum() / SR
+        return self.held[path]
 
-    def choose(self, key: int, seconds: float) -> tuple[int, Path]:
-        best = None
+    def choose(self, key: int, seconds: float, variant: int = 0) -> tuple[int, Path]:
+        """The best take for the note; `variant` > 0: the next best of the same recorded pitch, so that
+        a repeated note is not the very same recording each time (heard as "electronic")."""
+        ranked = []
         for take_key, length, path in self.takes:
             shift = key - take_key
             if abs(shift) > 2:
@@ -152,18 +174,33 @@ class PhilharmoniaInstrument:
                 fit = 0.3 * abs(self._held_for(path) - seconds)
             else:
                 fit = 0.2 * self.RANK[length]
-            score = abs(shift) + (0.4 if shift > 0 else 0) + 3 * short + fit
-            if best is None or score < best[0]:
-                best = (score, take_key, path)
-        if best is None:
+            ranked.append((abs(shift) + (0.4 if shift > 0 else 0) + 3 * short + fit, take_key, path))
+        if not ranked:
             raise ValueError(f"No recording within 2 semitones of MIDI note {key}")
-        return best[1], best[2]
+        ranked.sort(key=lambda item: item[0])
+        same = [item for item in ranked if item[1] == ranked[0][1]]
+        _, take_key, path = same[variant % len(same)]
+        return take_key, path
 
-    def note(self, key: int, seconds: float, velocity: float, release: float = 0.45) -> np.ndarray:
-        nearest, path = self.choose(key, seconds)
+    def note(self, key: int, seconds: float, velocity: float, release: float = 0.45, variant: int = 0) -> np.ndarray:
+        nearest, path = self.choose(key, seconds, variant)
         ratio = 2 ** ((key - nearest) / 12)
         sample = self.load(path)[: int((seconds + release) * SR * ratio) + 16]
         return _release(_resample(sample, ratio), seconds, release) * (0.5 + 0.5 * velocity)
+
+
+def steady(sound: np.ndarray, attack_s: float = 0.4) -> np.ndarray:
+    """Even out a held string note: the recordings swell and ebb by several dB. Past the attack, the
+    level is brought to the attack's, through an envelope smoothed over half a second."""
+    window = SR // 2
+    total = np.cumsum(np.concatenate(([0.0], sound ** 2)))
+    rms = np.sqrt(np.maximum((total[window:] - total[:-window]) / window, 1e-12))
+    rms = np.concatenate((np.full(window // 2, rms[0]), rms, np.full(len(sound) - len(rms) - window // 2, rms[-1])))
+    start = int(attack_s * SR)
+    target = rms[start]
+    gain = np.ones(len(sound))
+    gain[start:] = np.clip(target / rms[start:], 0.25, 2.0)
+    return sound * gain
 
 
 def place(track: np.ndarray, sound: np.ndarray, start_s: float) -> None:

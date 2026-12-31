@@ -42,7 +42,7 @@ func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
 	var interlude: CampaignStageData = CardDatabase.get_stage(&"rg_1")
 	map.call("play_stage", interlude)
 	assert_object(AudioManager.current_music()).is_not_null()
-	assert_str(AudioManager.current_music().resource_path).is_equal(map.STAGE_MUSIC[&"rg_1"])
+	assert_str(AudioManager.current_music().resource_path).is_equal(CampaignProgress.STAGE_MUSIC[&"rg_1"])
 	# Through the choices and the ending screen, then faded out after Continue.
 	var dialogue: DialogueBox = map.find_child("DialogueBox", true, false) as DialogueBox
 	_tap_to_choice(dialogue)
@@ -66,7 +66,16 @@ func test_the_rhine_depths_interlude_plays_its_music_until_its_end() -> void:
 	assert_bool(map.call("handle_back")).is_true()
 	await get_tree().process_frame
 	assert_object(AudioManager.current_music()).is_null()
-	# Other stages have no music (yet).
+	# The Price of Valhalla (scene 2, open once the tutorial is won) has its own, its title in the frame.
+	CampaignProgress.complete(CardDatabase.get_stage(&"rg_2"))
+	map.call("play_stage", CardDatabase.get_stage(&"rg_3"))
+	assert_str(AudioManager.current_music().resource_path).is_equal("res://assets/audio/music/valhalla_motif.ogg")
+	var title: Label = map.find_child("MusicTitle", true, false) as Label
+	assert_str(title.text).is_equal("MUSIC_VALHALLA_MOTIF")
+	assert_bool(map.call("handle_back")).is_true()
+	await get_tree().process_frame
+	assert_object(AudioManager.current_music()).is_null()
+	# A duel's introduction is silent: the duel plays its music.
 	map.call("play_stage", CardDatabase.get_stage(&"rg_2"))
 	assert_object(AudioManager.current_music()).is_null()
 	map.queue_free()
@@ -406,6 +415,30 @@ func test_a_replayed_stage_gives_xp_but_no_more_rhinegold() -> void:
 	assert_int(SaveManager.rhinegold()).is_equal(stage.rhinegold)
 	var lost: Dictionary = CampaignProgress.record_duel(stage, false)
 	assert_int(lost["level"]["xp"]).is_equal(PlayerLevel.XP_MATCH)
+
+
+func test_a_campaign_duel_plays_its_music_until_the_result() -> void:
+	DuelSetup.next = CampaignProgress.setup_for(CardDatabase.get_stage(&"rg_2"))
+	var duel: Control = await _open("res://scenes/screens/duel.tscn")
+	assert_str(AudioManager.current_music().resource_path).is_equal("res://assets/audio/music/rhinegold_motif.ogg")
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	state.phase = GameState.Phase.GAME_OVER
+	state.winner = 0
+	duel.call("_show_results")
+	assert_object(AudioManager.current_music()).is_null()
+	duel.queue_free()
+	await get_tree().process_frame
+	# Leaving a duel stops its music; Quick match has none.
+	duel = await _open("res://scenes/screens/duel.tscn")
+	assert_object(AudioManager.current_music()).is_not_null()
+	duel.queue_free()
+	await get_tree().process_frame
+	assert_object(AudioManager.current_music()).is_null()
+	DuelSetup.next = DuelSetup.new()
+	duel = await _open("res://scenes/screens/duel.tscn")
+	assert_object(AudioManager.current_music()).is_null()
+	duel.queue_free()
+	await get_tree().process_frame
 
 
 func test_a_lost_campaign_duel_offers_retry_and_the_campaign() -> void:

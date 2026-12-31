@@ -1,7 +1,7 @@
 # Art & audio
 
 > Visual and sound direction, and rights constraints on assets.
-> Status: Draft · Last updated: 2026-12-30
+> Status: Draft · Last updated: 2026-12-31
 
 ## Art direction
 
@@ -164,12 +164,12 @@ Buttons can get a painted frame instead of the flat theme colours:
   - our own arrangements of the public-domain scores, rendered to audio from free recordings of real instruments by `tools/music/` (decided 2026-12-29, see [audio tools](../tools/audio-tools.md#rendering-pipeline-toolsmusic)), or
   - recordings explicitly licensed for reuse (e.g. CC0 / public-domain recordings, to be verified individually).
 - Use **leitmotifs** as short stingers: Rhinegold motif when earning Rhinegold, Valhalla motif for Gods, Ride motif for Valkyries, Sword motif for Nothung, curse motif when the Ring hurts its holder.
-- Background loops per board / chapter. First one (2026-12-29): the Rhine motif of the *Das Rheingold* prelude, during the *Rhine's depths* Interlude (scene 1) ([campaign](05-game-modes.md#campaign)); played again after a pause rather than looped seamlessly, since each render has its own swell and fade-out.
+- Background loops per board / chapter. First one (2026-12-29): the Rhine motif of the *Das Rheingold* prelude, during the *Rhine's depths* Interlude (scene 1) ([campaign](05-game-modes.md#campaign)); then (2026-12-31) the Valhalla motif of scene 2, during *The Price of Valhalla* (scene 2), with strings, and the Rhinegold motif during the tutorial duel (scene 1) — campaign duels get their music one by one; played again after a pause rather than looped seamlessly, since each render has its own swell and fade-out.
 
 ### Sound effects
 
 - Card draw, play, spell, attack, victory, defeat.
-- **In the game (2026-12-30):** card drawn (both players), card played (a unit, artifact or relic), spell, attack, victory and defeat (none for a draw). The card, attack and spell sounds are real recordings from CC0 banks (Kenney *Casino Audio*, artisticdude *RPG Sound Pack*, JaggedStone *Magic Spell SFX*); victory and defeat are short brass pieces composed for the game — a B-flat major trumpet fanfare, horns sinking to B-flat minor — rendered by `tools/music/stingers.py` ([audio tools](../tools/audio-tools.md)). No sound for damage, a death or the end of a turn (decided 2026-12-30).
+- **In the game (2026-12-30):** card drawn (the player's draws only, discreet: revised 2026-12-31), card played (a unit, artifact or relic), spell (short), a spell dealing damage (nastier), the Leader power (the same for both Leaders), attack (an iron sword), victory and defeat (none for a draw). The card and attack sounds are real recordings from CC0 banks (Kenney *Casino Audio*, rubberduck *80 CC0 RPG SFX*), the spells and the Leader power from Pixabay (Pixabay Content License: free, commercial use allowed, chosen by the author 2026-12-31); victory and defeat are short brass pieces composed for the game — a B-flat major trumpet fanfare, horns sinking to B-flat minor — rendered by `tools/music/stingers.py` ([audio tools](../tools/audio-tools.md)). No sound for damage, a death or the end of a turn (decided 2026-12-30).
 - Faction-specific play sounds (anvil hammering for Nibelungs, thunder for Donner…).
 
 ## Asset rights checklist

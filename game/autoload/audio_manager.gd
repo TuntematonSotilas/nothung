@@ -18,6 +18,8 @@ const SFX: Dictionary = {
 	&"card_play": "res://assets/audio/sfx/card_play.wav",
 	&"attack": "res://assets/audio/sfx/attack.wav",
 	&"spell": "res://assets/audio/sfx/spell.wav",
+	&"spell_attack": "res://assets/audio/sfx/spell_attack.wav",
+	&"leader_power": "res://assets/audio/sfx/leader_power.wav",
 	&"victory": "res://assets/audio/sfx/victory.ogg",
 	&"defeat": "res://assets/audio/sfx/defeat.ogg",
 }

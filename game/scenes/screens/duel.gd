@@ -140,9 +140,14 @@ func _ready() -> void:
 	_setup = DuelSetup.next if DuelSetup.next != null else DuelSetup.new()
 	_build_ui()
 	_start_match()
+	# A campaign duel with its music plays it until the result (Quick match is silent).
+	var music: String = CampaignProgress.music_of(_setup.campaign_stage)
+	if not music.is_empty():
+		AudioManager.play_music(load(music) as AudioStream)
 
 
 func _exit_tree() -> void:
+	AudioManager.stop_music()
 	if _ai_busy:
 		_ai_busy = false
 	# A Thread must be joined before it is freed; the search stops on its own time budget.
@@ -1603,10 +1608,13 @@ func _play_fx(action: Action) -> void:
 		await _show_tutorial_tips()
 		return
 	_fx.begin()
+	# The Leader's power has its own sound, the same for both Leaders.
+	if action is UseLeaderAbilityAction:
+		AudioManager.play_sfx(&"leader_power")
 	for event: GameEvent in events:
 		match event.type:
 			&"card_played":
-				AudioManager.play_sfx(&"spell" if _is_spell(event) else &"card_play")
+				AudioManager.play_sfx(_card_played_sfx(event, events))
 				await _fx_spell(event, action)
 			&"attack_declared":
 				AudioManager.play_sfx(&"attack")
@@ -1642,7 +1650,9 @@ func _play_fx(action: Action) -> void:
 		# Let the containers place the new hand cards first.
 		await get_tree().process_frame
 		for event: GameEvent in drawn:
-			AudioManager.play_sfx(&"card_draw")
+			# Only the player's own draws are heard (2026-12-31).
+			if event.player == HUMAN_PLAYER:
+				AudioManager.play_sfx(&"card_draw")
 			await _fx_draw(event)
 	_fx.end()
 	await _show_tutorial_tips()
@@ -1963,6 +1973,16 @@ func _card_part_rect(view: CardView, part: StringName) -> Rect2:
 
 
 ## The card just played is a spell (it is already in its owner's graveyard).
+## A unit, artifact or relic laid down; a spell; a spell that deals damage, nastier.
+func _card_played_sfx(event: GameEvent, events: Array[GameEvent]) -> StringName:
+	if not _is_spell(event):
+		return &"card_play"
+	for other: GameEvent in events:
+		if other.type == &"damage_dealt" and other.card_uid == event.card_uid:
+			return &"spell_attack"
+	return &"spell"
+
+
 func _is_spell(event: GameEvent) -> bool:
 	var card: CardInstance = _match.get_state().player(event.player).graveyard.find(event.card_uid)
 	return card != null and card.data.type == CardData.Type.SPELL
@@ -2066,7 +2086,8 @@ func _show_results() -> void:
 	heading.name = "ResultHeading"
 	heading.add_theme_constant_override("separation", roundi(8 * _ui_scale))
 	heading.add_child(_result_icon(_match.get_state().winner))
-	# A won or lost duel has its sound; a draw stays silent.
+	# The music fades out under the result; a won or lost duel has its sound, a draw stays silent.
+	AudioManager.stop_music()
 	if _match.get_state().winner == HUMAN_PLAYER:
 		AudioManager.play_sfx(&"victory")
 	elif _match.get_state().winner >= 0:

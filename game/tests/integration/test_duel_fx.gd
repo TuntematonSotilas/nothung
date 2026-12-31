@@ -28,7 +28,8 @@ func test_spell_plays_over_the_old_board_then_refreshes() -> void:
 	var play: PlayCardAction = duel.call("_find_play_action", 700, 952) as PlayCardAction
 	assert_object(play).is_not_null()
 	duel.call("_apply_action", play)
-	assert_str(String(AudioManager.last_sfx)).is_equal("spell")
+	# Donner's hammer deals damage: the nastier spell sound.
+	assert_str(String(AudioManager.last_sfx)).is_equal("spell_attack")
 	# The rules state is already resolved; the screen still shows the old board while the spell flies.
 	assert_int(state.player(0).hand.size()).is_equal(0)
 	assert_int(state.player(1).board.size()).is_equal(0)
@@ -237,5 +238,40 @@ func test_results_wait_for_the_damage_that_ended_the_match() -> void:
 	assert_bool(duel.get("_results_shown")).is_true()
 	assert_float(fx.floats_remaining()).is_equal(0.0)
 	assert_str(String(AudioManager.last_sfx)).is_equal("defeat")
+	duel.queue_free()
+	await get_tree().process_frame
+
+
+func test_the_enemy_draws_silently() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([&"fricka"], 2)
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	state.player(1).hand.add(CardInstance.new(CardDatabase.get_card(&"freia"), 1, 801))
+	(duel.get("_pending_events") as Array).append(GameEvent.new(&"card_drawn", 1, 801))
+	AudioManager.last_sfx = &""
+	duel.call("_play_fx", null)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(String(AudioManager.last_sfx)).is_equal("")
+	await _wait_idle(duel.get("_fx") as DuelFx)
+	duel.queue_free()
+	await get_tree().process_frame
+
+
+func test_a_spell_without_damage_has_the_plain_spell_sound_and_the_leader_power_its_own() -> void:
+	var duel: Control = await _main_phase_duel_with_hand([&"fricka"], 2)
+	var state: GameState = (duel.get("_match") as Match).get_state()
+	state.player(0).graveyard.add(CardInstance.new(CardDatabase.get_card(&"donners_hammer"), 0, 990))
+	var played := GameEvent.new(&"card_played", 0, 990)
+	var plain: Array[GameEvent] = [played]
+	assert_str(String(duel.call("_card_played_sfx", played, plain))).is_equal("spell")
+	var damaging: Array[GameEvent] = [played, GameEvent.new(&"damage_dealt", 0, 990, -1, 2)]
+	assert_str(String(duel.call("_card_played_sfx", played, damaging))).is_equal("spell_attack")
+	# Either Leader's power: the same sound.
+	for player: int in [0, 1]:
+		AudioManager.last_sfx = &""
+		duel.call("_play_fx", UseLeaderAbilityAction.new(player))
+		await get_tree().process_frame
+		assert_str(String(AudioManager.last_sfx)).is_equal("leader_power")
+		await _wait_idle(duel.get("_fx") as DuelFx)
 	duel.queue_free()
 	await get_tree().process_frame

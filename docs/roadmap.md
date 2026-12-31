@@ -1,7 +1,7 @@
 # Roadmap
 
 > Development milestones from the spec to the first Google Play release, with progress tracking.
-> Status: Draft · Last updated: 2026-12-30
+> Status: Draft · Last updated: 2026-12-31
 
 Principle: reach a **playable match on the phone** as early as possible (milestone 3), then measure match length to validate the rules (Götterdämmerung at turn 10, Ring curse) before building the meta and the campaign.
 
@@ -219,6 +219,8 @@ Campaign — dialogue backdrops, `game/assets/art/dialogues/<id>.png`, 1080 × 1
 - [x] Music rendering tool `tools/music/`: a Python sampler from free recordings of real instruments (Philharmonia horns, VSCO contrabass and bassoon), sample download script, WAV / OGG / MIDI output ([rendering pipeline](tools/audio-tools.md#rendering-pipeline-toolsmusic))
 - [x] First leitmotif validated by ear: the Rhine motif of the *Das Rheingold* prelude (`tools/music/rhine_motif.py`, score linked in [audio tools](tools/audio-tools.md#scores))
 - [x] Audio playback: the `AudioManager` autoload on the `Music` bus (fades between screens, played again after a pause); the Rhine motif during the *Rhine's depths* Interlude (scene 1) ([UI implementation](technical/06-ui-implementation.md#audio))
+- [x] Second leitmotif: the Valhalla motif of *Das Rheingold* scene 2, with the VSCO string sections (`tools/music/valhalla_motif.py`), during *The Price of Valhalla* Interlude (scene 2)
+- [ ] Campaign duel music, one per duel (decided 2026-12-31): played by the duel until its result (`CampaignProgress.STAGE_MUSIC`); first the Rhinegold motif in the tutorial duel (`tools/music/rhinegold_motif.py`)
 - [ ] Leitmotif stingers ([list](tools/audio-tools.md#leitmotifs-to-produce-first-from-08-art-and-audio)): Rhinegold when earning Rhinegold, Valhalla, Ride, Sword, Curse…
 - [ ] Background music loops per board / chapter
 - [x] Credits: the sample banks of the shipped music in `CREDITS.md` (Philharmonia, VSCO 2 CE); keep it up to date with each new render

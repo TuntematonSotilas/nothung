@@ -2,7 +2,8 @@
 
 - Philharmonia Orchestra sound samples, brass (~100 MB archive: horn, trumpet, trombone, tuba):
   free to use, including in commercial works; must not be sold or shared "as is" as samples.
-- VSCO 2 Community Edition, solo contrabass (SusNV) and bassoon (sus): CC0.
+- VSCO 2 Community Edition, CC0: solo contrabass (SusNV), bassoon (sus), and the violin, viola and
+  cello sections (sustained with vibrato, tremolo).
 
 Usage: python tools/music/fetch_samples.py
 """
@@ -18,7 +19,16 @@ PHILHARMONIA_PAGE = "https://philharmonia.co.uk/resources/sound-samples/"
 PHILHARMONIA_BRASS = "https://philharmonia-assets.s3-eu-west-1.amazonaws.com/uploads/2020/02/12112005/Brass.zip"
 VSCO_API = "https://api.github.com/repos/sgossner/VSCO-2-CE/contents/"
 VSCO_RAW = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/"
-VSCO_FOLDERS = {"contrabass": "Strings/Solo Contrabass/SusNV", "bassoon": "Woodwinds/Bassoon/sus"}
+VSCO_FOLDERS = {
+    "contrabass": "Strings/Solo Contrabass/SusNV",
+    "bassoon": "Woodwinds/Bassoon/sus",
+    "violins": "Strings/Violin Section/susVib",
+    "violins_trem": "Strings/Violin Section/Trem",
+    "violas": "Strings/Viola Section/susvib",
+    "violas_trem": "Strings/Viola Section/trem",
+    "cellos": "Strings/Cello Section/susvib",
+    "cellos_trem": "Strings/Cello Section/trem",
+}
 HEADERS = {"User-Agent": "Mozilla/5.0", "Referer": PHILHARMONIA_PAGE}  # the archive needs the page as referer
 
 
